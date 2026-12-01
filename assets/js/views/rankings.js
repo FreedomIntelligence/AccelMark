@@ -6,6 +6,7 @@ import {
   SUITE_ORDER, SUITE_META, VENDOR_ORDER,
   SUITE_COLUMNS, formatMetric, rowsForSuite,
   baseSuiteId, suiteMetaFor, suiteColumnsFor, tracksForSuite,
+  preferredSuiteIdForBase,
 } from "../data.js";
 import {
   esc, fmtNum, fmtDate, chipHref, buildHash, parseHash,
@@ -29,6 +30,7 @@ const TAB_SHORT_EN = {
   suite_F: "Edge",
   suite_G: "MoE",
   suite_H: "SWA",
+  suite_I: "VLM",
 };
 const TAB_SHORT_ZH = {
   suite_A: "短对话",
@@ -39,6 +41,7 @@ const TAB_SHORT_ZH = {
   suite_F: "边缘/消费",
   suite_G: "MoE",
   suite_H: "滑动窗口",
+  suite_I: "多模态",
 };
 
 export function render({ el, query }) {
@@ -590,7 +593,7 @@ function bindInteractions(el) {
       const sid = stab.dataset.suite;
       if (sid) {
         location.hash = buildHash("/rankings", {
-          ...suiteUrlParam(sid),
+          ...suiteUrlParam(preferredSuiteIdForBase(sid)),
           division: query.division === "open" ? "open" : undefined,
         });
       }

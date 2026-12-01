@@ -24,6 +24,7 @@ const SHORT_SUITE_NAMES_EN = {
   suite_F: "Edge & Consumer",
   suite_G: "Sparse MoE",
   suite_H: "Sliding Window",
+  suite_I: "Multimodal VLM",
 };
 
 const SHORT_SUITE_NAMES_ZH = {
@@ -35,6 +36,7 @@ const SHORT_SUITE_NAMES_ZH = {
   suite_F: "边缘与消费级",
   suite_G: "稀疏 MoE",
   suite_H: "滑动窗口 SWA",
+  suite_I: "多模态 VLM",
 };
 
 const ECOSYSTEMS = [
@@ -245,12 +247,28 @@ function pickFeaturedRecipes(rows) {
   // 5. Best Value (Tok / $)
   add(topBy(pool.filter((r) => r.suite === "suite_F"), "cost_efficiency_toks_per_dollar_hr")[0],
     "Best Value · Tok/$", "性价比之王 · Tok/$", "cost_efficiency_toks_per_dollar_hr", "Value", "tok/$/hr");
-  // 6. Non-NVIDIA / Multi-Ecosystem Spotlight
+  // 6. 2026 Model Track Spotlight (when any non-default track has >= 2 runs)
+  const trackCounts = new Map();
+  for (const r of pool) {
+    if (r.model_track && r.model_track !== "default") {
+      trackCounts.set(r.suite, (trackCounts.get(r.suite) || 0) + 1);
+    }
+  }
+  const activeTrackRows = pool.filter((r) => (trackCounts.get(r.suite) || 0) >= 2);
+  add(
+    topBy(activeTrackRows, "offline_throughput")[0],
+    "2026 Track · Multi-Engine",
+    "2026 赛道 · 多引擎对比",
+    "offline_throughput",
+    zh ? "离线吞吐" : "Offline",
+    "tok/s"
+  );
+  // 7. Non-NVIDIA / Multi-Ecosystem Spotlight (fills slot 6 if no populated 2026 track)
   const nonNv = topBy(pool.filter((r) => r.suite === "suite_A" && r.vendor !== "NVIDIA"), "offline_throughput");
   add(nonNv[0],
     "Non-NVIDIA · #1", "非 NVIDIA 生态 · 最强", "offline_throughput", zh ? "离线吞吐" : "Offline", "tok/s");
 
-  return picks;
+  return picks.slice(0, 6);
 }
 
 function pickRecipesForTab(tabId, rows) {

@@ -1081,6 +1081,7 @@ function _renderViz(row, panel) {
     case "suite_F": _renderSuiteAB(panel, row, viz, "purple"); break;
     case "suite_G": _renderSuiteG (panel, row, viz);          break;
     case "suite_H": _renderSuiteH (panel, row, viz);          break;
+    case "suite_I": _renderSuiteAB(panel, row, viz, "teal"); break;
     case "sustained": _renderSustained(panel, row, viz); break;
     default:
       panel.innerHTML = `<div class="viz-empty">Visualization for type "${esc(viz.type || "unknown")}" is not yet supported.</div>`;
@@ -1231,6 +1232,7 @@ function _renderSuiteAB(el, row, viz, accent) {
   const C = chartColors();
   const accentHex = accent === "purple" ? C.purple
                   : accent === "amber"  ? C.amber
+                  : accent === "teal"   ? C.teal
                   : C.blue;
 
   if (viz.offline && viz.offline.labels && viz.offline.labels.length) {

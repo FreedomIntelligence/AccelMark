@@ -55,7 +55,7 @@ export function formatPrimary(value, suiteId) {
   return p.unit ? `${num} ${p.unit}` : num;
 }
 
-export const SUITE_ORDER = ["suite_A", "suite_B", "suite_C", "suite_D", "suite_E", "suite_F", "suite_G", "suite_H"];
+export const SUITE_ORDER = ["suite_A", "suite_B", "suite_C", "suite_D", "suite_E", "suite_F", "suite_G", "suite_H", "suite_I"];
 
 /** Split a canonical suite_id like "suite_F_qwen3_06b" into its base suite ("suite_F"). */
 export function baseSuiteId(suiteId) {
@@ -149,6 +149,19 @@ export function tracksForSuite(baseSuite) {
     return b.count - a.count;
   });
   return list;
+}
+
+/**
+ * Pick the default suite_id for a workload tab: prefer the first populated
+ * active 2026 track (status === "current", count >= 3), else fall back to Classic base.
+ */
+export function preferredSuiteIdForBase(baseSuite) {
+  const base = baseSuiteId(baseSuite);
+  const tracks = tracksForSuite(base);
+  const populated = tracks.find(
+    (t) => t.track_id !== "default" && t.status === "current" && (t.count || 0) >= 3
+  );
+  return populated ? populated.suite_id : base;
 }
 
 /** Line 1 for charts: "Suite A" */
@@ -326,6 +339,11 @@ export const SUITE_COLUMNS = {
     { key: "offline_throughput",   label: "Offline",        unit: "tok/s", direction: "desc" },
   ],
   suite_H: [
+    { key: "offline_throughput",   label: "Offline",        unit: "tok/s", direction: "desc", primary: true },
+    { key: "online_max_qps",       label: "Online",         unit: "QPS",   direction: "desc" },
+    { key: "interactive_ttft_p99", label: "TTFT p99",       unit: "ms",    direction: "asc", decimals: 0 },
+  ],
+  suite_I: [
     { key: "offline_throughput",   label: "Offline",        unit: "tok/s", direction: "desc", primary: true },
     { key: "online_max_qps",       label: "Online",         unit: "QPS",   direction: "desc" },
     { key: "interactive_ttft_p99", label: "TTFT p99",       unit: "ms",    direction: "asc", decimals: 0 },

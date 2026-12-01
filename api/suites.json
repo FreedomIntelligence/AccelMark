@@ -125,5 +125,20 @@
       "burst"
     ],
     "dataset": "sharegpt_swa_v1"
+  },
+  "suite_I": {
+    "suite_id": "suite_I",
+    "description": "Multimodal vision-language serving benchmark, Qwen3-VL-8B-Instruct. Measures VLM prefill/decode throughput and 500 ms TTFT SLA under mixed-resolution visual prompts (opt-in VLM suite).",
+    "model_id": "Qwen/Qwen3-VL-8B-Instruct",
+    "precision": "BF16",
+    "default_scenarios": [
+      "accuracy",
+      "offline",
+      "online"
+    ],
+    "extra_scenarios": [
+      "interactive"
+    ],
+    "dataset": "vlm_standard_v1"
   }
 }
