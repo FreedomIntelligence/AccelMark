@@ -2676,10 +2676,8 @@ class BenchmarkRunner(ABC):
                 "run_name will use 'unknown' as runner_id."
             )
 
-        suite_path = _REPO_ROOT / "suites" / args.suite / "suite.json"
         try:
-            with open(suite_path) as f:
-                suite = json.load(f)
+            suite = self._load_suite(args.suite)
         except Exception:
             suite = {"suite_id": args.suite}
 

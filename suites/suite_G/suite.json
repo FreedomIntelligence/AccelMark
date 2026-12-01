@@ -40,5 +40,21 @@
   "interactive_request_count": 50,
   "sustained_concurrency": 8,
   "duration_minutes": 30,
-  "sample_interval_seconds": 60
+  "sample_interval_seconds": 60,
+  "model_tracks": {
+    "qwen3_30b_a3b": {
+      "label": "Qwen3-30B-A3B",
+      "model_id": "Qwen/Qwen3-30B-A3B",
+      "model_revision": "main",
+      "status": "current",
+      "notes": "2026 fine-grained 128-expert MoE track (30B total / 3B active). Exercises modern EP/All2All dispatch vs Classic Mixtral-8x7B."
+    },
+    "gpt_oss_20b": {
+      "label": "GPT-OSS-20B",
+      "model_id": "openai/gpt-oss-20b",
+      "model_revision": "main",
+      "status": "current",
+      "notes": "2026 OpenAI open-weight MoE track (~21B total / 3.6B active). Shares Suite G MoE workload."
+    }
+  }
 }

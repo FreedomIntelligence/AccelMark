@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { baseSuiteId, modelTrackId, suiteMetaFor, suiteColumnsFor, rowsForSuite, tracksForSuite } from "../assets/js/data.js";
+import { baseSuiteId, modelTrackId, suiteMetaFor, suiteColumnsFor, rowsForSuite, tracksForSuite, preferredSuiteIdForBase } from "../assets/js/data.js";
 import { buildDeployRecipe } from "../assets/js/deploy-recipe.js";
 
 test("baseSuiteId and modelTrackId parse canonical track suite_ids", () => {
@@ -20,20 +20,39 @@ test("suiteMetaFor and suiteColumnsFor inherit base suite specs for model tracks
   assert.equal(suiteColumnsFor("suite_F_qwen3_06b").length, suiteColumnsFor("suite_F").length);
 });
 
-test("rowsForSuite returns rows for non-default model track suite_ids", () => {
+test("rowsForSuite and preferredSuiteIdForBase work for non-default model track suite_ids", () => {
   globalThis.window = {
     LEADERBOARD_DATA: [
       { run_id: "r1", suite: "suite_F", base_suite: "suite_F", model_track: "default", chip: "RTX 6000D", framework: "vLLM", offline_throughput: 10000 },
       { run_id: "r2", suite: "suite_F_qwen3_06b", base_suite: "suite_F", model_track: "qwen3_06b", model_track_label: "Qwen3-0.6B", chip: "RTX 6000D", framework: "SGLang", offline_throughput: 18500 },
       { run_id: "r3", suite: "suite_F_qwen3_06b", base_suite: "suite_F", model_track: "qwen3_06b", model_track_label: "Qwen3-0.6B", chip: "RTX 6000D", framework: "LMDeploy", offline_throughput: 16200 },
+      { run_id: "a0", suite: "suite_A", base_suite: "suite_A", model_track: "default", chip: "RTX 6000D", framework: "vLLM", offline_throughput: 3100 },
+      { run_id: "a1", suite: "suite_A_qwen3_8b", base_suite: "suite_A", model_track: "qwen3_8b", model_track_label: "Qwen3-8B", chip: "RTX 6000D", framework: "vLLM", offline_throughput: 4200 },
+      { run_id: "a2", suite: "suite_A_qwen3_8b", base_suite: "suite_A", model_track: "qwen3_8b", model_track_label: "Qwen3-8B", chip: "RTX 6000D", framework: "SGLang", offline_throughput: 4500 },
+      { run_id: "a3", suite: "suite_A_qwen3_8b", base_suite: "suite_A", model_track: "qwen3_8b", model_track_label: "Qwen3-8B", chip: "RTX 6000D", framework: "LMDeploy", offline_throughput: 4100 },
     ],
-    SUITE_SPECS: {},
+    SUITE_SPECS: {
+      suite_A: {
+        model_tracks: [
+          { track_id: "qwen3_8b", suite_id: "suite_A_qwen3_8b", label: "Qwen3-8B", model_id: "Qwen/Qwen3-8B", status: "current" },
+        ],
+      },
+      suite_F: {
+        model_tracks: [
+          { track_id: "qwen3_06b", suite_id: "suite_F_qwen3_06b", label: "Qwen3-0.6B", model_id: "Qwen/Qwen3-0.6B", status: "current" },
+        ],
+      },
+    },
   };
   const qwenRows = rowsForSuite("suite_F_qwen3_06b");
   assert.equal(qwenRows.length, 2);
   assert.equal(qwenRows[0].framework, "SGLang");
   const tracks = tracksForSuite("suite_F");
   assert.ok(tracks.some((t) => t.suite_id === "suite_F_qwen3_06b" && t.count === 2));
+
+  // < 3 runs falls back to Classic base; >= 3 runs prefers the active 2026 track
+  assert.equal(preferredSuiteIdForBase("suite_F"), "suite_F");
+  assert.equal(preferredSuiteIdForBase("suite_A"), "suite_A_qwen3_8b");
 });
 
 test("buildDeployRecipe emits --suite <base> --model-track <slug> for model tracks", () => {

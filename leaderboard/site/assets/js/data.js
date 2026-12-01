@@ -151,6 +151,19 @@ export function tracksForSuite(baseSuite) {
   return list;
 }
 
+/**
+ * Pick the default suite_id for a workload tab: prefer the first populated
+ * active 2026 track (status === "current", count >= 3), else fall back to Classic base.
+ */
+export function preferredSuiteIdForBase(baseSuite) {
+  const base = baseSuiteId(baseSuite);
+  const tracks = tracksForSuite(base);
+  const populated = tracks.find(
+    (t) => t.track_id !== "default" && t.status === "current" && (t.count || 0) >= 3
+  );
+  return populated ? populated.suite_id : base;
+}
+
 /** Line 1 for charts: "Suite A" */
 export function suiteChartHead(suiteId) {
   const meta = suiteMetaFor(suiteId);

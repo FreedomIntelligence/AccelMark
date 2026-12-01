@@ -38,5 +38,21 @@
   "request_count": 150,
   "_request_count_note": "Reduced from 500 to 150: scaling efficiency is a relative metric (speedup vs 1x baseline), so high absolute sample counts are unnecessary. 150 req \u00d7 3 runs is statistically sufficient for stable throughput comparison across chip counts.",
   "online_request_count": null,
-  "interactive_request_count": null
+  "interactive_request_count": null,
+  "model_tracks": {
+    "glm45_air": {
+      "label": "GLM-4.5-Air",
+      "model_id": "zai-org/GLM-4.5-Air",
+      "model_revision": "main",
+      "status": "current",
+      "notes": "2026 multi-chip TP/EP scaling track (106B total / 12B active MoE). Measures multi-chip scaling efficiency."
+    },
+    "qwen3_32b": {
+      "label": "Qwen3-32B",
+      "model_id": "Qwen/Qwen3-32B",
+      "model_revision": "main",
+      "status": "current",
+      "notes": "2026 dense 32B TP scaling track (2x-8x chips). Measures multi-chip scaling efficiency vs single-chip baseline."
+    }
+  }
 }

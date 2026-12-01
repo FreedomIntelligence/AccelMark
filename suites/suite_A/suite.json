@@ -48,12 +48,26 @@
   "burst_duration_seconds": 30,
   "burst_interval_seconds": 120,
   "model_tracks": {
+    "qwen3_8b": {
+      "label": "Qwen3-8B",
+      "model_id": "Qwen/Qwen3-8B",
+      "model_revision": "main",
+      "status": "current",
+      "notes": "2026 dense 8B single-chip chat track (direct generational successor to Classic Llama-3-8B). Shares Suite A ShareGPT workload and 500 ms TTFT SLA."
+    },
     "qwen38_27b": {
       "label": "Qwen3.8-27B",
       "model_id": "Qwen/Qwen3.8-27B",
       "model_revision": "master",
       "status": "current",
       "notes": "2026 dense single-chip chat track (27B BF16, >=64 GB VRAM). Shares Suite A ShareGPT workload and 500 ms TTFT SLA."
+    },
+    "gpt_oss_20b": {
+      "label": "GPT-OSS-20B",
+      "model_id": "openai/gpt-oss-20b",
+      "model_revision": "main",
+      "status": "current",
+      "notes": "2026 OpenAI open-weight MoE single-chip chat track (~21B total / 3.6B active, >=24 GB VRAM). Shares Suite A ShareGPT workload and 500 ms TTFT SLA."
     }
   }
 }

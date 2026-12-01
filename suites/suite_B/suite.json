@@ -45,5 +45,21 @@
   "burst_steady_qps": 5,
   "burst_peak_qps": 25,
   "burst_duration_seconds": 30,
-  "burst_interval_seconds": 120
+  "burst_interval_seconds": 120,
+  "model_tracks": {
+    "deepseek_r1_0528": {
+      "label": "DeepSeek-R1-0528",
+      "model_id": "deepseek-ai/DeepSeek-R1-0528",
+      "model_revision": "main",
+      "status": "current",
+      "notes": "2026 flagship open reasoning MoE multi-chip track (671B total / 37B active, 8x-16x cluster). Shares Suite B multi-chip contract."
+    },
+    "glm45_air": {
+      "label": "GLM-4.5-Air",
+      "model_id": "zai-org/GLM-4.5-Air",
+      "model_revision": "main",
+      "status": "current",
+      "notes": "2026 efficient multi-chip MoE track (106B total / 12B active, 2x-8x cluster). Shares Suite B multi-chip contract."
+    }
+  }
 }

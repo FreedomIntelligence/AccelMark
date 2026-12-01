@@ -59,6 +59,29 @@ class TestSuiteResolver(unittest.TestCase):
         ids = [t["suite_id"] for t in tracks_f]
         self.assertIn("suite_F", ids)
         self.assertIn("suite_F_qwen3_06b", ids)
+        self.assertIn("suite_F_qwen35_08b", ids)
+        self.assertIn("suite_F_gemma3_1b", ids)
+
+    def test_all_suites_have_2026_multi_family_tracks(self):
+        expected = {
+            "suite_A": [("qwen3_8b", "Qwen/Qwen3-8B"), ("qwen38_27b", "Qwen/Qwen3.8-27B"), ("gpt_oss_20b", "openai/gpt-oss-20b")],
+            "suite_B": [("deepseek_r1_0528", "deepseek-ai/DeepSeek-R1-0528"), ("glm45_air", "zai-org/GLM-4.5-Air")],
+            "suite_C": [("gpt_oss_20b", "openai/gpt-oss-20b")],
+            "suite_D": [("qwen3_32b", "Qwen/Qwen3-32B"), ("gemma3_12b", "google/gemma-3-12b-it")],
+            "suite_E": [("glm45_air", "zai-org/GLM-4.5-Air"), ("qwen3_32b", "Qwen/Qwen3-32B")],
+            "suite_F": [("qwen35_08b", "Qwen/Qwen3.5-0.8B"), ("qwen3_06b", "Qwen/Qwen3-0.6B"), ("gemma3_1b", "google/gemma-3-1b-it")],
+            "suite_G": [("qwen3_30b_a3b", "Qwen/Qwen3-30B-A3B"), ("gpt_oss_20b", "openai/gpt-oss-20b")],
+            "suite_H": [("gemma3_12b", "google/gemma-3-12b-it")],
+        }
+        for base, pairs in expected.items():
+            base_cfg = load_suite(base)
+            for slug, model_id in pairs:
+                resolved = load_suite(base, slug)
+                self.assertEqual(resolved["suite_id"], f"{base}_{slug}")
+                self.assertEqual(resolved["model_id"], model_id)
+                self.assertEqual(resolved["dataset"], base_cfg["dataset"])
+                if base == "suite_C" and slug == "gpt_oss_20b":
+                    self.assertEqual(resolved.get("precision_model_map"), {})
 
 
 if __name__ == "__main__":

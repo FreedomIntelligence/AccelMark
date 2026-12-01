@@ -41,5 +41,21 @@
   "sample_interval_seconds": 60,
   "speculative_draft_model_id": "yuhuili/EAGLE-LLaMA3.1-Instruct-8B",
   "speculative_draft_model_revision": "d0e4a2087339ece9fc619b7773846e329e995768",
-  "speculative_num_tokens": 4
+  "speculative_num_tokens": 4,
+  "model_tracks": {
+    "qwen3_32b": {
+      "label": "Qwen3-32B",
+      "model_id": "Qwen/Qwen3-32B",
+      "model_revision": "main",
+      "status": "current",
+      "notes": "2026 dense 32B 28K long-context prefill track (32K/128K native context). Shares Suite D ShareGPT-Long 28K workload."
+    },
+    "gemma3_12b": {
+      "label": "Gemma-3-12B",
+      "model_id": "google/gemma-3-12b-it",
+      "model_revision": "main",
+      "status": "current",
+      "notes": "2026 Google 12B long-context prefill track (128K context window). Shares Suite D ShareGPT-Long 28K workload."
+    }
+  }
 }

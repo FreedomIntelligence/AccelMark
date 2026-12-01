@@ -75,5 +75,15 @@
   "duration_minutes": 15,
   "warmup_minutes": 1,
   "sample_interval_seconds": 60,
-  "_request_count_note": "offline uses request_count (100) per format - 5 formats \u00d7 4 concurrency levels, so keeping this low is important for total runtime; online (extra) uses online_request_count (300, robust p99)"
+  "_request_count_note": "offline uses request_count (100) per format - 5 formats \u00d7 4 concurrency levels, so keeping this low is important for total runtime; online (extra) uses online_request_count (300, robust p99)",
+  "model_tracks": {
+    "gpt_oss_20b": {
+      "label": "GPT-OSS-20B",
+      "model_id": "openai/gpt-oss-20b",
+      "model_revision": "main",
+      "precision_model_map": {},
+      "status": "current",
+      "notes": "2026 OpenAI open-weight MoE quantization efficiency track (~21B total / 3.6B active, native MXFP4 vs BF16/FP8/W4A16)."
+    }
+  }
 }

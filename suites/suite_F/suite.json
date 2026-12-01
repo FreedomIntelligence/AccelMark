@@ -42,12 +42,26 @@
   "online_request_count": 300,
   "interactive_request_count": 150,
   "model_tracks": {
+    "qwen35_08b": {
+      "label": "Qwen3.5-0.8B",
+      "model_id": "Qwen/Qwen3.5-0.8B",
+      "model_revision": "main",
+      "status": "current",
+      "notes": "2026 edge compact track (0.8B dense, consumer GPU / Mac / edge). Shares Suite F edge workload and 500 ms TTFT SLA."
+    },
     "qwen3_06b": {
       "label": "Qwen3-0.6B",
       "model_id": "Qwen/Qwen3-0.6B",
       "model_revision": "master",
       "status": "current",
       "notes": "2026 edge/consumer single-chip track (0.6B BF16). Shares Suite F edge workload and 500 ms TTFT SLA."
+    },
+    "gemma3_1b": {
+      "label": "Gemma-3-1B",
+      "model_id": "google/gemma-3-1b-it",
+      "model_revision": "main",
+      "status": "current",
+      "notes": "2026 Google ultra-compact 1B edge track. Shares Suite F edge workload and 500 ms TTFT SLA."
     }
   }
 }

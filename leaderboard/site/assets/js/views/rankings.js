@@ -6,6 +6,7 @@ import {
   SUITE_ORDER, SUITE_META, VENDOR_ORDER,
   SUITE_COLUMNS, formatMetric, rowsForSuite,
   baseSuiteId, suiteMetaFor, suiteColumnsFor, tracksForSuite,
+  preferredSuiteIdForBase,
 } from "../data.js";
 import {
   esc, fmtNum, fmtDate, chipHref, buildHash, parseHash,
@@ -590,7 +591,7 @@ function bindInteractions(el) {
       const sid = stab.dataset.suite;
       if (sid) {
         location.hash = buildHash("/rankings", {
-          ...suiteUrlParam(sid),
+          ...suiteUrlParam(preferredSuiteIdForBase(sid)),
           division: query.division === "open" ? "open" : undefined,
         });
       }

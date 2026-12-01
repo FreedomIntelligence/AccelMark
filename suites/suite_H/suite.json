@@ -65,5 +65,14 @@
   "burst_steady_qps": 5,
   "burst_peak_qps": 25,
   "burst_duration_seconds": 30,
-  "burst_interval_seconds": 120
+  "burst_interval_seconds": 120,
+  "model_tracks": {
+    "gemma3_12b": {
+      "label": "Gemma-3-12B",
+      "model_id": "google/gemma-3-12b-it",
+      "model_revision": "main",
+      "status": "current",
+      "notes": "2026 native 5:1 local-global sliding-window / hybrid attention track (12B). Shares Suite H 10K SWA stress workload."
+    }
+  }
 }
