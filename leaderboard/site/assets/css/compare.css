@@ -643,6 +643,7 @@
 .cmp-hero-title { margin: 0.45rem 0 0.5rem; font-size: clamp(1.8rem, 3vw, 2.35rem); font-weight: 750; letter-spacing: -0.03em; }
 .cmp-hero-sub { margin: 0; font-size: 0.96rem; color: var(--fg-muted); max-width: 62ch; line-height: 1.55; }
 .rk-suite-pill[data-suite="suite_H"] { --suite-color: var(--suite-H); }
+.rk-suite-pill[data-suite="suite_I"] { --suite-color: var(--suite-I); }
 .rk-suite-pill {
   border: 1px solid var(--border);
   background: var(--bg);

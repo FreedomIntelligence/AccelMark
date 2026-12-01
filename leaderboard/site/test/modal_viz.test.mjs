@@ -128,6 +128,7 @@ const partialCases = [
   ["suite_E", { chip_counts: [1, 2, 4], throughput: [100, 190, 350], efficiency_pct: [100, 95, 88] }],
   ["suite_F", { offline:    { labels: [1], throughput: [10] } }],
   ["suite_G", { offline:    { labels: [1], throughput: [10] }, runtime_metrics: { expert_load_balance: 0.12 } }],
+  ["suite_I", { offline:    { labels: [4, 16], throughput: [900, 1500] }, interactive: { ttft_p50: 42, ttft_p90: 68, ttft_p99: 95, tpot_p50: 14, tpot_p99: 21 } }],
 ];
 
 for (const [type, vizBody] of partialCases) {

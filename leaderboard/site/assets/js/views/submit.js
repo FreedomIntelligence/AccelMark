@@ -27,9 +27,10 @@ const SUITE_TIMES = {
   suite_B: { time: "~20 min", badge: "Multi",   shortEn: "70B Multi-Chip", shortZh: "70B 多卡 TP", multi: true },
   suite_E: { time: "~9 min",  badge: "Multi",   shortEn: "TP Scaling", shortZh: "多卡扩展", multi: true },
   suite_G: { time: "~35 min", badge: "Multi",   shortEn: "Sparse MoE", shortZh: "稀疏 MoE", multi: true },
+  suite_I: { time: "~15 min", badge: "New",     shortEn: "Multimodal VLM", shortZh: "多模态 VLM", multi: false },
 };
 
-const SUITE_DISPLAY_ORDER = ["suite_F", "suite_A", "suite_D", "suite_C", "suite_H", "suite_B", "suite_E", "suite_G"];
+const SUITE_DISPLAY_ORDER = ["suite_F", "suite_A", "suite_D", "suite_C", "suite_H", "suite_I", "suite_B", "suite_E", "suite_G"];
 const ISSUE_ZIP_URL = "https://github.com/FreedomIntelligence/AccelMark/issues/new?template=result_submission.yml";
 
 function buildCommands(state) {

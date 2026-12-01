@@ -220,6 +220,27 @@
           }
         }
       }
+    },
+    "modality": {
+      "type": "string",
+      "enum": ["text", "multimodal"],
+      "description": "Workload modality: 'text' (default) or 'multimodal' (image+text VLM suites such as suite_I)."
+    },
+    "image_distribution": {
+      "type": "object",
+      "description": "Multimodal suite only — image resolution mix and visual prompt statistics.",
+      "additionalProperties": true,
+      "properties": {
+        "resolutions": { "type": "array", "items": { "type": "string" } },
+        "weights": { "type": "array", "items": { "type": "number" } },
+        "avg_images_per_request": { "type": "number", "minimum": 0 },
+        "source": { "type": "string" }
+      }
+    },
+    "accuracy_gate_type": {
+      "type": "string",
+      "enum": ["mmlu", "vqa_synthetic"],
+      "description": "Accuracy gate dataset/evaluator type (default: 'mmlu' for text suites, 'vqa_synthetic' for Suite I)."
     }
   },
 

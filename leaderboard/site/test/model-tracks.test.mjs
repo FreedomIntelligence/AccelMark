@@ -12,12 +12,20 @@ test("baseSuiteId and modelTrackId parse canonical track suite_ids", () => {
 
   assert.equal(baseSuiteId("suite_F_qwen3_06b"), "suite_F");
   assert.equal(modelTrackId("suite_F_qwen3_06b"), "qwen3_06b");
+
+  assert.equal(baseSuiteId("suite_I_gemma3_12b"), "suite_I");
+  assert.equal(modelTrackId("suite_I_gemma3_12b"), "gemma3_12b");
 });
 
 test("suiteMetaFor and suiteColumnsFor inherit base suite specs for model tracks", () => {
   assert.equal(suiteMetaFor("suite_A_qwen38_27b")?.letter, "A");
   assert.equal(suiteMetaFor("suite_F_qwen3_06b")?.letter, "F");
   assert.equal(suiteColumnsFor("suite_F_qwen3_06b").length, suiteColumnsFor("suite_F").length);
+
+  assert.equal(suiteMetaFor("suite_I")?.letter, "I");
+  assert.equal(suiteMetaFor("suite_I")?.modality, "multimodal");
+  assert.equal(suiteMetaFor("suite_I_gemma3_12b")?.letter, "I");
+  assert.equal(suiteColumnsFor("suite_I_gemma3_12b").length, suiteColumnsFor("suite_I").length);
 });
 
 test("rowsForSuite and preferredSuiteIdForBase work for non-default model track suite_ids", () => {

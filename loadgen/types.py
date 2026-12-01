@@ -44,6 +44,12 @@ class InferenceResult:
     output_text: Optional[str] = None
     # Generated text output. Used by _run_accuracy_integrated() for scoring.
 
+    image_tokens: int = 0
+    # Optional count of visual/patch tokens for multimodal Suite I runs.
+
+    vision_encode_ms: Optional[float] = None
+    # Optional vision encoder latency in milliseconds for multimodal Suite I runs.
+
 
 @dataclass
 class SampleRecord:

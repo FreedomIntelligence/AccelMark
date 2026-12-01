@@ -4,7 +4,7 @@
 import { SUITE_META, VENDOR_ORDER, VENDOR_COLORS, allRows, baseSuiteId, modelTrackId } from "../data.js";
 import { esc, fmtNum, chipHref } from "../utils.js";
 
-const LANDSCAPE_SUITES = ["suite_A", "suite_B", "suite_C", "suite_D", "suite_F", "suite_G", "suite_H"];
+const LANDSCAPE_SUITES = ["suite_A", "suite_B", "suite_C", "suite_D", "suite_F", "suite_G", "suite_H", "suite_I"];
 
 function getMetric(row, mode) {
   const base = row.base_suite || baseSuiteId(row.suite);
@@ -116,6 +116,7 @@ export function renderLandscape(container, { closedOnly = true, vendor = "", fra
     suite_F: "Edge & Consumer",
     suite_G: "Sparse MoE",
     suite_H: "Sliding Window",
+    suite_I: "Multimodal VLM",
   };
   const colLabels = suites.map((sid, i) => {
     const m = SUITE_META[sid];
