@@ -13,7 +13,7 @@
 
     "suite_id": {
       "type": "string",
-      "description": "Suite identifier. Standard suites: suite_A through suite_G. Mini suites: mini-nano, mini-mini, mini-standard, mini-pro. Custom: 'custom'."
+      "description": "Suite identifier. Standard suites: suite_A through suite_I (plus `--model-track` canonical variants like suite_A_qwen3_8b). Mini suites: mini-nano, mini-mini, mini-standard, mini-pro. Custom: 'custom'."
     },
 
     "implementation_id": {
@@ -171,6 +171,11 @@
           }
         },
         "extra_config": { "type": ["object","null"] },
+        "modality": {
+          "type": ["string", "null"],
+          "enum": ["text", "multimodal", null],
+          "description": "Suite modality ('text' or 'multimodal' for Suite I VLM runs)."
+        },
         "runtime_metrics": {
           "type": ["object", "null"],
           "description": "Framework-specific runtime metrics collected during inference. Keys are scenario-dependent and optional. See get_runtime_metrics() in benchmark_runner.py.",
@@ -209,6 +214,16 @@
                     "type": ["number","null"],
                     "minimum": 0,
                     "description": "Throughput in tokens/sec counting both input and output tokens. Useful for cost modeling and MFU estimation. Null for results produced before this field was added."
+                  },
+                  "image_tokens": {
+                    "type": ["integer", "null"],
+                    "minimum": 0,
+                    "description": "Total visual patch/image tokens processed (multimodal Suite I only)."
+                  },
+                  "vision_encode_ms": {
+                    "type": ["number", "null"],
+                    "minimum": 0,
+                    "description": "Median vision encoder latency in milliseconds per request (multimodal Suite I only)."
                   },
                   "elapsed_seconds_median": {
                     "type": ["number","null"],

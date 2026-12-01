@@ -86,6 +86,8 @@ def _collect_suite_specs() -> dict:
             "model_id",
             "model_revision",
             "dataset",
+            "modality",
+            "image_distribution",
             "precision_required",
             "allowed_precisions",
             "max_model_len",
@@ -651,6 +653,22 @@ def extract_viz(result: dict, metrics: dict) -> dict:
             "interactive": _interactive_block(),
             "sustained":   _sustained_block(),
             "burst":       _burst_block(),
+        }
+
+    if suite == "suite_I":
+        rows = _offline_rows()
+        return {
+            "type": "suite_I",
+            "offline": {
+                "labels":           _concurrency_labels(rows),
+                "throughput":       [r.get("throughput_tokens_per_sec") for r in rows],
+                "memory_gb":        [r.get("peak_memory_gb")            for r in rows],
+                "image_tokens":     [r.get("image_tokens")              for r in rows],
+                "vision_encode_ms": [r.get("vision_encode_ms")          for r in rows],
+                "throughput_reliability": _offline_reliability(rows),
+            },
+            "online":      _online_block(),
+            "interactive": _interactive_block(),
         }
 
     if metrics.get("sustained"):

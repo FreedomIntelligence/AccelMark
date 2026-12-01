@@ -108,6 +108,12 @@ def validate_suite(folder: Path, schema: dict | None) -> list[str]:
                 f"at {dataset_path}. Add the dataset to datasets/ or fix the "
                 f"'dataset' field."
             )
+        if data.get("modality") == "multimodal" or data.get("accuracy_gate_type") == "vqa_synthetic":
+            vqa_path = DATASETS_DIR / dataset / "vqa_gate.jsonl"
+            if not vqa_path.exists():
+                errors.append(
+                    f"multimodal dataset '{dataset}' is missing VQA gate file at {vqa_path}."
+                )
 
     for track_id, track_cfg in (data.get("model_tracks") or {}).items():
         if not isinstance(track_cfg, dict):

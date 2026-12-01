@@ -78,6 +78,14 @@ const SUITE_FINDINGS = {
       "advantage never reaches the concurrency ceiling. Suite H makes the " +
       "architecture-to-software gap measurable.",
   },
+  suite_I: {
+    headline: "Vision encoder overhead shifts single-stream & SLA limits",
+    body:
+      "Multimodal serving mixes vision-encoder compute with high-token image " +
+      "prefill (512×512 to 1536×1024 PNGs). Engines that pipeline vision encoding " +
+      "and text prefill cleanly sustain far more queries under the 500 ms p99 " +
+      "TTFT SLA than batch-only VLM wrappers.",
+  },
 };
 
 // Three cross-suite ranking inversions distilled from the paper.
@@ -253,6 +261,14 @@ const DATASETS = [
     inputP50: "~10,000 tok",
     outputP50: "≤256 tok",
     notes: "Tail 10K tokens of long dialogues — long enough to exceed the 4,096-token SWA window and trigger windowed attention.",
+  },
+  {
+    name: "vlm_standard_v1",
+    used: "I",
+    prompts: "60",
+    inputP50: "~860 tok (img+txt)",
+    outputP50: "~180 tok",
+    notes: "Deterministic mixed-resolution PNG + visual prompt set (40% 512×512, 40% 1024×768, 20% 1536×1024) paired with a 30-item VQA gate.",
   },
 ];
 

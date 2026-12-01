@@ -1,0 +1,62 @@
+{
+  "suite_id": "suite_I",
+  "description": "Multimodal vision-language serving benchmark, Qwen3-VL-8B-Instruct. Measures VLM prefill/decode throughput and 500 ms TTFT SLA under mixed-resolution visual prompts (opt-in VLM suite).",
+  "modality": "multimodal",
+  "model_id": "Qwen/Qwen3-VL-8B-Instruct",
+  "model_revision": "main",
+  "dataset": "vlm_standard_v1",
+  "accuracy_gate_type": "vqa_synthetic",
+  "scenarios": {
+    "default": ["accuracy", "offline", "online"],
+    "extra": ["interactive"]
+  },
+  "precision_required": "BF16",
+  "allowed_precisions": ["BF16", "FP16"],
+  "image_distribution": {
+    "resolutions": ["512x512", "1024x768", "1536x1024"],
+    "weights": [0.4, 0.4, 0.2],
+    "avg_images_per_request": 1.0,
+    "source": "AccelMark deterministic visual benchmark (vlm_standard_v1)"
+  },
+  "request_distribution": {
+    "input_tokens_p25": 420,
+    "input_tokens_p50": 860,
+    "input_tokens_p75": 1150,
+    "input_tokens_p99": 1520,
+    "output_tokens_p50": 180,
+    "output_tokens_p99": 480,
+    "source": "vlm_standard_v1 (mixed 512/1024/1536 PNG + visual QA/caption/chart prompts)"
+  },
+  "max_model_len": 8192,
+  "output_tokens_max": 512,
+  "concurrency_levels": [4, 16, 64],
+  "_concurrency_levels_note": "Client-side concurrency for VLM serving. Multimodal inputs carry higher per-request prefill/memory cost than text-only suites.",
+  "online_qps_levels": [2, 8, 20],
+  "online_sla_ttft_ms": 500,
+  "online_sla_ttft_ms_relaxed": 2000,
+  "num_runs": 3,
+  "warmup_runs": 1,
+  "online_warmup_requests": 6,
+  "interactive_warmup_runs": 0,
+  "accuracy_threshold_delta": 0.15,
+  "request_count": 60,
+  "_request_count_note": "offline uses request_count (60 mixed-resolution image+text prompts), online uses online_request_count (120, looped deterministically over the 60 prompts), interactive uses interactive_request_count (60)",
+  "online_request_count": 120,
+  "interactive_request_count": 60,
+  "model_tracks": {
+    "gemma3_12b": {
+      "label": "Gemma-3-12B",
+      "model_id": "google/gemma-3-12b-it",
+      "model_revision": "main",
+      "status": "current",
+      "notes": "2026 Google native multimodal Gemma-3 12B track (vision + text). Shares Suite I vlm_standard_v1 workload and 500 ms TTFT SLA."
+    },
+    "qwen25_vl_7b": {
+      "label": "Qwen2.5-VL-7B",
+      "model_id": "Qwen/Qwen2.5-VL-7B-Instruct",
+      "model_revision": "main",
+      "status": "legacy",
+      "notes": "2025 VLM reference baseline track (7B dense VLM). Shares Suite I vlm_standard_v1 workload."
+    }
+  }
+}

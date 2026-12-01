@@ -63,6 +63,9 @@ backup/
 # ── Local-only handoff notes (across-session continuity) ────────────────────
 .handoff-*.md
 
+# ── Generated multimodal dataset images (materialized on demand) ────────────
+datasets/vlm_standard_v1/images/
+
 # ── Local-only design QA screenshots ────────────────────────────────────────
 .screenshots/
 workspace/

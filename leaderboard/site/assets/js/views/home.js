@@ -24,6 +24,7 @@ const SHORT_SUITE_NAMES_EN = {
   suite_F: "Edge & Consumer",
   suite_G: "Sparse MoE",
   suite_H: "Sliding Window",
+  suite_I: "Multimodal VLM",
 };
 
 const SHORT_SUITE_NAMES_ZH = {
@@ -35,6 +36,7 @@ const SHORT_SUITE_NAMES_ZH = {
   suite_F: "边缘与消费级",
   suite_G: "稀疏 MoE",
   suite_H: "滑动窗口 SWA",
+  suite_I: "多模态 VLM",
 };
 
 const ECOSYSTEMS = [

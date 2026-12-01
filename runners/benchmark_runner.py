@@ -80,6 +80,7 @@ class InferenceRequest:
     max_tokens:   Optional[int]  = None
     temperature:  float          = 0.0
     extra:        dict           = dataclass_field(default_factory=dict)
+    images:       list           = dataclass_field(default_factory=list)
 
 
 # ── Scenario registry ────────────────────────────────────────────────────────
@@ -151,6 +152,10 @@ class BenchmarkRunner(ABC):
     """True if tensor parallelism is supported.
     Set False if no tensor parallelism — tensor_parallel_size from runner config
     and CLI is ignored; runner always uses 1 chip"""
+
+    SUPPORTS_MULTIMODAL: bool = False
+    """True if the runner accepts image inputs on InferenceRequest.images (Suite I).
+    Text-only runners keep False so invoking --suite suite_I exits cleanly with guidance."""
 
     SUPPORTED_PRECISIONS: list[str] = ["bf16", "fp16", "fp32"]
     """
@@ -727,6 +732,15 @@ class BenchmarkRunner(ABC):
         args = self.parse_args()
         suite = self._load_suite(args.suite)
 
+        if suite.get("modality") == "multimodal" and not getattr(self, "SUPPORTS_MULTIMODAL", False):
+            print(
+                f"Error: suite '{suite.get('suite_id', args.suite)}' requires multimodal VLM support, "
+                f"but {self.__class__.__name__} declares SUPPORTS_MULTIMODAL=False.\n"
+                f"To add Suite I support to a runner, set SUPPORTS_MULTIMODAL = True and consume "
+                f"request.images via runners/multimodal.py."
+            )
+            sys.exit(1)
+
         # Collect env info early — used for output dir naming and written to task dir
         env_info = self._collect_env_preview()
 
@@ -1257,6 +1271,7 @@ class BenchmarkRunner(ABC):
                             prompt       = r["prompt"],
                             request_id   = r.get("request_id", i),
                             input_tokens = r.get("input_tokens", 0),
+                            images       = r.get("images") or [],
                         ))
 
         # chip_count for throughput-per-chip calculation.
@@ -1753,8 +1768,22 @@ class BenchmarkRunner(ABC):
 
     # ── Integrated accuracy ───────────────────────────────────────────────────
 
-    def _load_accuracy_questions(self) -> list[dict]:
-        """Load the 100-question accuracy subset."""
+    def _load_accuracy_questions(self, suite: dict | None = None) -> list[dict]:
+        """Load the accuracy subset (MMLU default or VQA gate for multimodal suites)."""
+        if (suite or {}).get("accuracy_gate_type") == "vqa_synthetic":
+            dataset = suite.get("dataset") or "vlm_standard_v1"
+            self._ensure_dataset_assets(dataset)
+            vqa_path = _REPO_ROOT / "datasets" / dataset / "vqa_gate.jsonl"
+            if not vqa_path.exists():
+                raise FileNotFoundError(f"vqa_gate.jsonl not found at {vqa_path}")
+            questions = []
+            with open(vqa_path) as f:
+                for line in f:
+                    line = line.strip()
+                    if line:
+                        questions.append(json.loads(line))
+            return questions
+
         path = _REPO_ROOT / "schema" / "accuracy_subset.jsonl"
         if not path.exists():
             raise FileNotFoundError(f"accuracy_subset.jsonl not found at {path}")
@@ -1835,6 +1864,7 @@ class BenchmarkRunner(ABC):
             accuracy_requests.append(InferenceRequest(
                 prompt=raw,
                 request_id=i,
+                images=[q["image"]] if q.get("image") else [],
             ))
 
         t_start = time.perf_counter()
@@ -1906,7 +1936,7 @@ class BenchmarkRunner(ABC):
         Returns:
             Accuracy dict with subset_score, baseline_delta, valid fields.
         """
-        questions = self._load_accuracy_questions()
+        questions = self._load_accuracy_questions(suite)
 
         print(f"\n{'='*60}")
         print(f"  Accuracy Check ({len(questions)} questions)")
@@ -1988,7 +2018,7 @@ class BenchmarkRunner(ABC):
         Returns:
             Accuracy dict with subset_score, baseline_delta, valid, precision fields.
         """
-        questions = self._load_accuracy_questions()
+        questions = self._load_accuracy_questions(suite)
 
         print(f"\n{'='*60}")
         print(f"  Accuracy Check — {precision} ({len(questions)} questions)")
@@ -2194,6 +2224,7 @@ class BenchmarkRunner(ABC):
                     "data_parallel_size":     dp_size,
                 },
                 "extra_config": getattr(self, "_runner_config", None) or None,
+                "modality": suite.get("modality"),
                 "runtime_metrics": self.get_runtime_metrics() or None,
             },
             "metrics": metrics,
@@ -2629,6 +2660,21 @@ class BenchmarkRunner(ABC):
         print(f"Using HuggingFace model: {model_id}")
         return model_id
 
+    def _ensure_dataset_assets(self, dataset: str) -> None:
+        """Materialize deterministic dataset assets (e.g. vlm_standard_v1 PNGs) if script exists."""
+        gen_path = _REPO_ROOT / "datasets" / dataset / "generate_assets.py"
+        if not gen_path.exists():
+            return
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(f"accelmark_dataset_{dataset}", gen_path)
+        if spec is None or spec.loader is None:
+            return
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        ensure_fn = getattr(module, "ensure_assets", None)
+        if callable(ensure_fn):
+            ensure_fn()
+
     def _resolve_requests_path(self, suite: dict) -> Path:
         """
         Resolve the requests.jsonl path for a suite via its `dataset` key.
@@ -2650,6 +2696,7 @@ class BenchmarkRunner(ABC):
                 f"can find datasets/<name>/requests.jsonl."
             )
 
+        self._ensure_dataset_assets(dataset)
         dataset_path = _REPO_ROOT / "datasets" / dataset / "requests.jsonl"
         if dataset_path.exists():
             return dataset_path
@@ -2676,10 +2723,8 @@ class BenchmarkRunner(ABC):
                 "run_name will use 'unknown' as runner_id."
             )
 
-        suite_path = _REPO_ROOT / "suites" / args.suite / "suite.json"
         try:
-            with open(suite_path) as f:
-                suite = json.load(f)
+            suite = self._load_suite(args.suite)
         except Exception:
             suite = {"suite_id": args.suite}
 

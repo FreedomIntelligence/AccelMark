@@ -51,6 +51,7 @@ except ImportError:
         max_tokens:   _Opt[int]     = None
         temperature:  float         = 0.0
         extra:        dict          = _field(default_factory=dict)
+        images:       list          = _field(default_factory=list)
 
 SAMPLE_SEED = 42
 MAX_SAMPLES_PER_CONFIG = 200
