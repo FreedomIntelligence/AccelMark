@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 import tempfile
 import types
@@ -105,6 +106,7 @@ from runners.other_openai_endpoint_1ca16e26.runner import (  # noqa: E402
 )
 from leaderboard.generate import extract_row  # noqa: E402
 from run import resolve_runner_id             # noqa: E402
+from scripts.prefetch_models import PROFILES as PREFETCH_PROFILES, resolve_models  # noqa: E402
 from tools.sweep_recipe import build_candidates, main as sweep_main  # noqa: E402
 
 
@@ -311,6 +313,58 @@ class TestDeploymentUpgrades(unittest.TestCase):
             self.assertEqual(saved["profile"], "sla")
             self.assertEqual(saved["scenario"], "online")
             self.assertTrue(saved["dry_run"])
+
+    def test_prefetch_and_a800_pack_dry_run(self):
+        core = resolve_models(PREFETCH_PROFILES["a800-core"])
+        self.assertEqual(
+            [m["model_id"] for m in core],
+            ["Qwen/Qwen3-0.6B", "Qwen/Qwen3-8B", "Qwen/Qwen3-VL-8B-Instruct"],
+        )
+        full = resolve_models(PREFETCH_PROFILES["a800-full"])
+        self.assertEqual(
+            [m["model_id"] for m in full],
+            ["Qwen/Qwen3-0.6B", "Qwen/Qwen3-8B", "Qwen/Qwen3-VL-8B-Instruct", "Qwen/Qwen3-32B"],
+        )
+
+        pf = subprocess.run(
+            [sys.executable, "scripts/prefetch_models.py", "--profile", "a800-core", "--mirror", "--dry-run"],
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(pf.returncode, 0, pf.stderr)
+        self.assertIn("Qwen/Qwen3-8B", pf.stdout)
+        self.assertIn("https://hf-mirror.com", pf.stdout)
+
+        sh_syntax = subprocess.run(
+            ["bash", "-n", "scripts/run_a800_pack.sh"],
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(sh_syntax.returncode, 0, sh_syntax.stderr)
+
+        sh_dry = subprocess.run(
+            [
+                "bash",
+                "scripts/run_a800_pack.sh",
+                "--dry-run",
+                "--mirror",
+                "--with-endpoint-smoke",
+                "--with-sweep",
+            ],
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(sh_dry.returncode, 0, sh_dry.stderr)
+        self.assertIn("nvidia_vllm_vlm_75a7e4e5", sh_dry.stdout)
+        self.assertIn("--scenario multiturn", sh_dry.stdout)
+        self.assertIn("--runner endpoint", sh_dry.stdout)
+        self.assertIn("sweep_recipe.py", sh_dry.stdout)
 
 
 if __name__ == "__main__":
