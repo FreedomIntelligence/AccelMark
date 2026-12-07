@@ -9,14 +9,15 @@ AI accelerators apples-to-apples.
 
 | Suite | Model | Chips | Scenarios | Purpose |
 |-------|-------|-------|-----------|---------|
-| [Suite A](#suite-a) | Llama-3-8B-Instruct | 1 | offline, online (+ interactive, sustained, speculative, burst extra) | Standard single-chip inference. **Required for leaderboard entry.** |
-| [Suite B](#suite-b) | Llama-3-70B-Instruct | flexible | offline, online (+ interactive, sustained, burst extra) | Large model multi-chip inference |
-| [Suite C](#suite-c) | Llama-3.1-8B-Instruct | 1 | offline (+ online, sustained extra) | Quantization efficiency (BF16/FP8/W8A8/W8A16/W4A16) |
-| [Suite D](#suite-d) | Llama-3.1-8B-Instruct | 1 | offline (+ interactive, online, sustained, speculative extra) | Long-context inference (~28K input tokens) |
-| [Suite E](#suite-e) | Llama-3-8B-Instruct | 1×/2×/4×/8× | offline | Multi-chip scaling efficiency |
-| [Suite F](#suite-f) | Qwen2.5-0.5B-Instruct | 1 (recommended) | offline, online, interactive | Consumer/edge single-GPU inference |
-| [Suite G](#suite-g) | Mixtral-8x7B-Instruct-v0.1 | ≥2 (auto) | offline, online (+ interactive, sustained extra) | MoE multi-chip inference |
-| [Suite H](#suite-h) | Mistral-7B-Instruct-v0.1 | 1 | offline, online (+ interactive, sustained, burst extra) | SWA architecture diversity — isolates sliding window attention effect on roofline intensity |
+| [Suite A](#suite-a) | Llama-3-8B (`qwen3_8b`, `qwen38_27b`, `gpt_oss_20b`) | 1 | offline, online (+ interactive, sustained, speculative, burst, multiturn extra) | Standard single-chip inference & prefix caching. **Required for leaderboard entry.** |
+| [Suite B](#suite-b) | Llama-3-70B (`deepseek_r1_0528`, `glm45_air`) | flexible | offline, online (+ interactive, sustained, burst extra) | Large model multi-chip inference |
+| [Suite C](#suite-c) | Llama-3.1-8B (`gpt_oss_20b`) | 1 | offline (+ online, sustained extra) | Quantization efficiency (BF16/FP8/W8A8/W8A16/W4A16) |
+| [Suite D](#suite-d) | Llama-3.1-8B (`qwen3_32b`, `gemma3_12b`) | 1 | offline (+ interactive, online, sustained, speculative, multiturn extra) | Long-context inference (~28K input tokens) |
+| [Suite E](#suite-e) | Llama-3-8B (`glm45_air`, `qwen3_32b`) | 1×/2×/4×/8× | offline | Multi-chip scaling efficiency |
+| [Suite F](#suite-f) | Qwen2.5-0.5B (`qwen3_06b`, `qwen35_08b`, `gemma3_1b`) | 1 (recommended) | offline, online, interactive | Consumer/edge single-GPU inference |
+| [Suite G](#suite-g) | Mixtral-8x7B (`qwen3_30b_a3b`, `gpt_oss_20b`) | ≥2 (auto) | offline, online (+ interactive, sustained extra) | MoE multi-chip inference |
+| [Suite H](#suite-h) | Mistral-7B (`gemma3_12b`) | 1 | offline, online (+ interactive, sustained, burst extra) | SWA architecture diversity — isolates sliding window attention effect on roofline intensity |
+| [Suite I](#suite-i) | Qwen3-VL-8B (`gemma3_12b`, `qwen25_vl_7b`) | 1 | accuracy (VQA), offline, online (+ interactive extra) | Multimodal VLM serving (`vlm_standard_v1`, mixed 512/1024/1536 resolution prompts) |
 
 ---
 
@@ -816,6 +817,26 @@ models:
 The MMLU accuracy baseline for Mistral-7B-Instruct-v0.1 is pending —
 `bf16_baseline_score` is set to `null` in `schema/accuracy_baselines.json`.
 Run the accuracy scenario on a reference chip to establish the baseline.
+
+---
+
+## Suite I
+
+**Multimodal Vision-Language Model (VLM) serving**
+
+```
+Model:     Qwen/Qwen3-VL-8B-Instruct (tracks: gemma3_12b, qwen25_vl_7b)
+Dataset:   vlm_standard_v1 (60 mixed-resolution 512x512 / 1024x768 / 1536x1024 visual prompts)
+Gate:      vqa_synthetic deterministic visual QA gate
+Chips:     1 (recommended >=24 GB VRAM)
+Precision: BF16
+```
+
+Requires a multimodal runner (`SUPPORTS_MULTIMODAL = True`), such as `nvidia_vllm_vlm_75a7e4e5`, `nvidia_sglang_vlm_b309c2c5`, or `other_openai_endpoint_1ca16e26`:
+
+```bash
+python run.py --runner vllm-vlm --suite suite_I
+```
 
 ---
 

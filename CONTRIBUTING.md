@@ -5,34 +5,42 @@ The most valuable contribution is running the benchmark on hardware not yet
 in the leaderboard and submitting your **real, out-of-the-box results** — no SOTA tuning required.
 
 > **30-Second TL;DR:**
-> 1. Run `python run.py --init` to configure your handle and verify your setup in 10 seconds (no model download).
-> 2. Run `python run.py --runner auto --suite suite_F` (~10 min) or `suite_A` (~11 min).
-> 3. Run `python run.py --submit` to validate, preview your projected rank, and get exact PR commands — or pass `--zip` to package a bundle for the [no-git Issue upload form](https://github.com/FreedomIntelligence/AccelMark/issues/new?template=result_submission.yml).
+> 1. Run `bash scripts/setup_env.sh <runner_id> --serve [--mirror]` to create an isolated `.venv` (never pollutes global Python).
+> 2. Run `python run.py --init` to configure your handle and verify your setup in 10 seconds (no model download).
+> 3. Run `python run.py --runner auto --suite suite_F --model-track qwen3_06b` (~10 min) or `suite_A` (~11 min).
+> 4. Run `python run.py --submit` to validate, preview your projected rank, and get exact PR commands — or pass `--zip` to package a bundle for the [no-git Issue upload form](https://github.com/FreedomIntelligence/AccelMark/issues/new?template=result_submission.yml).
 
 ---
 
 ## Quick start
 
-**Got a GPU? Here's the shortest path to getting on the leaderboard:**
+**Got a GPU, NPU, TPU, or external OpenAI-compatible cluster? Here's the shortest path to getting on the leaderboard:**
 
 ```bash
 # 1. Fork the repo on GitHub, then clone your fork
 git clone https://github.com/<you>/AccelMark.git
 cd AccelMark
-pip install "jsonschema>=4.0" "numpy>=1.24" "pyyaml>=6.0"   # framework dependencies (Python >=3.10 required)
-pip install -r runners/nvidia_vllm_47f5d58e/requirements.txt
 
-# 2. One-time setup & 10-second pre-flight check (creates configs/submitter.yaml)
+# 2. Create an isolated runner venv (use nvidia_vllm_vlm_75a7e4e5 for 2026 text + VLM; add --mirror in China)
+bash scripts/setup_env.sh nvidia_vllm_vlm_75a7e4e5 --serve
+source .venv-nvidia_vllm_vlm_75a7e4e5/bin/activate
+
+# 3. One-time setup & 10-second pre-flight check (creates configs/submitter.yaml)
 python run.py --init
 
-# 3. Run the benchmark (~10 min on Suite F, or ~11 min on A100 for Suite A)
+# 4. Run the benchmark (~10 min on Suite F, or ~11 min on A100 for Suite A)
 #    Accuracy gate runs automatically before the benchmark starts.
-#    --runner auto detects your accelerator (or pass aliases: vllm, sglang, ascend, mlx, rocm, tpu, musa, iluvatar).
-python run.py --runner auto --suite suite_F
+#    --runner auto detects your accelerator (or pass aliases: vllm, vllm-vlm, sglang, sglang-vlm, ascend, hygon, mlx, rocm, tpu, musa, iluvatar, endpoint, dynamo, ktransformers).
+python run.py --runner auto --suite suite_F --model-track qwen3_06b
 
-# 4. Validate, preview your projected rank, and get exact PR / --zip upload commands:
+# 5. Validate, preview your projected rank, and get exact PR / --zip upload commands:
 python run.py --submit results/community/<run_name>
 ```
+
+> **Extra workflows:**
+> - **Multi-suite 2026 packs**: `bash scripts/run_pack.sh --profile starter|2026-core|vlm` (or `bash scripts/run_a800_pack.sh` on 80 GB GPUs).
+> - **Hyperparameter tuning**: `python tools/sweep_recipe.py --runner vllm --suite suite_A --model-track qwen3_8b --profile sla --apply` (writes only to `configs/runner_configs/`, keeping Closed runner hashes intact).
+> - **External serving clusters (PD disaggregation / hybrid)**: `python run.py --runner endpoint --endpoint http://127.0.0.1:8000/v1 --deployment-topology pd_disaggregated --pd-ratio 2P:4D --suite suite_A`.
 
 That's it. CI validates the result automatically; merging the PR publishes it to the leaderboard.
 
@@ -42,16 +50,17 @@ That's it. CI validates the result automatically; merging the PR publishes it to
 
 ### Install dependencies
 
-Each runner ships its own `requirements.txt`. Install for the runner you want to use:
+Using `scripts/setup_env.sh <runner_id>` keeps dependencies in `.venv-<runner_id>` automatically. If managing environments manually:
 
 ```bash
-pip install -r runners/nvidia_vllm_47f5d58e/requirements.txt
+pip install -e .
+pip install -r runners/nvidia_vllm_vlm_75a7e4e5/requirements.txt
 ```
 
-To see all available runners and their install commands:
+To see all available runners and aliases:
 
 ```bash
-python run.py --list
+python run.py --list-runners
 ```
 
 ### Set your submitter profile

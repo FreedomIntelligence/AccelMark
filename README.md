@@ -43,7 +43,7 @@
 
 ## News
 
-- **2026-12** — Added **2026 Multi-Family Model Tracks** (Qwen3 / Qwen3.5 / DeepSeek-R1-0528 / GLM-4.5-Air / GPT-OSS-20B / Gemma-3), **Suite I (Multimodal VLM)** with official NVIDIA vLLM &amp; SGLang VLM runners, **Hygon DCU**, and the interactive [**Recipe Finder**](https://freedomintelligence.github.io/AccelMark/#/finder).
+- **2026-12** — Added **2026 Multi-Family Model Tracks** (Qwen3 / Qwen3.5 / DeepSeek-R1-0528 / GLM-4.5-Air / GPT-OSS-20B / Gemma-3), **Suite I (Multimodal VLM)** with official NVIDIA vLLM &amp; SGLang VLM runners, **Hygon DCU**, interactive [**Recipe Finder**](https://freedomintelligence.github.io/AccelMark/#/finder), **Universal OpenAI Endpoint Runner** (`other_openai_endpoint_1ca16e26` for PD disaggregation &amp; hybrid serving), **Pareto Frontier** + Joint SLA Goodput, **`agent_multiturn_v1` prefix caching**, and **`sweep_recipe.py` presets**.
 - **2026-11 · v0.2.0** — Added **Iluvatar CoreX** & **Moore Threads** runners, one-command onboarding (`run.py --init` / `--submit`), Closed/Open runner-tier separation, and redesigned leaderboard + MkDocs site.
 - **2026-08** — Added **Suite H (Sliding-Window Attention)** and the **Agent Optimization Track** (`#/agent`).
 - **2026-05 · v0.1.0** — Initial release with 8 Roofline workload suites, 7 hardware ecosystems, MMLU accuracy gate, and static JSON API.

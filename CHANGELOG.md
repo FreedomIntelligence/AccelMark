@@ -2,6 +2,22 @@
 
 All notable changes to AccelMark are documented in this file.
 
+## [Unreleased]
+
+### Added
+- **2026 Multi-Family Model Tracks (`suites/resolver.py`)**: Added current-generation model tracks (`qwen3_06b`, `qwen35_08b`, `qwen3_8b`, `qwen38_27b`, `qwen3_32b`, `qwen3_30b_a3b`, `deepseek_r1_0528`, `glm45_air`, `gpt_oss_20b`, `gemma3_1b`, `gemma3_12b`) under fixed workload contracts via `--model-track`.
+- **Suite I — Multimodal VLM (`suites/suite_I/`)**: Added deterministic `datasets/vlm_standard_v1/` image+text workload, `vqa_synthetic` gate, and official multimodal runners (`nvidia_vllm_vlm_75a7e4e5`, `nvidia_sglang_vlm_b309c2c5`).
+- **Hygon DCU platform support**: Added `runners/platforms/hygon.py` and `hygon_vllm_dcu_8fd8047e` (`hygon` / `dcu` CLI aliases).
+- **Universal OpenAI-Compatible Endpoint Runner (`other_openai_endpoint_1ca16e26`)**: Benchmarks any external HTTP SSE serving stack (NVIDIA Dynamo, llm-d PD disaggregation, KTransformers CPU+GPU hybrid, vLLM + LMCache, Mooncake) via `--endpoint`, plus structured `--deployment-topology`, `--pd-ratio`, `--kv-cache-backend`, `--host-ram-gb`, and `--cpu-isa` metadata.
+- **Multi-turn Agent Prefix-Caching (`multiturn`)**: Added deterministic `datasets/agent_multiturn_v1/` (30 sessions × 4 turns) enabled in Suites A & D with async concurrent-session execution in `loadgen/loadgen.py`.
+- **Joint SLA Goodput & Pareto Frontier**: Recorded `joint_sla_met`, `goodput_tokens_per_sec`, `max_joint_sla_qps`, and `interactivity_tps` (`tok/s/user`), visualized in a new `Pareto` scatter + frontier view (`leaderboard/site/assets/js/components/landscape.js`) and wired across `#/finder`, `#/compare`, and modal details.
+- **Interactive Recipe Finder (`#/finder`) & Runner Productivity Tools**: Added hardware × workload × goal recommender (`finder-engine.js`), `scripts/run_pack.sh`, `scripts/prefetch_models.py`, `scripts/run_a800_pack.sh`, and `tools/sweep_recipe.py` (`--profile custom|sla|throughput|low-vram|longctx`, `--save-report`).
+- **Packaged CLI entrypoint**: Registered `accelmark = "run:main"` in `pyproject.toml`.
+
+### Fixed
+- Narrow `<1024px` and `<860px` responsive topbar layout in `layout.css` and full EN/ZH header/footer translations in `index.html` & `i18n.js`.
+- `runners/validate_submission.py` topology, Suite I, and `multiturn` checks plus `compute_derived()` extensions and graceful fallback when `jsonschema` is absent.
+
 ## [0.2.0] - 2026-11-26
 
 ### Added

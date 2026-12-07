@@ -1,7 +1,7 @@
 [project]
 name = "accelmark"
 version = "0.2.0"
-description = "Open benchmark leaderboard for AI accelerators on LLM workloads"
+description = "Open benchmark leaderboard and serving-recipe platform for AI accelerators on LLM & VLM workloads"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
@@ -23,6 +23,9 @@ keywords = [
     "vllm",
     "sglang",
     "mlx",
+    "vlm",
+    "multimodal",
+    "serving",
     "leaderboard",
 ]
 classifiers = [
@@ -47,6 +50,9 @@ dependencies = [
     "pyyaml>=6.0",
 ]
 
+[project.scripts]
+accelmark = "run:main"
+
 [project.urls]
 Homepage      = "https://github.com/FreedomIntelligence/AccelMark"
 Leaderboard   = "https://freedomintelligence.github.io/AccelMark"
@@ -59,17 +65,20 @@ Changelog     = "https://github.com/FreedomIntelligence/AccelMark/releases"
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
+[tool.setuptools]
+py-modules = ["run"]
+
 [tool.setuptools.packages.find]
 # AccelMark is primarily a clone-and-run repository (see `python run.py`
-# in README.md). `pip install -e .` is supported so contributors can pick
-# up the shared deps and import the helper packages (`loadgen`, the base
-# `runners.benchmark_runner` class, `serve.adapter` / `serve.capacity`,
-# and the `openclaw_skill` entry points) from anywhere — but there is no
-# top-level `accelmark` package to invoke via `python -m`.
+# or `accelmark` after `pip install -e .`). Including `suites*` and
+# `tools*` alongside the core packages makes `accelmark` work from any
+# working directory inside the cloned repo.
 include = [
     "loadgen*",
     "runners*",
     "serve*",
+    "suites*",
+    "tools*",
     "openclaw_skill*",
 ]
 exclude = [

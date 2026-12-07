@@ -8,7 +8,7 @@
 <h3 align="center">没有唯一的“最快芯片”——只有最适合你负载的推理方案。</h3>
 
 <p align="center">
-  <strong>实测验证的 LLM 推理部署方案库</strong>——在 <a href="https://freedomintelligence.github.io/AccelMark"><strong>在线方案榜</strong></a> 按硬件与业务场景找到最优方案，一键隔离装环境并用 <code>--serve</code> 拉起服务。本仓库是驱动它的开放评测与一键服务化基建，覆盖 <strong>NVIDIA、AMD、华为昇腾、Apple Silicon、Google TPU、摩尔线程与天数智芯</strong>。
+  <strong>实测验证的 LLM 与多模态 VLM 推理部署方案库</strong>——在 <a href="https://freedomintelligence.github.io/AccelMark/#/finder"><strong>选型器 (Recipe Finder)</strong></a> 或 <a href="https://freedomintelligence.github.io/AccelMark"><strong>在线方案榜</strong></a> 按硬件、部署拓扑与业务目标（SLA / 吞吐 / 延迟 / 帕累托前沿）找到最优方案，一键隔离装环境并用 <code>--serve</code> 拉起服务。本仓库同时支持 <strong>NVIDIA、AMD、华为昇腾、海光 DCU、Apple Silicon、Google TPU、摩尔线程、天数智芯</strong>，以及 <strong>外部 OpenAI 兼容部署集群（PD 分离 / CPU+GPU 混合 / KV 分层）</strong>。
 </p>
 
 <p align="center">
@@ -20,6 +20,7 @@
 </p>
 
 <p align="center">
+  <a href="https://freedomintelligence.github.io/AccelMark/#/finder"><strong>选型器 (Finder)</strong></a> ·
   <a href="https://freedomintelligence.github.io/AccelMark"><strong>在线排行榜</strong></a> ·
   <a href="https://freedomintelligence.github.io/AccelMark/docs/"><strong>完整文档</strong></a> ·
   <a href="https://freedomintelligence.github.io/AccelMark/#/findings"><strong>核心实证发现</strong></a> ·
@@ -42,6 +43,7 @@
 
 ## 最新动态
 
+- **2026-12** — 上线 **2026 多系列新模型轨道**（Qwen3 / Qwen3.5 / DeepSeek-R1-0528 / GLM-4.5-Air / GPT-OSS-20B / Gemma-3）、**Suite I（多模态 VLM）** 与官方 vLLM/SGLang VLM Runner、**海光 DCU（`hygon_vllm_dcu_8fd8047e`）**、交互式 [**选型器 `#/finder`**](https://freedomintelligence.github.io/AccelMark/#/finder)、**通用 OpenAI 兼容服务端 Runner**（支持 Dynamo / llm-d PD 分离与 KTransformers 混合部署）、**交互–吞吐 Pareto 前沿**、**`multiturn` 多轮 Agent 前缀缓存数据集**，以及 **`tools/sweep_recipe.py` 预设调优与模型预拉取包**。
 - **2026-11 · v0.2.0** — 新增 **天数智芯（Iluvatar CoreX）** 与 **摩尔线程（Moore Threads）** Runner、一键引导提交（`run.py --init` / `--submit`）、Closed/Open 栈分层，以及全新极简排行榜与 MkDocs 文档站。
 - **2026-08** — 新增 **Suite H（滑动窗口注意力 SWA）** 与 **Agent 推理优化赛道**（`#/agent`）。
 - **2026-05 · v0.1.0** — 首发 8 大 Roofline 测试套件、7 大算力生态、MMLU 自动精度门禁与静态 JSON API。
@@ -84,16 +86,20 @@ python run.py --runner nvidia_vllm_47f5d58e --model meta-llama/Llama-3.1-8B-Inst
 > **无需极限调参。** 消费级显卡、老架构显卡及国产加速卡的诚实默认配置（`Closed` 参考栈）与数据中心旗舰卡同等珍贵。
 
 ```bash
-bash scripts/setup_env.sh nvidia_vllm_47f5d58e --mirror
-source .venv-nvidia_vllm_47f5d58e/bin/activate
+# 运行 2026 文本 + VLM 多模态套件推荐统一使用 nvidia_vllm_vlm_75a7e4e5（vLLM >= 0.8.5）
+bash scripts/setup_env.sh nvidia_vllm_vlm_75a7e4e5 --serve --mirror
+source .venv-nvidia_vllm_vlm_75a7e4e5/bin/activate
 export HF_ENDPOINT=https://hf-mirror.com
 
-python run.py --init                               # 10 秒初始化与环境预检（不下载模型）
-python run.py --runner auto --suite suite_F        # 单卡约 10 分钟（自动先过 MMLU 精度门禁）
-python run.py --submit results/community/<run>     # 校验并预览排名，生成 PR 命令或加 --zip 免 Git 上传
+python run.py --init                                                 # 10 秒初始化与环境预检（不下载模型）
+python run.py --runner auto --suite suite_F --model-track qwen3_06b  # 单卡约 10 分钟（自动先过精度门禁）
+python run.py --submit results/community/<run>                       # 校验并预览排名，生成 PR 命令或加 --zip 免 Git 上传
 ```
 
-使用 **华为昇腾、天数智芯、摩尔线程、AMD、Apple Silicon 或 Google TPU**？直接前往 [**一屏交互命令生成器 →**](https://freedomintelligence.github.io/AccelMark/#/submit) 或查看 [**安装指南 →**](https://freedomintelligence.github.io/AccelMark/docs/getting-started/install/)。
+- **A800-80GB 等单卡一键跑完 core 套件**（含自动预拉权重、Qwen3-0.6B/8B + `multiturn` + Suite I VLM）：`bash scripts/run_a800_pack.sh --profile a800-core --mirror --cache-dir /data/hf_cache`
+- **超参搜索与外部集群接入**：使用 [`tools/sweep_recipe.py`](tools/sweep_recipe.py)（`--profile sla|throughput|low-vram|longctx`）调优，或用 `python run.py --runner endpoint --endpoint http://host:port/v1 --deployment-topology pd_disaggregated` 评测已部署集群。
+
+使用 **海光 DCU、华为昇腾、天数智芯、摩尔线程、AMD、Apple Silicon、TPU 或外部 Endpoint**？直接前往 [**一屏交互命令生成器 →**](https://freedomintelligence.github.io/AccelMark/#/submit) 或查看 [**外部部署拓扑指南 →**](docs/guides/external-serving-topologies.md)。
 
 ---
 
@@ -112,25 +118,26 @@ python run.py --submit results/community/<run>     # 校验并预览排名，生
 
 ---
 
-## 8 大 Roofline 测试套件一览
+## 9 大 Roofline 测试套件一览
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/roofline-suites-dark.svg">
-    <img src="docs/assets/roofline-suites-light.svg" alt="AccelMark 8-Suite Roofline 光谱" width="880">
+    <img src="docs/assets/roofline-suites-light.svg" alt="AccelMark Roofline 光谱" width="880">
   </picture>
 </p>
 
 | 套件 | 测试负载 | 隔离的瓶颈 | 核心指标 | 参考耗时 (A100) |
 |---|---|---|---|---|
-| [**A** · 单卡短对话](https://freedomintelligence.github.io/AccelMark/#/rankings?suite=suite_A) | Llama-3-8B (单卡) | 显存带宽解码与 500ms SLA | Offline tok/s · Max QPS | ~11 分钟 |
-| [**B** · 70B 多卡](https://freedomintelligence.github.io/AccelMark/#/rankings?suite=suite_B) | Llama-3-70B (4–8 卡) | 显存容量与多卡张量并行 | Offline tok/s | ~20 分钟 |
-| [**C** · 量化效率](https://freedomintelligence.github.io/AccelMark/#/rankings?suite=suite_C) | Llama-3.1-8B (5 种精度) | 原生低精度通路 vs MMLU 精度 | 质量加权效率 | ~22 分钟 |
-| [**D** · 28K 长上下文](https://freedomintelligence.github.io/AccelMark/#/rankings?suite=suite_D) | Llama-3.1-8B (28K 输入) | 算力受限 Prefill 预填充 | Offline tok/s | ~22 分钟 |
-| [**E** · 多卡扩展](https://freedomintelligence.github.io/AccelMark/#/rankings?suite=suite_E) | Llama-3-8B (1/2/4/8×) | 互联带宽与阿姆达尔通信开销 | 2× / 4× 扩展效率 | ~9 分钟 |
-| [**F** · 边缘与消费级](https://freedomintelligence.github.io/AccelMark/#/rankings?suite=suite_F) | Qwen2.5-0.5B (单卡) | 单卡带宽与每美元性价比 | Offline tok/s · tok/$ | ~10 分钟 |
-| [**G** · 稀疏 MoE](https://freedomintelligence.github.io/AccelMark/#/rankings?suite=suite_G) | Mixtral-8x7B (≥2 卡) | 专家路由与聚合 HBM 带宽 | Sustained / Offline tok/s | ~35 分钟 |
-| [**H** · 滑动窗口](https://freedomintelligence.github.io/AccelMark/#/rankings?suite=suite_H) | Mistral-7B (10K / 4K) | 窗口 KV-Cache 内存分配 | Offline tok/s | ~14 分钟 |
+| [**A** · 单卡短对话](https://freedomintelligence.github.io/AccelMark/#/rankings?suite=suite_A) | Llama-3-8B / `qwen3_8b` (单卡) | 显存带宽解码、SLA 与多轮前缀缓存 | Offline tok/s · Joint SLA QPS | ~11 分钟 |
+| [**B** · 70B 多卡](https://freedomintelligence.github.io/AccelMark/#/rankings?suite=suite_B) | Llama-3-70B / `deepseek_r1_0528` | 显存容量与多卡张量并行 | Offline tok/s | ~20 分钟 |
+| [**C** · 量化效率](https://freedomintelligence.github.io/AccelMark/#/rankings?suite=suite_C) | Llama-3.1-8B / `gpt_oss_20b` | 原生低精度通路 vs 精度损失 | 质量加权效率 | ~22 分钟 |
+| [**D** · 28K 长上下文](https://freedomintelligence.github.io/AccelMark/#/rankings?suite=suite_D) | Llama-3.1-8B / `qwen3_32b` (28K) | 算力受限 Prefill 与长程前缀复用 | Offline tok/s | ~22 分钟 |
+| [**E** · 多卡扩展](https://freedomintelligence.github.io/AccelMark/#/rankings?suite=suite_E) | Llama-3-8B / `qwen3_32b` (1–8×) | 互联带宽与阿姆达尔通信开销 | 2× / 4× 扩展效率 | ~9 分钟 |
+| [**F** · 边缘与消费级](https://freedomintelligence.github.io/AccelMark/#/rankings?suite=suite_F) | Qwen2.5-0.5B / `qwen3_06b` (单卡) | 单卡带宽与每美元性价比 | Offline tok/s · tok/$ | ~10 分钟 |
+| [**G** · 稀疏 MoE](https://freedomintelligence.github.io/AccelMark/#/rankings?suite=suite_G) | Mixtral-8x7B / `qwen3_30b_a3b` | 专家路由与聚合 HBM 带宽 | Sustained / Offline tok/s | ~35 分钟 |
+| [**H** · 滑动窗口](https://freedomintelligence.github.io/AccelMark/#/rankings?suite=suite_H) | Mistral-7B / `gemma3_12b` (10K / 4K) | 窗口 KV-Cache 内存分配 | Offline tok/s | ~14 分钟 |
+| [**I** · 多模态 VLM](https://freedomintelligence.github.io/AccelMark/#/rankings?suite=suite_I) | `Qwen3-VL-8B` / `gemma3_12b` | 视觉编码与混合分辨率图文预填充 | Offline tok/s · Max QPS | ~15 分钟 |
 
 ---
 
@@ -138,13 +145,15 @@ python run.py --submit results/community/<run>     # 校验并预览排名，生
 
 | 硬件生态 | 参考推理栈 | 已验证套件 |
 |---|---|---|
-| **NVIDIA GPU** | vLLM, SGLang, TensorRT-LLM | A–H (8/8) |
-| **天数智芯 Iluvatar CoreX** | vllm-ixuca | A–H (8/8) |
-| **AMD ROCm GPU** | vLLM-ROCm | A–G (7/8) |
-| **华为昇腾 Ascend NPU** | vllm-ascend | A–E (5/8) |
-| **摩尔线程 Moore Threads** | vllm-musa | A, B, E, F (4/8) |
-| **Google Cloud TPU** | vllm-tpu | A, D, F (3/8) |
+| **NVIDIA GPU** | vLLM, SGLang, TensorRT-LLM | A–H (8/9，Suite I 待真机数据) |
+| **天数智芯 Iluvatar CoreX** | vllm-ixuca | A–H (8/9) |
+| **AMD ROCm GPU** | vLLM-ROCm | A–G (7/9) |
+| **华为昇腾 Ascend NPU** | vllm-ascend | A–E (5/9) |
+| **摩尔线程 Moore Threads** | vllm-musa | A, B, E, F (4/9) |
+| **Google Cloud TPU** | vllm-tpu | A, D, F (3/9) |
+| **海光 DCU** | vLLM-DCU (ROCm DTK) | F (社区) |
 | **Apple Silicon** | mlx-lm | A, D, F (社区) |
+| **外部部署集群 / Endpoint** | OpenAI Endpoint (`other_openai_endpoint_1ca16e26`) | 开放协议 (Dynamo / llm-d / KTransformers / LMCache) |
 
 **手头暂时没有 GPU？** 可直接零卡运行本地选型工具，或调用免鉴权静态 JSON API（`api/manifest.json`、`api/index.json`、`api/chips.json`）：
 
