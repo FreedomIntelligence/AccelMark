@@ -67,7 +67,7 @@
     },
     "suite_support": {
       "type": ["object", "null"],
-      "description": "Self-declared support level for each AccelMark suite. Keys are suite letters (A, B, C, D, E, F, G); values describe support status. The README platforms matrix is generated from these fields — runners do not have to manually edit README.md.",
+      "description": "Self-declared support level for each AccelMark suite. Keys are suite letters (A–I); values describe support status. The README platforms matrix is generated from these fields — runners do not have to manually edit README.md.",
       "additionalProperties": false,
       "properties": {
         "A": { "$ref": "#/definitions/suiteStatus" },
@@ -77,7 +77,8 @@
         "E": { "$ref": "#/definitions/suiteStatus" },
         "F": { "$ref": "#/definitions/suiteStatus" },
         "G": { "$ref": "#/definitions/suiteStatus" },
-        "H": { "$ref": "#/definitions/suiteStatus" }
+        "H": { "$ref": "#/definitions/suiteStatus" },
+        "I": { "$ref": "#/definitions/suiteStatus" }
       }
     }
   },

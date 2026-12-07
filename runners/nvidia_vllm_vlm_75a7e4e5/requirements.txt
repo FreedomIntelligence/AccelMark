@@ -1,0 +1,25 @@
+# AccelMark — NVIDIA vLLM Multimodal (VLM) runner dependencies
+# Requires vLLM >= 0.8.5 for Qwen2.5-VL / Qwen3-VL / Gemma-3 multimodal support.
+
+torch>=2.6.0
+torchvision>=0.21.0
+torchaudio>=2.6.0
+
+vllm>=0.8.5
+
+transformers>=4.51.0
+tokenizers>=0.21.0
+huggingface-hub>=0.30.0
+accelerate>=1.5.0
+safetensors>=0.5.0
+
+pillow>=10.0.0
+qwen-vl-utils>=0.0.10
+
+numpy>=1.26.4
+jsonschema>=4.23.0
+psutil>=6.0.0
+tqdm>=4.67.0
+nvidia-ml-py>=13.560.0
+aiohttp>=3.11.0
+PyYAML>=6.0.2

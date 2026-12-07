@@ -148,6 +148,81 @@ class TestSuiteIMultimodal(unittest.TestCase):
         self.assertEqual(viz["offline"]["image_tokens"], [256])
         self.assertEqual(viz["offline"]["vision_encode_ms"], [14.2])
 
+    def test_vlm_runners_and_hygon_platform(self):
+        import importlib.util
+
+        # Stub GPU frameworks cleanly when running on CPU-only dev machine
+        stub_mods = {
+            "torch": types.ModuleType("torch"),
+            "transformers": types.ModuleType("transformers"),
+            "vllm": types.ModuleType("vllm"),
+            "vllm.engine": types.ModuleType("vllm.engine"),
+            "vllm.engine.arg_utils": types.ModuleType("vllm.engine.arg_utils"),
+            "sglang": types.ModuleType("sglang"),
+        }
+        stub_mods["transformers"].AutoTokenizer = object
+        stub_mods["transformers"].AutoProcessor = object
+        stub_mods["vllm"].LLM = object
+        stub_mods["vllm"].AsyncLLMEngine = object
+        stub_mods["vllm"].SamplingParams = object
+        stub_mods["vllm.engine.arg_utils"].AsyncEngineArgs = object
+
+        with mock.patch.dict(sys.modules, stub_mods):
+            vllm_spec = importlib.util.spec_from_file_location(
+                "vllm_vlm_runner_mod",
+                REPO_ROOT / "runners" / "nvidia_vllm_vlm_75a7e4e5" / "runner.py",
+            )
+            vllm_mod = importlib.util.module_from_spec(vllm_spec)
+            vllm_spec.loader.exec_module(vllm_mod)
+            vllm_runner = vllm_mod.VLLMVLMRunner()
+            self.assertTrue(vllm_runner.SUPPORTS_MULTIMODAL)
+            self.assertEqual(
+                vllm_runner._build_vllm_input(InferenceRequest(prompt="hi", request_id=0)),
+                "hi",
+            )
+            try:
+                import PIL  # noqa: F401
+                mm_payload = vllm_runner._build_vllm_input(
+                    InferenceRequest(
+                        prompt="describe",
+                        request_id=1,
+                        images=["datasets/vlm_standard_v1/images/serve_000.png"],
+                    )
+                )
+                self.assertIn("multi_modal_data", mm_payload)
+                self.assertIn("<image>", mm_payload["prompt"])
+            except ImportError:
+                pass
+
+            sglang_spec = importlib.util.spec_from_file_location(
+                "sglang_vlm_runner_mod",
+                REPO_ROOT / "runners" / "nvidia_sglang_vlm_b309c2c5" / "runner.py",
+            )
+            sglang_mod = importlib.util.module_from_spec(sglang_spec)
+            sglang_spec.loader.exec_module(sglang_mod)
+            sglang_runner = sglang_mod.SGLangVLMRunner()
+            self.assertTrue(sglang_runner.SUPPORTS_MULTIMODAL)
+            txt_p, txt_im = sglang_runner._prepare_sglang_inputs(
+                InferenceRequest(prompt="hi", request_id=0)
+            )
+            self.assertEqual(txt_p, "hi")
+            self.assertIsNone(txt_im)
+
+            ensure_assets()
+            vlm_p, vlm_im = sglang_runner._prepare_sglang_inputs(
+                InferenceRequest(
+                    prompt="describe",
+                    request_id=1,
+                    images=["datasets/vlm_standard_v1/images/serve_000.png"],
+                )
+            )
+            self.assertIn("<image>", vlm_p)
+            self.assertTrue(str(vlm_im).endswith("serve_000.png"))
+
+        from runners.platforms import hygon
+        self.assertEqual(hygon.ID, "hygon")
+        self.assertLess(hygon.PRIORITY, 20)
+
 
 if __name__ == "__main__":
     unittest.main()

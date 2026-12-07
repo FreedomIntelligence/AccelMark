@@ -1,0 +1,24 @@
+{
+  "id": "nvidia_sglang_vlm_b309c2c5",
+  "platform": "nvidia",
+  "name": "SGLang Multimodal (VLM) on NVIDIA",
+  "framework": "SGLang",
+  "submitted_by": "JuhaoLiang1997",
+  "description": "Official AccelMark multimodal reference runner for NVIDIA GPUs using SGLang (sglang >= 0.5.6). Supports Suite I (VLM) and text suites A–H.",
+  "runner_tier": "reference",
+  "supersedes_chain": [],
+  "notes": "Sets SUPPORTS_MULTIMODAL = True and passes image_data + AutoProcessor chat templates into sglang.Engine.generate / async_generate.",
+  "created": "2026-12-07",
+  "hardware_label": null,
+  "suite_support": {
+    "A": "pending",
+    "B": "pending",
+    "C": "pending",
+    "D": "pending",
+    "E": "pending",
+    "F": "pending",
+    "G": "pending",
+    "H": "pending",
+    "I": "pending"
+  }
+}

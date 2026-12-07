@@ -1,0 +1,24 @@
+{
+  "id": "nvidia_vllm_vlm_75a7e4e5",
+  "platform": "nvidia",
+  "name": "vLLM Multimodal (VLM) on NVIDIA",
+  "framework": "vLLM",
+  "submitted_by": "JuhaoLiang1997",
+  "description": "Official AccelMark multimodal reference runner for NVIDIA GPUs using vLLM (vLLM >= 0.8.5 + Pillow). Supports Suite I (VLM) and text suites A–H.",
+  "runner_tier": "reference",
+  "supersedes_chain": [],
+  "notes": "Sets SUPPORTS_MULTIMODAL = True and converts InferenceRequest.images into PIL RGB multi_modal_data payloads via runners/multimodal.py and AutoProcessor.",
+  "created": "2026-12-07",
+  "hardware_label": null,
+  "suite_support": {
+    "A": "pending",
+    "B": "pending",
+    "C": "pending",
+    "D": "pending",
+    "E": "pending",
+    "F": "pending",
+    "G": "pending",
+    "H": "pending",
+    "I": "pending"
+  }
+}

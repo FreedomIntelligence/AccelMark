@@ -86,6 +86,13 @@
       "sort_order": 70
     },
     {
+      "id": "hygon",
+      "display_name": "Hygon DCU",
+      "vendor": "Hygon",
+      "accelerator_kind": "GPU",
+      "sort_order": 80
+    },
+    {
       "id": "other",
       "display_name": "Other accelerator",
       "vendor": null,

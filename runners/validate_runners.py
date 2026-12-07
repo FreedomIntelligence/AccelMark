@@ -51,6 +51,7 @@ BASE_FILES = {
     "validate_runners.py",
     "validate_suites.py",
     "hash_runner.py",
+    "multimodal.py",
     "meta.schema.json",
     "protocol.py",
     "template",

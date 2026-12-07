@@ -1,0 +1,10 @@
+# AccelMark runner config — nvidia_sglang_vlm_b309c2c5 (SGLang Multimodal on NVIDIA)
+# Copy to runner_nvidia_sglang_vlm_b309c2c5.yaml and adjust for your GPU VRAM.
+
+tensor_parallel_size: 1
+disable_cuda_graph: false
+mem_fraction_static: 0.88
+
+suites:
+  suite_I:
+    mem_fraction_static: 0.88

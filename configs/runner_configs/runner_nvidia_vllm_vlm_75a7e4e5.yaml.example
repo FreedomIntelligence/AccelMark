@@ -1,0 +1,14 @@
+# AccelMark runner config — nvidia_vllm_vlm_75a7e4e5 (vLLM Multimodal on NVIDIA)
+# Copy to runner_nvidia_vllm_vlm_75a7e4e5.yaml and adjust for your GPU VRAM.
+
+tensor_parallel_size: 1
+enforce_eager: false
+max_num_seqs: 256
+gpu_memory_utilization: 0.90
+max_images_per_prompt: 4
+
+suites:
+  suite_I:
+    # VLM prefill carries visual patch tokens; cap concurrent sequences on <=24 GB cards.
+    max_num_seqs: 64
+    gpu_memory_utilization: 0.90
