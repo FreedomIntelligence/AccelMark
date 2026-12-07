@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Open, reproducible multi-regime LLM inference benchmarks across 7 AI accelerator ecosystems.">
+        <meta name="description" content="Open, reproducible multi-regime LLM & VLM inference benchmarks across heterogeneous AI accelerator ecosystems and external serving topologies.">
       
       
       
@@ -27,7 +27,7 @@
     
     
       
-        <title>Workload Suites (A–H) - AccelMark Docs</title>
+        <title>Workload Suites (A–I) - AccelMark Docs</title>
       
     
     
@@ -74,7 +74,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#workload-suites-reference-ah" class="md-skip">
+        <a href="#workload-suites-reference-ai" class="md-skip">
           Skip to content
         </a>
       
@@ -107,7 +107,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Workload Suites (A–H)
+              Workload Suites (A–I)
             
           </span>
         </div>
@@ -556,6 +556,8 @@
       
         
       
+        
+      
     
     
     
@@ -672,6 +674,34 @@
     
   
     Multi-Chip & Scaling (B / E / G)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/external-serving-topologies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    External Serving Topologies (PD / Hybrid / KV)
   
 
     
@@ -836,7 +866,7 @@
   <span class="md-ellipsis">
     
   
-    Workload Suites (A–H)
+    Workload Suites (A–I)
   
 
     
@@ -854,7 +884,7 @@
   <span class="md-ellipsis">
     
   
-    Workload Suites (A–H)
+    Workload Suites (A–I)
   
 
     
@@ -891,10 +921,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#seven-evaluation-scenarios" class="md-nav__link">
+  <a href="#eight-evaluation-scenarios" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Seven Evaluation Scenarios
+        Eight Evaluation Scenarios
       
     </span>
   </a>
@@ -1283,10 +1313,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#seven-evaluation-scenarios" class="md-nav__link">
+  <a href="#eight-evaluation-scenarios" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Seven Evaluation Scenarios
+        Eight Evaluation Scenarios
       
     </span>
   </a>
@@ -1313,29 +1343,30 @@
   
 
 
-<h1 id="workload-suites-reference-ah">Workload Suites Reference (A–H)<a class="headerlink" href="#workload-suites-reference-ah" title="Permanent link">&para;</a></h1>
-<p>AccelMark uses <strong>spectrum sampling</strong> across the Roofline model so no single opaque composite score hides real-world hardware reversals.</p>
+<h1 id="workload-suites-reference-ai">Workload Suites Reference (A–I)<a class="headerlink" href="#workload-suites-reference-ai" title="Permanent link">&para;</a></h1>
+<p>AccelMark uses <strong>spectrum sampling</strong> across the Roofline model (plus multimodal vision-language prefill in Suite I) so no single opaque composite score hides real-world hardware reversals.</p>
 <p><img alt="AccelMark 8-Suite Roofline Spectrum" src="../../assets/roofline-suites-light.svg#only-light" />
 <img alt="AccelMark 8-Suite Roofline Spectrum" src="../../assets/roofline-suites-dark.svg#only-dark" /></p>
 <h2 id="suite-overview">Suite Overview<a class="headerlink" href="#suite-overview" title="Permanent link">&para;</a></h2>
+<p>Each suite keeps a fixed workload contract and supports <strong>2026 multi-family <code>model_tracks</code></strong> alongside its classic baseline (e.g. <code>qwen3_8b</code>, <code>qwen3_32b</code>, <code>deepseek_r1_0528</code>, <code>qwen3_30b_a3b</code>, <code>qwen3_06b</code>, <code>gemma3_12b</code>, <code>gpt_oss_20b</code>).</p>
 <table>
 <thead>
 <tr>
 <th>Suite</th>
-<th>Model</th>
-<th>Precision</th>
+<th>Model (Classic)</th>
+<th>2026 Tracks</th>
 <th>Chips</th>
 <th>Input → Output</th>
 <th>Default Scenarios</th>
 <th>Primary Metric</th>
-<th>Ref Time (A100)</th>
+<th>Ref Time</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>A</strong> · Single-Chip Chat</td>
 <td><code>Meta-Llama-3-8B</code></td>
-<td>BF16</td>
+<td><code>qwen3_8b</code>, <code>qwen38_27b</code>, <code>gpt_oss_20b</code></td>
 <td>1</td>
 <td>~280 → ~310</td>
 <td>accuracy, offline, online</td>
@@ -1345,7 +1376,7 @@
 <tr>
 <td><strong>B</strong> · 70B Multi-Chip TP</td>
 <td><code>Meta-Llama-3-70B</code></td>
-<td>BF16</td>
+<td><code>deepseek_r1_0528</code>, <code>glm45_air</code></td>
 <td>4 / 8</td>
 <td>~280 → ~310</td>
 <td>accuracy, offline, online</td>
@@ -1355,7 +1386,7 @@
 <tr>
 <td><strong>C</strong> · Quantization</td>
 <td><code>Llama-3.1-8B</code></td>
-<td>BF16 + FP8/W8A8/W8A16/W4A16</td>
+<td><code>gpt_oss_20b</code></td>
 <td>1</td>
 <td>~280 → ~310</td>
 <td>accuracy, offline (×5)</td>
@@ -1365,7 +1396,7 @@
 <tr>
 <td><strong>D</strong> · 28K Long Context</td>
 <td><code>Llama-3.1-8B</code></td>
-<td>BF16</td>
+<td><code>qwen3_32b</code>, <code>gemma3_12b</code></td>
 <td>1</td>
 <td>~28K → ≤256</td>
 <td>accuracy, offline</td>
@@ -1375,54 +1406,65 @@
 <tr>
 <td><strong>E</strong> · Multi-Chip Scaling</td>
 <td><code>Meta-Llama-3-8B</code></td>
-<td>BF16</td>
+<td><code>glm45_air</code>, <code>qwen3_32b</code></td>
 <td>1 / 2 / 4 / 8</td>
 <td>~280 → ~310</td>
-<td>offline sweep</td>
+<td>accuracy, offline sweep</td>
 <td>2× / 4× scaling eff.</td>
 <td>~9 min</td>
 </tr>
 <tr>
 <td><strong>F</strong> · Edge / Consumer</td>
 <td><code>Qwen2.5-0.5B</code></td>
-<td>BF16 / FP16</td>
+<td><code>qwen3_06b</code>, <code>qwen35_08b</code>, <code>gemma3_1b</code></td>
 <td>1</td>
 <td>~95 → ~150</td>
-<td>accuracy, offline, interactive</td>
+<td>accuracy, offline, online, interactive</td>
 <td>Offline tok/s &amp; tok/$/hr</td>
 <td>~10 min</td>
 </tr>
 <tr>
 <td><strong>G</strong> · Sparse MoE</td>
 <td><code>Mixtral-8x7B</code></td>
-<td>BF16</td>
+<td><code>qwen3_30b_a3b</code>, <code>gpt_oss_20b</code></td>
 <td>≥2</td>
 <td>~280 → ~310</td>
-<td>accuracy, offline, sustained</td>
+<td>accuracy, offline, online</td>
 <td>Sustained / offline tok/s</td>
 <td>~35 min</td>
 </tr>
 <tr>
 <td><strong>H</strong> · Sliding Window</td>
 <td><code>Mistral-7B</code></td>
-<td>BF16</td>
+<td><code>gemma3_12b</code></td>
 <td>1</td>
 <td>~10K (4K win) → 256</td>
 <td>accuracy, offline, online</td>
 <td>Offline tok/s</td>
 <td>~14 min</td>
 </tr>
+<tr>
+<td><strong>I</strong> · Multimodal VLM</td>
+<td><code>Qwen3-VL-8B</code></td>
+<td><code>gemma3_12b</code>, <code>qwen25_vl_7b</code></td>
+<td>1</td>
+<td>512/1024/1536 px + ~860 tok</td>
+<td>accuracy (VQA), offline, online</td>
+<td>Offline tok/s &amp; Max QPS</td>
+<td>~15 min</td>
+</tr>
 </tbody>
 </table>
-<h2 id="seven-evaluation-scenarios">Seven Evaluation Scenarios<a class="headerlink" href="#seven-evaluation-scenarios" title="Permanent link">&para;</a></h2>
+<h2 id="eight-evaluation-scenarios">Eight Evaluation Scenarios<a class="headerlink" href="#eight-evaluation-scenarios" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong><code>accuracy</code> (mandatory gate)</strong>: 100-question MMLU subset on the exact loaded model instance (<code>Δ ≤ 0.03</code>).</li>
+<li><strong><code>accuracy</code> (mandatory gate)</strong>: 100-question MMLU subset (<code>Δ ≤ 0.03</code>) or deterministic VQA gate (<code>vqa_synthetic</code> in Suite I) on the exact loaded model instance.</li>
 <li><strong><code>offline</code></strong>: Unbounded batch arrival measuring peak throughput (<code>tokens/sec</code>).</li>
-<li><strong><code>online</code></strong>: Poisson arrival sweep reporting highest QPS sustaining <strong><code>p99 TTFT ≤ 500 ms</code></strong>.</li>
-<li><strong><code>interactive</code></strong>: Single-stream concurrency=1 TTFT latency (<code>ms</code>).</li>
+<li><strong><code>online</code></strong>: Poisson arrival sweep reporting <code>max_valid_qps</code> (<code>p99 TTFT ≤ 500 ms</code>), <code>max_joint_sla_qps</code> (joint TTFT + TPOT SLA), and <code>goodput_tokens_per_sec</code>.</li>
+<li><strong><code>interactive</code></strong>: Single-stream concurrency=1 TTFT latency (<code>ms</code>) and <code>interactivity_tps</code> (<code>tok/s/user</code> for Pareto Frontier analysis).</li>
 <li><strong><code>sustained</code></strong> <em>(extra)</em>: 15–30 min constant load measuring thermal/fragmentation throttle ratio.</li>
 <li><strong><code>burst</code></strong> <em>(extra)</em>: Alternating 5× arrival pulses measuring KV admission resilience.</li>
 <li><strong><code>speculative</code></strong> <em>(extra)</em>: Draft-assisted decoding speedup &amp; acceptance rate.</li>
+<li><strong><code>multiturn</code></strong> <em>(extra in Suites A &amp; D)</em>: 30 × 4-turn coding/tool sessions (<code>agent_multiturn_v1</code>) measuring prefix-cache TTFT speedup (<code>cold_ttft_ms_p50</code> vs <code>warm_ttft_ms_p50</code>).</li>
 </ul>
 <p>Full JSON definitions live in <a href="https://github.com/FreedomIntelligence/AccelMark/tree/main/suites"><code>suites/suite_*/suite.json</code></a>.</p>
 

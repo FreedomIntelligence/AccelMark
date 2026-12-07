@@ -141,7 +141,7 @@ const SCENARIO_CATALOG = [
       { k: "Threshold", v: "Suite-specific baseline" },
       { k: "Cost",      v: "~5 min / chip" },
     ],
-    appliesTo: { default: ["A", "B", "C", "D", "F", "G", "H"], extra: [] },
+    appliesTo: { default: ["A", "B", "C", "D", "F", "G", "H", "I"], extra: [] },
   },
   {
     name: "offline",
@@ -155,35 +155,35 @@ const SCENARIO_CATALOG = [
       { k: "Concurrency", v: "Unbounded (vendor-tuned)" },
       { k: "Cost",      v: "~10 to 15 min / chip" },
     ],
-    appliesTo: { default: ["A", "B", "C", "D", "E", "F", "G", "H"], extra: [] },
+    appliesTo: { default: ["A", "B", "C", "D", "E", "F", "G", "H", "I"], extra: [] },
   },
   {
     name: "online",
     icon: "poisson",
-    role: "SLA-bound capacity",
+    role: "SLA-bound capacity & Goodput",
     description:
-      "Sweeps offered load under Poisson arrivals and reports the highest queries/sec that still meets the 500 ms p99 TTFT SLA. The number production traffic actually has to honour.",
+      "Sweeps offered load under Poisson arrivals and reports max valid QPS (500 ms p99 TTFT), max joint-SLA QPS (TTFT + TPOT ≤ 50 ms), and Goodput tok/s.",
     spec: [
-      { k: "Metric",    v: "Max queries/sec" },
+      { k: "Metric",    v: "Max QPS & Goodput tok/s" },
       { k: "Direction", v: "Higher is better" },
-      { k: "SLA",       v: "p99 TTFT ≤ 500 ms" },
+      { k: "SLA",       v: "TTFT p99 ≤ 500 ms · TPOT p99 ≤ 50 ms" },
       { k: "Arrivals",  v: "Poisson, vendor sweep" },
     ],
-    appliesTo: { default: ["A", "B", "F", "G", "H"], extra: ["C", "D"] },
+    appliesTo: { default: ["A", "B", "F", "G", "H", "I"], extra: ["C", "D"] },
   },
   {
     name: "interactive",
     icon: "single",
     role: "Single-stream latency",
     description:
-      "One request in-flight at a time, no concurrency. The chat-window UX baseline; minimal queueing, dominated by decode latency and software overhead.",
+      "One request in-flight at a time, no concurrency. Measures minimum TTFT and per-user interactivity (tok/s/user) powering the Landscape Pareto Frontier.",
     spec: [
-      { k: "Metric",    v: "TTFT p99 (milliseconds)" },
-      { k: "Direction", v: "Lower is better" },
+      { k: "Metric",    v: "TTFT p99 & tok/s/user" },
+      { k: "Direction", v: "Lower TTFT · higher tok/s/user" },
       { k: "Concurrency", v: "1 stream" },
       { k: "Streams",   v: "Many short conversations" },
     ],
-    appliesTo: { default: ["F"], extra: ["A", "B", "D", "G", "H"] },
+    appliesTo: { default: ["F"], extra: ["A", "B", "D", "G", "H", "I"] },
   },
   {
     name: "sustained",
@@ -227,6 +227,20 @@ const SCENARIO_CATALOG = [
     ],
     appliesTo: { default: [], extra: ["A", "B", "H"] },
   },
+  {
+    name: "multiturn",
+    icon: "poisson",
+    role: "Agent prefix caching",
+    description:
+      "Runs 30 coding/tool conversations × 4 sequential turns (agent_multiturn_v1) concurrently across sessions and compares Turn-0 cold TTFT vs warm cached-turn TTFT.",
+    spec: [
+      { k: "Metric",    v: "Prefix cache speedup (×)" },
+      { k: "Direction", v: "Higher speedup is better" },
+      { k: "Dataset",   v: "agent_multiturn_v1 (120 turns)" },
+      { k: "Prefix",    v: "~1,200+ shared tokens/session" },
+    ],
+    appliesTo: { default: [], extra: ["A", "D"] },
+  },
 ];
 
 const DATASETS = [
@@ -269,6 +283,14 @@ const DATASETS = [
     inputP50: "~860 tok (img+txt)",
     outputP50: "~180 tok",
     notes: "Deterministic mixed-resolution PNG + visual prompt set (40% 512×512, 40% 1024×768, 20% 1536×1024) paired with a 30-item VQA gate.",
+  },
+  {
+    name: "agent_multiturn_v1",
+    used: "A · D (multiturn)",
+    prompts: "120 (30×4 turns)",
+    inputP50: "~900 → 1,140 tok",
+    outputP50: "≤256 tok",
+    notes: "Deterministic multi-turn coding/tool sessions with shared ~1,200-token prefix context to benchmark KV prefix reuse.",
   },
 ];
 

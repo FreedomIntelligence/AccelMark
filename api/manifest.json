@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "dataset_version": "2026.12.07",
-  "generated_at": "2026-12-07T10:29:45Z",
+  "generated_at": "2026-12-07T14:04:05Z",
   "license": "CC-BY-4.0",
   "repository": "https://github.com/FreedomIntelligence/AccelMark",
   "leaderboard_url": "https://freedomintelligence.github.io/AccelMark/",
@@ -21,8 +21,8 @@
       "sha256": "f50d8d48402110038680b9220ef96468daf4ad39f2e859b8c42420d22e2bd908"
     },
     "rank.json": {
-      "bytes": 64575,
-      "sha256": "f3e7f726f6a4d5ee5959e54f676b8a2d7ec13e1b515aaa75546325df1f3c1987"
+      "bytes": 110958,
+      "sha256": "2d53e68005fbad1e05238c14e2ec1b5c0339666e9b6c478acdf16dbd8c1a2a64"
     },
     "suites.json": {
       "bytes": 5280,

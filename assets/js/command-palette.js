@@ -1,6 +1,6 @@
 // command-palette.js — Global ⌘K / Ctrl+K quick-jump palette for chips, suites, and pages.
 
-import { SUITE_ORDER, SUITE_META, chipCloudData, allRows } from "./data.js";
+import { SUITE_ORDER, SUITE_META, suiteMetaFor, chipCloudData, allRows } from "./data.js";
 import { esc, shortVersion } from "./utils.js";
 import { suiteIcon, icon } from "./icons.js";
 
@@ -15,7 +15,9 @@ let _activeIdx = 0;
 function buildIndex() {
   const isZh = typeof window._lang === "function" && window._lang() === "cn";
   const pages = [
+    { group: isZh ? "页面" : "Pages", label: _i("nav.finder", "Recipe Finder"), sub: "#/finder", href: "#/finder", iconHtml: icon("search", 15) },
     { group: isZh ? "页面" : "Pages", label: _i("nav.results", "Leaderboard"), sub: "#/rankings", href: "#/rankings", iconHtml: icon("table", 15) },
+    { group: isZh ? "页面" : "Pages", label: isZh ? "帕累托前沿 (Pareto Frontier)" : "Pareto Frontier", sub: "#/rankings?view=landscape&ls_metric=pareto", href: "#/rankings?view=landscape&ls_metric=pareto", iconHtml: icon("scatter", 15) },
     { group: isZh ? "页面" : "Pages", label: _i("nav.findings", "Key Findings"), sub: "#/findings", href: "#/findings", iconHtml: icon("scatter", 15) },
     { group: isZh ? "页面" : "Pages", label: _i("nav.compare", "Compare"), sub: "#/compare", href: "#/compare", iconHtml: icon("arrowRight", 15) },
     { group: isZh ? "页面" : "Pages", label: _i("nav.suites", "Methodology"), sub: "#/suites", href: "#/suites", iconHtml: icon("book", 15) },
@@ -30,7 +32,7 @@ function buildIndex() {
     const m = SUITE_META[sid];
     const title = _i("suite." + sid + ".title", m.title);
     return {
-      group: isZh ? "测试套件 (A–H)" : "Workload Suites",
+      group: isZh ? "测试套件 (A–I)" : "Workload Suites",
       label: `Suite ${m.letter} · ${title}`,
       sub: m.workload?.model ? m.workload.model.split("/").pop() : m.tagline,
       href: sid === SUITE_ORDER[0] ? "#/rankings" : `#/rankings?suite=${sid}`,
@@ -43,7 +45,7 @@ function buildIndex() {
     .filter((r) => !r.flagged)
     .slice(0, 60)
     .map((r) => {
-      const m = SUITE_META[r.suite];
+      const m = suiteMetaFor(r.suite);
       const fw = [r.framework, shortVersion(r.framework_version)].filter(Boolean).join(" ");
       const prec = r.precision ? ` · ${r.precision}` : "";
       const tp = (r.detail?.run_tp || r.chip_count || 1) > 1 ? ` · TP${r.detail?.run_tp || r.chip_count}` : "";

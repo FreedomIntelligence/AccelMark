@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Open, reproducible multi-regime LLM inference benchmarks across 7 AI accelerator ecosystems.">
+        <meta name="description" content="Open, reproducible multi-regime LLM & VLM inference benchmarks across heterogeneous AI accelerator ecosystems and external serving topologies.">
       
       
       
@@ -612,6 +612,8 @@
       
         
       
+        
+      
     
     
     
@@ -728,6 +730,34 @@
     
   
     Multi-Chip & Scaling (B / E / G)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="guides/external-serving-topologies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    External Serving Topologies (PD / Hybrid / KV)
   
 
     
@@ -878,7 +908,7 @@
   <span class="md-ellipsis">
     
   
-    Workload Suites (A–H)
+    Workload Suites (A–I)
   
 
     
@@ -1286,7 +1316,7 @@
 
 <h1 id="accelmark-documentation">AccelMark Documentation<a class="headerlink" href="#accelmark-documentation" title="Permanent link">&para;</a></h1>
 <p><strong>No single fastest chip — only the best serving recipe for your workload.</strong></p>
-<p>AccelMark is an open, reproducible LLM inference benchmark covering <strong>8 Roofline workload suites (A–H)</strong> across <strong>NVIDIA, AMD, Huawei Ascend, Apple Silicon, Google TPU, Moore Threads, and Iluvatar CoreX</strong>.</p>
+<p>AccelMark is an open, reproducible LLM &amp; multimodal VLM inference benchmark covering <strong>9 Roofline workload suites (A–I)</strong> across <strong>NVIDIA, AMD, Huawei Ascend, Hygon DCU, Apple Silicon, Google TPU, Moore Threads, Iluvatar CoreX, and external OpenAI-compatible serving clusters</strong> (PD disaggregation, CPU+GPU hybrid, KV tiering).</p>
 <div class="am-cards">
   <a class="am-card" href="getting-started/first-submission/">
     <strong>Run &amp; Submit (~10 min) →</strong>
@@ -1313,11 +1343,19 @@
 </thead>
 <tbody>
 <tr>
-<td>Browse live rankings &amp; compare chips</td>
+<td>Browse live rankings, Pareto frontier &amp; recipe finder</td>
 <td><a href="https://freedomintelligence.github.io/AccelMark/"><strong>Live Leaderboard ↗</strong></a></td>
 </tr>
 <tr>
-<td>Install for NVIDIA, AMD, Ascend, Iluvatar, MTT, TPU, or Mac</td>
+<td>Find &amp; copy tuned recipes by hardware &amp; goal</td>
+<td><a href="https://freedomintelligence.github.io/AccelMark/#/finder"><strong>Recipe Finder ↗</strong></a></td>
+</tr>
+<tr>
+<td>Benchmark Dynamo / llm-d PD disagg or KTransformers</td>
+<td><a href="guides/external-serving-topologies/">External Serving Topologies</a></td>
+</tr>
+<tr>
+<td>Install for NVIDIA, AMD, Ascend, Hygon, Iluvatar, MTT, TPU, or Mac</td>
 <td><a href="getting-started/install/">Installation</a></td>
 </tr>
 <tr>

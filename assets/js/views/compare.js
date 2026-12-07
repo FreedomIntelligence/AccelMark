@@ -33,6 +33,7 @@ import {
   copyToClipboard, flashButtonLabel, downloadCanvasAsPng,
 } from "../utils.js";
 import { downloadCompareShareCard } from "../share-card.js";
+import { formatTopologyBadge } from "../finder-engine.js";
 import {
   basketGet, basketHas, basketToggle, basketOnChange,
 } from "../router.js";
@@ -842,8 +843,22 @@ function renderBasketChip(c) {
   `;
 }
 
+const EXTRA_CMP_COLS = [
+  { key: "interactivity_tps",       label: "Interactivity",         unit: "tok/s/user", direction: "desc", decimals: 1 },
+  { key: "joint_sla_max_qps",       label: "Joint SLA Max QPS",     unit: "QPS",        direction: "desc", decimals: 0 },
+  { key: "online_goodput_tps",      label: "Online Goodput",        unit: "tok/s",      direction: "desc", decimals: 0 },
+  { key: "multiturn_cache_speedup", label: "Prefix Cache Speedup",  unit: "×",          direction: "desc", decimals: 2 },
+  { key: "deployment_topology",     label: "Serving Topology",      textual: true },
+];
+
 function renderCmpTable(suiteId, cols, chips) {
   const meta = SUITE_META[suiteId];
+  const existingKeys = new Set(cols.map((c) => c.key));
+  const extraCols = EXTRA_CMP_COLS.filter((ec) =>
+    !existingKeys.has(ec.key) &&
+    chips.some((c) => c.suiteRow && c.suiteRow[ec.key] !== null && c.suiteRow[ec.key] !== undefined && c.suiteRow[ec.key] !== "")
+  );
+  const allCols = [...cols, ...extraCols];
   return `
     <table class="cmp-table" data-suite="${esc(meta.letter)}">
       <thead>
@@ -853,7 +868,7 @@ function renderCmpTable(suiteId, cols, chips) {
         </tr>
       </thead>
       <tbody>
-        ${cols.map((col) => renderCmpRow(col, chips)).join("")}
+        ${allCols.map((col) => renderCmpRow(col, chips)).join("")}
       </tbody>
     </table>
   `;
@@ -870,12 +885,13 @@ function renderChipHead(c, meta) {
     const parts = [fwLine, c.suiteRow.precision].filter(Boolean);
     recipeTitle = esc(parts.join(" · "));
   }
+  const topoBadge = c.suiteRow ? formatTopologyBadge(c.suiteRow) : null;
   const href = chipHref(c.seedRow);
   const rid = c.suiteRow?.run_id || c.rid;
   return `
     <th class="cmp-chip-head" data-vendor="${esc(c.vendor)}" scope="col">
       <div class="cmp-chip-name" data-open-run="${esc(rid)}" data-open-tab="deploy" style="cursor:pointer" title="${zh ? "点击查看一键部署命令" : "Click to open Deploy recipe"}">
-        <span class="vendor-dot"></span>${recipeTitle}
+        <span class="vendor-dot"></span>${recipeTitle}${topoBadge ? ` <span class="rc-pill mono">${esc(topoBadge.shortLabel)}</span>` : ""}
       </div>
       <a class="cmp-chip-meta" href="${esc(href)}" style="text-decoration:none;display:inline-block;margin-top:2px;">
         ${zh ? "运行于" : "on"} ${esc(c.label)} →

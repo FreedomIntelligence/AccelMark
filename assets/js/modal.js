@@ -950,6 +950,35 @@ function _renderDetails(row, panel) {
       d.run_pp != null ? _detailRow("Pipeline parallel size", d.run_pp) : null,
       d.run_dp != null ? _detailRow("Data parallel size",     d.run_dp) : null,
     ]),
+    _detailSection("Serving Topology & Efficiency", [
+      row.deployment_topology
+        ? _detailRow("Deployment topology", row.deployment_topology, { mono: true })
+        : null,
+      row.topology_detail?.pd_ratio
+        ? _detailRow("P:D split ratio", row.topology_detail.pd_ratio, { mono: true })
+        : null,
+      row.topology_detail?.kv_cache_backend
+        ? _detailRow("KV cache backend", row.topology_detail.kv_cache_backend, { mono: true })
+        : null,
+      row.topology_detail?.host_ram_gb != null
+        ? _detailRow("Host RAM offload", `${row.topology_detail.host_ram_gb} GB`, { mono: true })
+        : null,
+      row.topology_detail?.cpu_isa
+        ? _detailRow("CPU ISA", row.topology_detail.cpu_isa, { mono: true })
+        : null,
+      row.interactivity_tps != null
+        ? _detailRow("Interactivity", `${row.interactivity_tps} tok/s/user`, { mono: true })
+        : null,
+      row.joint_sla_max_qps != null
+        ? _detailRow("Joint SLA max QPS", `${row.joint_sla_max_qps} QPS`, { mono: true })
+        : null,
+      row.online_goodput_tps != null
+        ? _detailRow("Online Goodput", `${fmtNum(row.online_goodput_tps)} tok/s`, { mono: true })
+        : null,
+      row.multiturn_cache_speedup != null
+        ? _detailRow("Prefix cache speedup", `${row.multiturn_cache_speedup}×`, { mono: true })
+        : null,
+    ].filter(Boolean)),
     _detailSection("Reliability", _reliabilityRows(row), {
       anchor: "reliability",
       // Plain HTML (not auto-escaped) so we can highlight the threshold

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Open, reproducible multi-regime LLM inference benchmarks across 7 AI accelerator ecosystems.">
+        <meta name="description" content="Open, reproducible multi-regime LLM & VLM inference benchmarks across heterogeneous AI accelerator ecosystems and external serving topologies.">
       
       
       
@@ -556,6 +556,8 @@
       
         
       
+        
+      
     
     
     
@@ -672,6 +674,34 @@
     
   
     Multi-Chip & Scaling (B / E / G)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/external-serving-topologies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    External Serving Topologies (PD / Hybrid / KV)
   
 
     
@@ -822,7 +852,7 @@
   <span class="md-ellipsis">
     
   
-    Workload Suites (A–H)
+    Workload Suites (A–I)
   
 
     
@@ -1070,10 +1100,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-multi-regime-spectrum-sampling-suites-ah" class="md-nav__link">
+  <a href="#2-multi-regime-spectrum-sampling-suites-ai" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Multi-Regime Spectrum Sampling (Suites A–H)
+        2. Multi-Regime Spectrum Sampling (Suites A–I)
       
     </span>
   </a>
@@ -1081,10 +1111,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-seven-evaluation-scenarios" class="md-nav__link">
+  <a href="#3-eight-evaluation-scenarios" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Seven Evaluation Scenarios
+        3. Eight Evaluation Scenarios
       
     </span>
   </a>
@@ -1366,10 +1396,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-multi-regime-spectrum-sampling-suites-ah" class="md-nav__link">
+  <a href="#2-multi-regime-spectrum-sampling-suites-ai" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Multi-Regime Spectrum Sampling (Suites A–H)
+        2. Multi-Regime Spectrum Sampling (Suites A–I)
       
     </span>
   </a>
@@ -1377,10 +1407,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-seven-evaluation-scenarios" class="md-nav__link">
+  <a href="#3-eight-evaluation-scenarios" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Seven Evaluation Scenarios
+        3. Eight Evaluation Scenarios
       
     </span>
   </a>
@@ -1483,94 +1513,102 @@
 <p>AccelMark is designed around a single principle: <strong>benchmark complete serving recipes under fixed, auditable contracts — never bare chips under ad-hoc scripts.</strong></p>
 <hr />
 <h2 id="1-what-is-a-serving-recipe">1. What Is a Serving Recipe?<a class="headerlink" href="#1-what-is-a-serving-recipe" title="Permanent link">&para;</a></h2>
-<p>A production LLM deployment is defined by four coupled axes:</p>
-<p>$$\text{Recipe } h = (\text{accelerator } a,\; \text{serving engine } s,\; \text{precision } q,\; \text{parallelism } p)$$</p>
-<p>Changing any single axis — swapping <code>vLLM</code> for <code>SGLang</code>, enabling <code>FP8</code> vs <code>W8A8</code>, or scaling from <code>TP=1</code> to <code>TP=8</code> — can shift throughput or SLA capacity by 20% to 20×. AccelMark records all four axes explicitly in every submission's <code>result.json</code> and <code>env_info.json</code>.</p>
+<p>A production LLM deployment is defined by five coupled axes:</p>
+<p>$$\text{Recipe } h = (\text{accelerator } a,\; \text{serving engine } s,\; \text{precision } q,\; \text{parallelism } p,\; \text{topology } \tau)$$</p>
+<p>Changing any single axis — swapping <code>vLLM</code> for <code>SGLang</code>, switching from colocated serving to Prefill-Decode disaggregation (<code>pd_disaggregated</code>) or CPU+GPU hybrid offload (<code>cpu_gpu_hybrid</code>), enabling <code>FP8</code> vs <code>W8A8</code>, or scaling <code>TP</code> — can shift throughput or SLA capacity by 20% to 20×. AccelMark records all axes explicitly in every submission's <code>result.json</code> and <code>env_info.json</code>.</p>
 <hr />
-<h2 id="2-multi-regime-spectrum-sampling-suites-ah">2. Multi-Regime Spectrum Sampling (Suites A–H)<a class="headerlink" href="#2-multi-regime-spectrum-sampling-suites-ah" title="Permanent link">&para;</a></h2>
-<p>Because inference workloads span from <strong>memory-bandwidth bound</strong> (low arithmetic intensity, short-prompt decode) to <strong>compute bound</strong> (high arithmetic intensity, long-context prefill) and <strong>communication / capacity bound</strong> (multi-chip TP, sparse MoE), no single scalar score preserves hardware rankings.</p>
-<p>AccelMark samples eight distinct bottleneck regions:</p>
+<h2 id="2-multi-regime-spectrum-sampling-suites-ai">2. Multi-Regime Spectrum Sampling (Suites A–I)<a class="headerlink" href="#2-multi-regime-spectrum-sampling-suites-ai" title="Permanent link">&para;</a></h2>
+<p>Because inference workloads span from <strong>memory-bandwidth bound</strong> (low arithmetic intensity, short-prompt decode) to <strong>compute bound</strong> (high arithmetic intensity, long-context prefill), <strong>multimodal visual prefill</strong> (Suite I), and <strong>communication / capacity bound</strong> (multi-chip TP, sparse MoE), no single scalar score preserves hardware rankings.</p>
+<p>AccelMark samples nine distinct bottleneck regions (each pairing a classic baseline model with 2026 multi-family <code>model_tracks</code> under identical traffic contracts):</p>
 <table>
 <thead>
 <tr>
 <th>Suite</th>
 <th>Bottleneck Region</th>
-<th>Fixed Model</th>
-<th>Prompt Shape (in → out)</th>
+<th>Classic Model</th>
+<th>2026 Tracks</th>
 <th>Dataset</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>A</strong></td>
-<td>Bandwidth decode + online SLA</td>
+<td>Bandwidth decode + online SLA + multi-turn</td>
 <td><code>Meta-Llama-3-8B-Instruct</code></td>
-<td>~280 → ~310 tok</td>
-<td><code>sharegpt_standard_v1</code></td>
+<td><code>qwen3_8b</code>, <code>qwen38_27b</code>, <code>gpt_oss_20b</code></td>
+<td><code>sharegpt_standard_v1</code> (+ <code>agent_multiturn_v1</code>)</td>
 </tr>
 <tr>
 <td><strong>B</strong></td>
 <td>VRAM capacity + multi-chip TP</td>
 <td><code>Meta-Llama-3-70B-Instruct</code></td>
-<td>~280 → ~310 tok</td>
+<td><code>deepseek_r1_0528</code>, <code>glm45_air</code></td>
 <td><code>sharegpt_standard_v1</code></td>
 </tr>
 <tr>
 <td><strong>C</strong></td>
 <td>Native quantization vs accuracy</td>
 <td><code>Llama-3.1-8B-Instruct</code></td>
-<td>~280 → ~310 tok</td>
+<td><code>gpt_oss_20b</code></td>
 <td><code>sharegpt_standard_v1</code></td>
 </tr>
 <tr>
 <td><strong>D</strong></td>
-<td>Compute-bound long prefill</td>
+<td>Compute-bound long prefill + multi-turn</td>
 <td><code>Llama-3.1-8B-Instruct</code></td>
-<td>~28K → ≤256 tok</td>
-<td><code>sharegpt_longctx_v1</code></td>
+<td><code>qwen3_32b</code>, <code>gemma3_12b</code></td>
+<td><code>sharegpt_longctx_v1</code> (+ <code>agent_multiturn_v1</code>)</td>
 </tr>
 <tr>
 <td><strong>E</strong></td>
 <td>Interconnect Amdahl scaling</td>
 <td><code>Meta-Llama-3-8B-Instruct</code></td>
-<td>~280 → ~310 tok</td>
+<td><code>glm45_air</code>, <code>qwen3_32b</code></td>
 <td><code>sharegpt_standard_v1</code></td>
 </tr>
 <tr>
 <td><strong>F</strong></td>
 <td>Single-die bandwidth &amp; tok/$</td>
 <td><code>Qwen2.5-0.5B-Instruct</code></td>
-<td>~95 → ~150 tok</td>
+<td><code>qwen3_06b</code>, <code>qwen35_08b</code>, <code>gemma3_1b</code></td>
 <td><code>sharegpt_edge_v1</code></td>
 </tr>
 <tr>
 <td><strong>G</strong></td>
 <td>Sparse MoE routing + agg. HBM</td>
 <td><code>Mixtral-8x7B-Instruct-v0.1</code></td>
-<td>~280 → ~310 tok</td>
+<td><code>qwen3_30b_a3b</code>, <code>gpt_oss_20b</code></td>
 <td><code>sharegpt_standard_v1</code></td>
 </tr>
 <tr>
 <td><strong>H</strong></td>
 <td>Sliding-window KV cache (4K win)</td>
 <td><code>Mistral-7B-Instruct-v0.1</code></td>
-<td>~10K → ≤256 tok</td>
+<td><code>gemma3_12b</code></td>
 <td><code>sharegpt_swa_v1</code></td>
+</tr>
+<tr>
+<td><strong>I</strong></td>
+<td>Multimodal VLM vision + prefill</td>
+<td><code>Qwen3-VL-8B-Instruct</code></td>
+<td><code>gemma3_12b</code>, <code>qwen25_vl_7b</code></td>
+<td><code>vlm_standard_v1</code></td>
 </tr>
 </tbody>
 </table>
 <p>Full suite contracts live in <a href="../suites/"><code>suites/suite_*/suite.json</code></a> and are documented in <a href="../suites/README.md"><code>suites/README.md</code></a>.</p>
 <hr />
-<h2 id="3-seven-evaluation-scenarios">3. Seven Evaluation Scenarios<a class="headerlink" href="#3-seven-evaluation-scenarios" title="Permanent link">&para;</a></h2>
+<h2 id="3-eight-evaluation-scenarios">3. Eight Evaluation Scenarios<a class="headerlink" href="#3-eight-evaluation-scenarios" title="Permanent link">&para;</a></h2>
 <p>Each suite selects a required <strong>default</strong> subset of scenarios and optional <strong>extra</strong> scenarios:</p>
 <ol>
-<li><strong><code>accuracy</code> (Quality Gate — Always First):</strong> Evaluates a pinned MMLU subset on the <em>exact same loaded model instance</em> before throughput runs begin. If accuracy drops beyond <code>accuracy_threshold_delta</code> relative to the BF16 baseline (<code>schema/accuracy_baselines.json</code>), the run aborts (or is permanently flagged if <code>--skip-accuracy-gate</code> is passed).</li>
+<li><strong><code>accuracy</code> (Quality Gate — Always First):</strong> Evaluates a pinned MMLU subset (or deterministic VQA gate for Suite I) on the <em>exact same loaded model instance</em> before throughput runs begin. If accuracy drops beyond <code>accuracy_threshold_delta</code> relative to the BF16 baseline (<code>schema/accuracy_baselines.json</code>), the run aborts (or is permanently flagged if <code>--skip-accuracy-gate</code> is passed).</li>
 <li><strong><code>offline</code> (Peak Throughput):</strong> All prompts dispatched concurrently with no SLA constraint; sweeps suite concurrency levels and reports median aggregate <code>tokens/sec</code> across repeated trials.</li>
-<li><strong><code>online</code> (SLA-Bound Capacity):</strong> Sweeps Poisson arrival rates (<code>online_qps_levels</code>) and reports <code>max_valid_qps</code> — the highest request rate that maintains <strong>p99 TTFT ≤ 500 ms</strong>.</li>
-<li><strong><code>interactive</code> (Single-Stream Latency):</strong> Concurrency = 1; isolates minimum TTFT and TPOT without queueing contention.</li>
+<li><strong><code>online</code> (Joint SLA Capacity &amp; Goodput):</strong> Sweeps Poisson arrival rates (<code>online_qps_levels</code>) and reports <code>max_valid_qps</code> (maintaining <strong>p99 TTFT ≤ 500 ms</strong>), <code>max_joint_sla_qps</code> (maintaining both <strong>p99 TTFT ≤ SLA</strong> and <strong>p99 TPOT ≤ 50 ms</strong>), and <code>goodput_tokens_per_sec</code> across requests meeting both thresholds.</li>
+<li><strong><code>interactive</code> (Single-Stream Latency):</strong> Concurrency = 1; isolates minimum TTFT, TPOT, and per-user interactivity (<code>tok/s/user = 1000 / TPOT_p50</code>) powering the Landscape <strong>Pareto Frontier</strong>.</li>
 <li><strong><code>sustained</code> (Thermal &amp; Drift Stability):</strong> Fixed concurrency held for 15 min (Suite F) or 30 min (datacenter suites); reports <code>throttle_ratio = min_window_tps / max_window_tps</code> and onset minute.</li>
 <li><strong><code>speculative</code> (Draft-Assisted Decode, extra):</strong> Offline decode with a pinned 1B draft model; records speedup and token acceptance rate.</li>
 <li><strong><code>burst</code> (KV-Cache Spike Resilience, extra):</strong> Alternates steady baseline traffic with 5× spike windows; reports burst p99 TTFT degradation ratio.</li>
+<li><strong><code>multiturn</code> (Agent Prefix Caching, extra in Suites A &amp; D):</strong> Runs 30 coding/tool conversations × 4 sequential turns (<code>datasets/agent_multiturn_v1</code>) under concurrent sessions and compares Turn-0 cold TTFT vs warm cached-turn TTFT (<code>prefix_cache_speedup</code>).</li>
 </ol>
 <hr />
 <h2 id="4-reproducibility-integrity-architecture">4. Reproducibility &amp; Integrity Architecture<a class="headerlink" href="#4-reproducibility-integrity-architecture" title="Permanent link">&para;</a></h2>

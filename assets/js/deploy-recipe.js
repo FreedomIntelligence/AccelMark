@@ -4,6 +4,7 @@
 // CLI, and reproduction commands.
 
 import { suiteMetaFor, baseSuiteId, modelTrackId } from "./data.js";
+import { formatTopologyBadge } from "./finder-engine.js";
 import { shortVersion } from "./utils.js";
 
 function shellQuote(val) {
@@ -50,10 +51,34 @@ function precisionFlagsForEngine(framework, precision) {
   return "";
 }
 
-function buildNativeCommand({ framework, modelId, tp, precision, extraConfig, port, runnerId, suiteId }) {
+function buildTopologyFlags(row) {
+  const topo = row?.deployment_topology;
+  const det = row?.topology_detail || {};
+  const flags = [];
+  if (topo) flags.push(`--deployment-topology ${shellQuote(topo)}`);
+  if (det.pd_ratio) flags.push(`--pd-ratio ${shellQuote(det.pd_ratio)}`);
+  if (det.kv_cache_backend) flags.push(`--kv-cache-backend ${shellQuote(det.kv_cache_backend)}`);
+  if (det.host_ram_gb != null) flags.push(`--host-ram-gb ${det.host_ram_gb}`);
+  if (det.cpu_isa) flags.push(`--cpu-isa ${shellQuote(det.cpu_isa)}`);
+  return flags.join(" ");
+}
+
+function buildNativeCommand({ framework, modelId, tp, precision, extraConfig, port, runnerId, suiteId, baseSuite, trackFlag, row }) {
   const fw = String(framework || "").toLowerCase();
   const qFlag = precisionFlagsForEngine(framework, precision);
   const ec = extraConfig && typeof extraConfig === "object" ? extraConfig : {};
+  const ek = ec.engine_kwargs && typeof ec.engine_kwargs === "object" ? ec.engine_kwargs : {};
+  const isEndpointRunner = String(runnerId || "").startsWith("other_openai_endpoint_");
+
+  if (isEndpointRunner || (!fw.includes("vllm") && !fw.includes("sglang") && row?.deployment_topology && row.deployment_topology !== "colocated")) {
+    const topoStr = buildTopologyFlags(row);
+    const labelFlag = framework ? ` --framework-label ${shellQuote(framework)}` : "";
+    return {
+      supported: true,
+      engineLabel: "OpenAI Endpoint",
+      cmd: `python run.py --runner endpoint --suite ${baseSuite || suiteId}${trackFlag || ""}${tp > 1 ? ` --tensor-parallel-size ${tp}` : ""} --endpoint http://127.0.0.1:${port}/v1${labelFlag}${topoStr ? ` ${topoStr}` : ""}`,
+    };
+  }
 
   if (fw.includes("vllm")) {
     const flags = [`vllm serve ${shellQuote(modelId)}`];
@@ -62,6 +87,11 @@ function buildNativeCommand({ framework, modelId, tp, precision, extraConfig, po
     if (ec.max_num_seqs) flags.push(`--max-num-seqs ${ec.max_num_seqs}`);
     if (ec.gpu_memory_utilization) flags.push(`--gpu-memory-utilization ${ec.gpu_memory_utilization}`);
     if (ec.enforce_eager) flags.push("--enforce-eager");
+    if (ek.enable_chunked_prefill) flags.push("--enable-chunked-prefill");
+    if (ek.enable_prefix_caching) flags.push("--enable-prefix-caching");
+    if (ek.max_num_batched_tokens) flags.push(`--max-num-batched-tokens ${ek.max_num_batched_tokens}`);
+    if (ek.swap_space != null) flags.push(`--swap-space ${ek.swap_space}`);
+    if (ek.kv_cache_dtype) flags.push(`--kv-cache-dtype ${shellQuote(ek.kv_cache_dtype)}`);
     flags.push(`--port ${port}`);
     return { supported: true, engineLabel: "vLLM CLI", cmd: flags.join(" \\\n  ") };
   }
@@ -71,6 +101,8 @@ function buildNativeCommand({ framework, modelId, tp, precision, extraConfig, po
     if (tp > 1) flags.push(`--tp ${tp}`);
     if (qFlag) flags.push(qFlag.trim());
     if (ec.mem_fraction_static) flags.push(`--mem-fraction-static ${ec.mem_fraction_static}`);
+    if (ec.disable_cuda_graph) flags.push("--disable-cuda-graph");
+    if (ek.chunked_prefill_size) flags.push(`--chunked-prefill-size ${ek.chunked_prefill_size}`);
     flags.push(`--port ${port}`);
     return { supported: true, engineLabel: "SGLang CLI", cmd: flags.join(" \\\n  ") };
   }
@@ -148,15 +180,24 @@ export function buildDeployRecipe(row, opts = {}) {
 
   // Step 3: Launch / Reproduce command
   const tpFlag = tp > 1 ? ` --tensor-parallel-size ${tp}` : "";
-  const serveCmd = usingCustomModel
-    ? `python run.py --runner ${runnerId} --model ${shellQuote(modelId)}${tpFlag} --serve --port ${port}`
-    : `python run.py --runner ${runnerId} --suite ${baseSuite}${trackFlag}${tpFlag} --serve --port ${port}`;
+  const topoFlags = buildTopologyFlags(row);
+  const topoSuffix = topoFlags ? ` ${topoFlags}` : "";
+  const isEndpointRunner = String(runnerId || "").startsWith("other_openai_endpoint_");
+  const endpointSuffix = isEndpointRunner
+    ? ` --endpoint http://127.0.0.1:${port}/v1${framework ? ` --framework-label ${shellQuote(framework)}` : ""}`
+    : "";
+
+  const serveCmd = isEndpointRunner
+    ? `python run.py --runner ${runnerId} --suite ${baseSuite}${trackFlag}${tpFlag}${endpointSuffix}${topoSuffix}`
+    : (usingCustomModel
+      ? `python run.py --runner ${runnerId} --model ${shellQuote(modelId)}${tpFlag} --serve --port ${port}`
+      : `python run.py --runner ${runnerId} --suite ${baseSuite}${trackFlag}${tpFlag} --serve --port ${port}`);
 
   const nativeInfo = buildNativeCommand({
-    framework, modelId, tp, precision, extraConfig, port, runnerId, suiteId,
+    framework, modelId, tp, precision, extraConfig, port, runnerId, suiteId, baseSuite, trackFlag, row,
   });
 
-  const reproduceCmd = `python run.py --runner ${runnerId} --suite ${baseSuite}${trackFlag}${tpFlag}`;
+  const reproduceCmd = `python run.py --runner ${runnerId} --suite ${baseSuite}${trackFlag}${tpFlag}${endpointSuffix}${topoSuffix}`;
 
   const launchCmd = mode === "native"
     ? nativeInfo.cmd
@@ -185,6 +226,9 @@ export function buildDeployRecipe(row, opts = {}) {
   if (d.sw_runtime) envSpecs.push({ k: "Runtime", v: d.sw_runtime });
   if (d.sw_driver) envSpecs.push({ k: "Driver", v: d.sw_driver });
   if (d.sw_pytorch) envSpecs.push({ k: "PyTorch", v: shortVersion(d.sw_pytorch) || d.sw_pytorch });
+  const topoBadge = formatTopologyBadge(row);
+  if (topoBadge) envSpecs.push({ k: "Topology", v: topoBadge.label });
+  if (row?.multiturn_cache_speedup > 1) envSpecs.push({ k: "Prefix Cache", v: `${row.multiturn_cache_speedup}×` });
 
   return {
     runnerId,

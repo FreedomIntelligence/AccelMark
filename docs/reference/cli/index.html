@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Open, reproducible multi-regime LLM inference benchmarks across 7 AI accelerator ecosystems.">
+        <meta name="description" content="Open, reproducible multi-regime LLM & VLM inference benchmarks across heterogeneous AI accelerator ecosystems and external serving topologies.">
       
       
       
@@ -556,6 +556,8 @@
       
         
       
+        
+      
     
     
     
@@ -672,6 +674,34 @@
     
   
     Multi-Chip & Scaling (B / E / G)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/external-serving-topologies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    External Serving Topologies (PD / Hybrid / KV)
   
 
     
@@ -827,7 +857,7 @@
   <span class="md-ellipsis">
     
   
-    Workload Suites (A–H)
+    Workload Suites (A–I)
   
 
     
@@ -908,10 +938,21 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#runpy-unified-benchmark-launcher" class="md-nav__link">
+  <a href="#runpy-accelmark-unified-benchmark-launcher" class="md-nav__link">
     <span class="md-ellipsis">
       
-        run.py — Unified Benchmark Launcher
+        run.py / accelmark — Unified Benchmark Launcher
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pack-runners-model-prefetch-hyperparameter-sweep" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pack Runners, Model Prefetch &amp; Hyperparameter Sweep
       
     </span>
   </a>
@@ -1283,10 +1324,21 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#runpy-unified-benchmark-launcher" class="md-nav__link">
+  <a href="#runpy-accelmark-unified-benchmark-launcher" class="md-nav__link">
     <span class="md-ellipsis">
       
-        run.py — Unified Benchmark Launcher
+        run.py / accelmark — Unified Benchmark Launcher
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pack-runners-model-prefetch-hyperparameter-sweep" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pack Runners, Model Prefetch &amp; Hyperparameter Sweep
       
     </span>
   </a>
@@ -1336,7 +1388,8 @@
 
 
 <h1 id="cli-reference">CLI Reference<a class="headerlink" href="#cli-reference" title="Permanent link">&para;</a></h1>
-<h2 id="runpy-unified-benchmark-launcher"><code>run.py</code> — Unified Benchmark Launcher<a class="headerlink" href="#runpy-unified-benchmark-launcher" title="Permanent link">&para;</a></h2>
+<p>After <code>pip install -e .</code>, all <code>python run.py ...</code> commands below can also be invoked directly as <code>accelmark ...</code>.</p>
+<h2 id="runpy-accelmark-unified-benchmark-launcher"><code>run.py</code> / <code>accelmark</code> — Unified Benchmark Launcher<a class="headerlink" href="#runpy-accelmark-unified-benchmark-launcher" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -1358,8 +1411,20 @@
 <td>Auto-detect hardware and run the default reference runner on Suite F</td>
 </tr>
 <tr>
+<td><code>python run.py --runner vllm --suite suite_A --model-track qwen3_8b</code></td>
+<td>Run a 2026 model track under a suite's fixed workload contract</td>
+</tr>
+<tr>
 <td><code>python run.py --runner &lt;alias_or_id&gt; --suite &lt;suite_id&gt;</code></td>
-<td>Run a specific runner (aliases: <code>vllm</code>, <code>sglang</code>, <code>trtllm</code>, <code>rocm</code>, <code>ascend</code>, <code>iluvatar</code>, <code>musa</code>, <code>tpu</code>, <code>mlx</code>)</td>
+<td>Run a specific runner (aliases: <code>vllm</code>, <code>sglang</code>, <code>vllm-vlm</code>, <code>sglang-vlm</code>, <code>trtllm</code>, <code>rocm</code>, <code>ascend</code>, <code>hygon</code>, <code>iluvatar</code>, <code>musa</code>, <code>tpu</code>, <code>mlx</code>, <code>endpoint</code>, <code>dynamo</code>, <code>llm-d</code>, <code>ktransformers</code>, <code>lmcache</code>, <code>mooncake</code>)</td>
+</tr>
+<tr>
+<td><code>python run.py --runner vllm --suite suite_A --scenario multiturn</code></td>
+<td>Benchmark multi-turn agent/tool prefix caching (<code>datasets/agent_multiturn_v1</code>)</td>
+</tr>
+<tr>
+<td><code>python run.py --runner endpoint --suite suite_A --endpoint http://127.0.0.1:8000/v1 --framework-label "NVIDIA Dynamo" --deployment-topology pd_disaggregated --pd-ratio 2P:4D --kv-cache-backend nixl</code></td>
+<td>Benchmark an external OpenAI-compatible serving cluster with topology metadata</td>
 </tr>
 <tr>
 <td><code>python run.py --runner auto --suite suite_B --tensor-parallel-size 4</code></td>
@@ -1372,6 +1437,37 @@
 <tr>
 <td><code>python run.py --submit results/community/&lt;dir&gt; --zip</code></td>
 <td>Same validation + package a self-contained <code>.zip</code> for no-git GitHub Issue upload</td>
+</tr>
+</tbody>
+</table>
+<h2 id="pack-runners-model-prefetch-hyperparameter-sweep">Pack Runners, Model Prefetch &amp; Hyperparameter Sweep<a class="headerlink" href="#pack-runners-model-prefetch-hyperparameter-sweep" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bash scripts/setup_env.sh &lt;runner_id&gt; [--serve] [--mirror]</code></td>
+<td>Create an isolated <code>.venv-&lt;runner_id&gt;</code> with pinned engine + optional serve deps</td>
+</tr>
+<tr>
+<td><code>bash scripts/run_pack.sh --profile &lt;starter\|2026-core\|vlm\|all&gt; [--mirror]</code></td>
+<td>Run 2026 text and/or multimodal workload packs sequentially</td>
+</tr>
+<tr>
+<td><code>python scripts/prefetch_models.py --profile &lt;a800-core\|a800-full&gt; [--mirror] [--cache-dir /data/hf_cache]</code></td>
+<td>Pre-download exact HuggingFace model revisions cleanly before benchmarking</td>
+</tr>
+<tr>
+<td><code>bash scripts/run_a800_pack.sh --profile a800-core [--mirror] [--with-endpoint-smoke] [--with-sweep]</code></td>
+<td>One-command A800-80GB validation pack (setup, prefetch, F/A+multiturn/I)</td>
+</tr>
+<tr>
+<td><code>python tools/sweep_recipe.py --runner vllm --suite suite_A --model-track qwen3_8b --profile sla --apply --save-report results/sweep.json</code></td>
+<td>Search engine hyperparameters (<code>custom</code>, <code>sla</code>, <code>throughput</code>, <code>low-vram</code>, <code>longctx</code>) into <code>runner_&lt;id&gt;.yaml</code> without modifying <code>runner.py</code></td>
 </tr>
 </tbody>
 </table>

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Open, reproducible multi-regime LLM inference benchmarks across 7 AI accelerator ecosystems.">
+        <meta name="description" content="Open, reproducible multi-regime LLM & VLM inference benchmarks across heterogeneous AI accelerator ecosystems and external serving topologies.">
       
       
       
@@ -556,6 +556,8 @@
       
         
       
+        
+      
     
     
     
@@ -672,6 +674,34 @@
     
   
     Multi-Chip & Scaling (B / E / G)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/external-serving-topologies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    External Serving Topologies (PD / Hybrid / KV)
   
 
     
@@ -822,7 +852,7 @@
   <span class="md-ellipsis">
     
   
-    Workload Suites (A–H)
+    Workload Suites (A–I)
   
 
     
@@ -1344,35 +1374,47 @@
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">cd</span><span class="w"> </span>AccelMark
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.
 </code></pre></div>
-<p>根据你的硬件生态安装对应 Runner 依赖（也可直接在 <a href="https://freedomintelligence.github.io/AccelMark/#/submit">一屏命令生成器 ↗</a> 中点选生成）：</p>
-<ul>
-<li><strong>NVIDIA (vLLM)</strong>：<code>pip install -r runners/nvidia_vllm_47f5d58e/requirements.txt</code></li>
-<li><strong>NVIDIA (SGLang)</strong>：<code>pip install -r runners/nvidia_sglang_c43a8309/requirements.txt</code></li>
-<li><strong>华为昇腾 Ascend</strong>：<code>pip install -r runners/ascend_vllm_ascend_d4aa9fda/requirements.txt</code></li>
-<li><strong>天数智芯 Iluvatar</strong>：<code>pip install -r runners/iluvatar_vllm_ixuca_4d3befc9/requirements.txt</code></li>
-<li><strong>摩尔线程 MTT</strong>：<code>pip install -r runners/moorethreads_vllm_musa_6607740b/requirements.txt</code></li>
-<li><strong>AMD ROCm</strong>：<code>pip install -r runners/amd_vllm_rocm_6c18cd8f/requirements.txt</code></li>
-<li><strong>Apple Silicon</strong>：<code>pip install -r runners/apple_mlx_lm_9546b8b5/requirements.txt</code></li>
-</ul>
+<p>根据你的硬件生态一键创建隔离虚拟环境并安装对应依赖（也可直接在 <a href="https://freedomintelligence.github.io/AccelMark/#/submit">提交向导 ↗</a> 中点选生成，或在 <a href="https://freedomintelligence.github.io/AccelMark/#/finder">Recipe Finder 选型器 ↗</a> 直接按场景找最优配置）：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># 例如 NVIDIA vLLM（支持文本 A–H 与多模态 Suite I 的统一环境，加 --mirror 自动用清华镜像）</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>bash<span class="w"> </span>scripts/setup_env.sh<span class="w"> </span>nvidia_vllm_vlm_75a7e4e5<span class="w"> </span>--serve<span class="w"> </span>--mirror
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">source</span><span class="w"> </span>.venv-nvidia_vllm_vlm_75a7e4e5/bin/activate
+</code></pre></div>
+<p>常用 Runner ID：
+- <strong>NVIDIA (vLLM / VLM)</strong>：<code>nvidia_vllm_vlm_75a7e4e5</code>（<code>vLLM &gt;= 0.8.5</code>，支持 2026 新模型与多模态 Suite I）或 <code>nvidia_vllm_47f5d58e</code>
+- <strong>NVIDIA (SGLang / VLM)</strong>：<code>nvidia_sglang_vlm_b309c2c5</code> 或 <code>nvidia_sglang_c43a8309</code>
+- <strong>华为昇腾 Ascend</strong>：<code>ascend_vllm_ascend_d4aa9fda</code>
+- <strong>海光 DCU (Hygon)</strong>：<code>hygon_vllm_dcu_8fd8047e</code>
+- <strong>天数智芯 Iluvatar</strong>：<code>iluvatar_vllm_ixuca_4d3befc9</code>
+- <strong>摩尔线程 MTT</strong>：<code>moorethreads_vllm_musa_6607740b</code>
+- <strong>AMD ROCm</strong>：<code>amd_vllm_rocm_6c18cd8f</code>
+- <strong>Apple Silicon</strong>：<code>apple_mlx_lm_9546b8b5</code>
+- <strong>外部部署集群 / OpenAI Endpoint（PD 分离 / CPU+GPU 混合 / LMCache）</strong>：<code>other_openai_endpoint_1ca16e26</code>（别名 <code>endpoint</code> / <code>dynamo</code> / <code>llm-d</code> / <code>ktransformers</code>）</p>
 <h2 id="2">2. 中国大陆镜像或本地权重配置<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
 <p>如直连 HuggingFace 较慢，二选一即可：</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># 方式 A：使用国内 HuggingFace 镜像</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">HF_ENDPOINT</span><span class="o">=</span>https://hf-mirror.com
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># 方式 A：使用国内 HuggingFace 镜像</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">HF_ENDPOINT</span><span class="o">=</span>https://hf-mirror.com
 </code></pre></div>
 <p>或 <strong>方式 B</strong>：在 <code>configs/models_local.yaml</code>（已被 <code>.gitignore</code> 忽略）中映射本地模型目录：</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">Qwen/Qwen2.5-0.5B-Instruct</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/data/models/Qwen2.5-0.5B-Instruct</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nt">meta-llama/Meta-Llama-3-8B-Instruct</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/data/models/Meta-Llama-3-8B-Instruct</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nt">Qwen/Qwen2.5-0.5B-Instruct</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/data/models/Qwen2.5-0.5B-Instruct</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nt">meta-llama/Meta-Llama-3-8B-Instruct</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/data/models/Meta-Llama-3-8B-Instruct</span>
 </code></pre></div>
 <h2 id="3">3. 初始化、运行并提交<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># 10 秒初始化署名与环境预检（不下载模型）</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>python<span class="w"> </span>run.py<span class="w"> </span>--init
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># 跑最快的 Suite F（单卡约 10 分钟，自动先过 MMLU 精度门禁）</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>python<span class="w"> </span>run.py<span class="w"> </span>--runner<span class="w"> </span>auto<span class="w"> </span>--suite<span class="w"> </span>suite_F
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># 校验并预览预计排名（不想用 git 可加 --zip 打包后通过 GitHub Issue 表单上传）</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>python<span class="w"> </span>run.py<span class="w"> </span>--submit<span class="w"> </span>results/community/&lt;run_dir&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># 10 秒初始化署名与环境预检（不下载模型）</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>python<span class="w"> </span>run.py<span class="w"> </span>--init
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># 跑最快的 Suite F 2026 新轨（单卡约 10 分钟，自动先过 MMLU 精度门禁）</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>python<span class="w"> </span>run.py<span class="w"> </span>--runner<span class="w"> </span>auto<span class="w"> </span>--suite<span class="w"> </span>suite_F<span class="w"> </span>--model-track<span class="w"> </span>qwen3_06b
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># 如需超参搜索（仅修改 configs/runner_configs/ 下的 YAML，不改 runner.py）</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>python<span class="w"> </span>tools/sweep_recipe.py<span class="w"> </span>--runner<span class="w"> </span>nvidia_vllm_vlm_75a7e4e5<span class="w"> </span>--suite<span class="w"> </span>suite_A<span class="w"> </span>--model-track<span class="w"> </span>qwen3_8b<span class="w"> </span>--profile<span class="w"> </span>sla<span class="w"> </span>--apply
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># 校验并预览预计排名（不想用 git 可加 --zip 打包后通过 GitHub Issue 表单上传）</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>python<span class="w"> </span>run.py<span class="w"> </span>--submit<span class="w"> </span>results/community/&lt;run_dir&gt;
 </code></pre></div>
+<blockquote>
+<p>如果是 <strong>A800-80GB</strong> 等单张大显存卡，也可一键运行完整验证包：
+<code>bash scripts/run_a800_pack.sh --profile a800-core --mirror --cache-dir /data/hf_cache</code></p>
+</blockquote>
 <p>遇到问题请查阅 <a href="../faq/">中文常见问题 FAQ</a>。</p>
 
 
