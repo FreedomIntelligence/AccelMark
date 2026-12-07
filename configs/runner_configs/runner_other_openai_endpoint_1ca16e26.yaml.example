@@ -1,0 +1,20 @@
+# Example runner config for other_openai_endpoint_3ffd8d5b
+# Copy to runner_other_openai_endpoint_3ffd8d5b.yaml and customize for your cluster.
+
+default:
+  endpoint: "http://127.0.0.1:8000/v1"
+  api_key: "EMPTY"
+  served_model: null          # Auto-detected via GET /v1/models when null
+  framework_label: "NVIDIA Dynamo"
+  concurrency: 32
+  timeout: 300.0
+  # Optional serving topology metadata:
+  # Pass via CLI:
+  #   --deployment-topology pd_disaggregated --pd-ratio 2P:4D --kv-cache-backend nixl
+
+suite_A:
+  concurrency: 32
+
+suite_D:
+  concurrency: 8
+  timeout: 600.0

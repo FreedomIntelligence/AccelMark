@@ -527,6 +527,8 @@
 .ls-suite-sub { font-size: 10px; fill: var(--fg-muted); }
 .ls-dot { cursor: pointer; stroke: var(--bg-elev); stroke-width: 1.2; transition: r 0.12s; }
 .ls-dot:hover { stroke: var(--fg-strong); stroke-width: 2; }
+.ls-dot.is-pareto { stroke: var(--fg-strong); stroke-width: 1.8; }
+.ls-pareto-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 4; opacity: 0.85; pointer-events: none; }
 .ls-tooltip {
   position: absolute;
   pointer-events: none;

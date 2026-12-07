@@ -6,7 +6,7 @@
   "dataset": "sharegpt_standard_v1",
   "scenarios": {
     "default": ["accuracy", "offline", "online"],
-    "extra": ["interactive", "sustained", "speculative", "burst"]
+    "extra": ["interactive", "sustained", "speculative", "burst", "multiturn"]
   },
   "precision_required": "BF16",
   "allowed_precisions": ["BF16", "FP16"],

@@ -17,6 +17,7 @@ const ECOSYSTEMS = [
   { id: "moorethreads",  label: "MTT · vllm-musa",     alias: "musa",     runner: "moorethreads_vllm_musa_6607740b", note: "vllm-musa for Moore Threads S4000 / S5000 GPUs." },
   { id: "google",        label: "TPU · vllm-tpu",      alias: "tpu",      runner: "google_vllm_tpu_68cc9ffa",        note: "vllm-tpu (JAX/XLA) on Google Cloud TPU v5e / v6e." },
   { id: "apple",         label: "Apple · mlx-lm",      alias: "mlx",      runner: "apple_mlx_lm_9546b8b5",           note: "mlx-lm on macOS M1 / M2 / M3 / M4 unified memory." },
+  { id: "external_endpoint", label: "External · OpenAI Endpoint", alias: "endpoint", runner: "other_openai_endpoint_1ca16e26", isEndpoint: true, note: "Benchmark deployed OpenAI-compatible clusters (NVIDIA Dynamo, llm-d PD disagg, KTransformers CPU+GPU hybrid, vLLM + LMCache, Mooncake)." },
 ];
 
 const SUITE_TIMES = {
@@ -59,7 +60,10 @@ function buildCommands(state) {
   lines.push(`# 3. Run ${state.suite} (${sInfo.time}, ${isVlm ? "VQA gate first" : "MMLU gate first"})`);
   const tpFlag = sInfo.multi ? " --tensor-parallel-size 4" : "";
   const trackFlag = state.track && state.track !== "default" ? ` --model-track ${state.track}` : "";
-  lines.push(`python run.py --runner ${runnerAlias} --suite ${state.suite}${trackFlag}${tpFlag}`);
+  const endpointFlags = eco.isEndpoint
+    ? ' --endpoint http://127.0.0.1:8000/v1 --framework-label "NVIDIA Dynamo" --deployment-topology pd_disaggregated --pd-ratio 2P:4D'
+    : "";
+  lines.push(`python run.py --runner ${runnerAlias} --suite ${state.suite}${trackFlag}${tpFlag}${endpointFlags}`);
   lines.push("");
   if (state.mode === "zip") {
     lines.push("# 4. Validate & package no-git ZIP for GitHub Issue");

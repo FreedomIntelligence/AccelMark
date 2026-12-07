@@ -112,6 +112,7 @@ _SCENARIO_REGISTRY: "dict[str, ScenarioSpec]" = {
     "sustained":   ScenarioSpec("sustained",   "streaming", True,  True,  "sustained"),
     "speculative": ScenarioSpec("speculative", "offline",   False, False, "speculative"),
     "burst":       ScenarioSpec("burst",       "streaming", True,  True,  "burst"),
+    "multiturn":   ScenarioSpec("multiturn",   "streaming", False, True,  "multiturn"),
     "training":    ScenarioSpec("training",    "offline",   False, False, "training"),
 }
 
@@ -921,7 +922,7 @@ class BenchmarkRunner(ABC):
             default="default",
             help=(
                 "Scenario to run. "
-                "Standard values: offline, online, interactive, accuracy, sustained, speculative, burst. "
+                "Standard values: offline, online, interactive, accuracy, sustained, speculative, burst, multiturn. "
                 "'default' runs the suite's standard scenarios. "
                 "'all' runs default + extra scenarios defined in suite.json. "
                 "Valid scenarios for a suite are defined in its suite.json."
@@ -977,6 +978,33 @@ class BenchmarkRunner(ABC):
                 "By default, completed scenarios are skipped to allow resuming "
                 "an interrupted run. Use --force to overwrite existing results."
             ),
+        )
+        parser.add_argument(
+            "--deployment-topology",
+            default=None,
+            choices=["colocated", "pd_disaggregated", "cpu_gpu_hybrid", "kv_tiered", "external_endpoint"],
+            help="Serving topology metadata tag (e.g. colocated, pd_disaggregated, cpu_gpu_hybrid, kv_tiered, external_endpoint).",
+        )
+        parser.add_argument(
+            "--pd-ratio",
+            default=None,
+            help="Optional Prefill:Decode node/GPU ratio when using PD disaggregation (e.g. '2P:4D').",
+        )
+        parser.add_argument(
+            "--kv-cache-backend",
+            default=None,
+            help="Optional KV cache offload/disaggregation backend (e.g. 'lmcache', 'mooncake', 'nixl').",
+        )
+        parser.add_argument(
+            "--host-ram-gb",
+            type=float,
+            default=None,
+            help="Optional host RAM capacity in GB used for CPU/GPU hybrid or KV tiering.",
+        )
+        parser.add_argument(
+            "--cpu-isa",
+            default=None,
+            help="Optional CPU ISA / kernel target for hybrid inference (e.g. 'AVX-512', 'AMX').",
         )
 
         args, _ = parser.parse_known_args()
@@ -1261,16 +1289,22 @@ class BenchmarkRunner(ABC):
         # inference_fn_offline/streaming calls self.format_prompt() internally.
         inference_requests = []
         if args.scenario != "training":
-            requests_path = self._resolve_requests_path(suite)
+            requests_path = self._resolve_requests_path(suite, scenario=args.scenario)
             with open(requests_path) as f:
                 for i, line in enumerate(f):
                     line = line.strip()
                     if line:
                         r = json.loads(line)
+                        extra = {
+                            k: v for k, v in r.items()
+                            if k not in ("prompt", "request_id", "input_tokens", "max_tokens", "temperature", "images")
+                        }
                         inference_requests.append(InferenceRequest(
                             prompt       = r["prompt"],
                             request_id   = r.get("request_id", i),
                             input_tokens = r.get("input_tokens", 0),
+                            max_tokens   = r.get("max_tokens", 512),
+                            extra        = extra or None,
                             images       = r.get("images") or [],
                         ))
 
@@ -1737,6 +1771,8 @@ class BenchmarkRunner(ABC):
                 "parallelism": base_result["task"]["parallelism"],
                 "num_runs": suite.get("num_runs", 3),
                 "extra_config": base_result["task"].get("extra_config"),
+                "deployment_topology": base_result["task"].get("deployment_topology"),
+                "topology_detail": base_result["task"].get("topology_detail"),
             },
             "metrics": merged_metrics,
             "accuracy": accuracy or {
@@ -2225,6 +2261,7 @@ class BenchmarkRunner(ABC):
                 },
                 "extra_config": getattr(self, "_runner_config", None) or None,
                 "modality": suite.get("modality"),
+                **self._build_topology_metadata(args),
                 "runtime_metrics": self.get_runtime_metrics() or None,
             },
             "metrics": metrics,
@@ -2675,21 +2712,53 @@ class BenchmarkRunner(ABC):
         if callable(ensure_fn):
             ensure_fn()
 
-    def _resolve_requests_path(self, suite: dict) -> Path:
+    def _build_topology_metadata(self, args) -> dict:
+        """Build deployment_topology and topology_detail task metadata from CLI args or runner defaults."""
+        topology = getattr(args, "deployment_topology", None) or getattr(self, "DEFAULT_DEPLOYMENT_TOPOLOGY", None)
+        detail: dict = {}
+        if getattr(args, "pd_ratio", None):
+            detail["pd_ratio"] = args.pd_ratio
+        if getattr(args, "kv_cache_backend", None):
+            detail["kv_cache_backend"] = args.kv_cache_backend
+        if getattr(args, "host_ram_gb", None) is not None:
+            detail["host_ram_gb"] = args.host_ram_gb
+        if getattr(args, "cpu_isa", None):
+            detail["cpu_isa"] = args.cpu_isa
+        if detail and not topology:
+            if "pd_ratio" in detail:
+                topology = "pd_disaggregated"
+            elif "host_ram_gb" in detail or "cpu_isa" in detail:
+                topology = "cpu_gpu_hybrid"
+            elif "kv_cache_backend" in detail:
+                topology = "kv_tiered"
+        return {
+            "deployment_topology": topology,
+            "topology_detail": detail or None,
+        }
+
+    def _resolve_requests_path(self, suite: dict, scenario: str | None = None) -> Path:
         """
         Resolve the requests.jsonl path for a suite via its `dataset` key.
 
-        Datasets are shared immutable collections in the datasets/ folder.
-        Suites reference them by name: "dataset": "sharegpt_standard_v1",
-        which resolves to datasets/sharegpt_standard_v1/requests.jsonl.
-
-        Raises FileNotFoundError with a helpful message if `dataset` is
-        absent or the referenced dataset folder does not exist.
+        For the `multiturn` scenario, prefers `suite["multiturn_dataset"]` or
+        falls back to `datasets/agent_multiturn_v1/requests.jsonl` if the
+        suite's primary dataset has no `conversation_id` entries.
         """
         suite_id = suite.get("suite_id", "")
+        if scenario == "multiturn":
+            mt_dataset = suite.get("multiturn_dataset")
+            if mt_dataset:
+                mt_path = _REPO_ROOT / "datasets" / mt_dataset / "requests.jsonl"
+                if mt_path.exists():
+                    return mt_path
+
         dataset  = suite.get("dataset")
 
         if not dataset:
+            if scenario == "multiturn":
+                fallback_mt = _REPO_ROOT / "datasets" / "agent_multiturn_v1" / "requests.jsonl"
+                if fallback_mt.exists():
+                    return fallback_mt
             raise FileNotFoundError(
                 f"Suite '{suite_id}' is missing the 'dataset' key in suite.json. "
                 f"Add e.g. \"dataset\": \"sharegpt_standard_v1\" so the runner "
@@ -2699,6 +2768,17 @@ class BenchmarkRunner(ABC):
         self._ensure_dataset_assets(dataset)
         dataset_path = _REPO_ROOT / "datasets" / dataset / "requests.jsonl"
         if dataset_path.exists():
+            if scenario == "multiturn":
+                try:
+                    with open(dataset_path, encoding="utf-8") as f:
+                        first_line = next((ln.strip() for ln in f if ln.strip()), "")
+                    first_obj = json.loads(first_line) if first_line else {}
+                    if "conversation_id" not in first_obj:
+                        fallback_mt = _REPO_ROOT / "datasets" / "agent_multiturn_v1" / "requests.jsonl"
+                        if fallback_mt.exists():
+                            return fallback_mt
+                except Exception:
+                    pass
             return dataset_path
 
         raise FileNotFoundError(

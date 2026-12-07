@@ -1,0 +1,24 @@
+{
+  "id": "other_openai_endpoint_1ca16e26",
+  "platform": "other",
+  "name": "Universal OpenAI-Compatible Endpoint Runner",
+  "framework": "OpenAI Endpoint",
+  "submitted_by": "JuhaoLiang1997",
+  "description": "Universal HTTP SSE runner for any OpenAI-compatible serving stack or deployed cluster (NVIDIA Dynamo, llm-d, SGLang Router, KTransformers CPU+GPU Hybrid, vLLM + LMCache, Mooncake).",
+  "runner_tier": "reference",
+  "supersedes_chain": [],
+  "notes": "Connects via --endpoint / OPENAI_BASE_URL to benchmark external serving topologies (PD disaggregation, CPU/GPU hybrid, KV cache tiering) across text, multiturn, and multimodal suites.",
+  "created": "2026-12-07",
+  "hardware_label": "External Cluster / Endpoint",
+  "suite_support": {
+    "A": "pending",
+    "B": "pending",
+    "C": "pending",
+    "D": "pending",
+    "E": "pending",
+    "F": "pending",
+    "G": "pending",
+    "H": "pending",
+    "I": "pending"
+  }
+}

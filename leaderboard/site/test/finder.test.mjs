@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { recommendRecipes, extractGoalMetric } from "../assets/js/finder-engine.js";
+import { recommendRecipes, extractGoalMetric, formatTopologyBadge } from "../assets/js/finder-engine.js";
+import { computeParetoFrontier, getInteractivityTps, getThroughputPerChip } from "../assets/js/components/landscape.js";
 
 const SAMPLE_ROWS = [
   {
@@ -151,4 +152,45 @@ test("recommendRecipes returns submitSuggestion when VLM Suite I has 0 runs yet"
   assert.equal(vlmRes.matches.length, 0);
   assert.match(vlmRes.submitSuggestion, /nvidia_vllm_vlm_75a7e4e5/);
   assert.match(vlmRes.submitSuggestion, /--suite suite_I/);
+});
+
+test("computeParetoFrontier filters dominated points and sorts ascending on X", () => {
+  const pts = [
+    { id: "d1", x: 15, y: 300 },
+    { id: "p1", x: 10, y: 500 },
+    { id: "p2", x: 20, y: 400 },
+    { id: "d2", x: 20, y: 350 },
+    { id: "p3", x: 30, y: 220 },
+  ];
+  const frontier = computeParetoFrontier(pts);
+  assert.deepEqual(frontier.map((p) => p.id), ["p1", "p2", "p3"]);
+  assert.deepEqual(computeParetoFrontier([]), []);
+});
+
+test("getInteractivityTps & getThroughputPerChip fall back cleanly to viz fields", () => {
+  assert.equal(getInteractivityTps({ interactivity_tps: 45.5 }), 45.5);
+  assert.equal(getInteractivityTps({ viz: { interactive: { tpot_p50: 25 } } }), 40);
+  assert.equal(getInteractivityTps({ viz: { online: { tpot_p50: [0, 20] } } }), 50);
+  assert.equal(getInteractivityTps({}), null);
+
+  assert.equal(getThroughputPerChip({ offline_throughput: 1000, chip_count: 4 }), 250);
+  assert.equal(getThroughputPerChip({ tokens_per_sec_per_chip: 310 }), 310);
+});
+
+test("formatTopologyBadge renders disaggregated and hybrid badges while omitting colocated", () => {
+  assert.equal(formatTopologyBadge({ deployment_topology: "colocated" }), null);
+  assert.equal(formatTopologyBadge({}), null);
+  const pd = formatTopologyBadge({
+    deployment_topology: "pd_disaggregated",
+    topology_detail: { pd_ratio: "2P:4D", kv_cache_backend: "nixl" },
+  });
+  assert.equal(pd.shortLabel, "PD Disagg");
+  assert.match(pd.label, /2P:4D/);
+  assert.match(pd.label, /nixl/);
+  const hy = formatTopologyBadge({
+    deployment_topology: "cpu_gpu_hybrid",
+    topology_detail: { cpu_isa: "AMX", host_ram_gb: 512 },
+  });
+  assert.equal(hy.shortLabel, "CPU+GPU Hybrid");
+  assert.match(hy.label, /AMX/);
 });

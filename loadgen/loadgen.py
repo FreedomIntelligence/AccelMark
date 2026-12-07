@@ -32,6 +32,8 @@ except ImportError:
             print(f"{desc} ...")
         return iterable
 
+    tqdm.write = lambda msg, **kwargs: print(msg)  # type: ignore[attr-defined]
+
 from .types import InferenceResult, SampleRecord
 from .power import PowerSampler
 
@@ -246,6 +248,9 @@ class AccelMarkLoadGen:
         elif scenario == "speculative":
             count = suite.get("request_count")
             self.warmup_runs = suite.get("warmup_runs", 1)
+        elif scenario == "multiturn":
+            count = suite.get("multiturn_request_count")
+            self.warmup_runs = suite.get("multiturn_warmup_runs", 0)
         else:
             count = suite.get("request_count")
             self.warmup_runs = suite.get("warmup_runs", 1)
@@ -747,9 +752,11 @@ class AccelMarkLoadGen:
         """
         loop = asyncio.get_event_loop()
         sla_ms = self.suite["online_sla_ttft_ms"]
+        sla_tpot_ms = float(self.suite.get("online_sla_tpot_ms", 50.0))
         results_by_qps = []
         all_samples: list[SampleRecord] = []
         max_valid_qps = 0.0
+        max_joint_sla_qps = 0.0
 
         await self._warmup_requests(
             async_inference_fn, self.online_warmup_requests, "online"
@@ -762,6 +769,7 @@ class AccelMarkLoadGen:
             run_elapsed_times: list[float] = []
             run_power_avgs: list[float] = []
             run_power_peaks: list[float] = []
+            goodput_tokens: int = 0
 
             for run_idx in range(self.suite["num_runs"]):
                 run_label = f"run {run_idx + 1}/{self.suite['num_runs']}"
@@ -811,13 +819,19 @@ class AccelMarkLoadGen:
                             ttfts.append(r.first_token_time_ms)
                         tpot = (r.total_time_ms - (r.first_token_time_ms or 0)) / max(r.output_tokens - 1, 1)
                         tpots.append(tpot)
+                        ttft_ok = (r.first_token_time_ms is not None) and (r.first_token_time_ms <= sla_ms)
+                        tpot_ok = tpot <= sla_tpot_ms
+                        if ttft_ok and tpot_ok:
+                            goodput_tokens += int(r.output_tokens or 0)
 
                 run_ttfts.append(ttfts)
                 run_tpots.append(tpots)
 
             all_ttfts = [v for run in run_ttfts for v in run]
             all_tpots = [v for run in run_tpots for v in run]
+            total_elapsed_s = sum(run_elapsed_times)
             achieved_qps = len(all_ttfts) / (self.suite["num_runs"] * len(self.requests) / target_qps) if target_qps > 0 else 0
+            goodput_tokens_per_sec = round(goodput_tokens / total_elapsed_s, 2) if total_elapsed_s > 0 else 0.0
 
             ttft_p50 = float(np.percentile(all_ttfts, 50)) if all_ttfts else 0
             ttft_p90 = float(np.percentile(all_ttfts, 90)) if all_ttfts else 0
@@ -838,6 +852,9 @@ class AccelMarkLoadGen:
             sla_met = ttft_p99 < sla_ms
             if sla_met:
                 max_valid_qps = target_qps
+            joint_sla_met = (ttft_p99 <= sla_ms) and (tpot_p99 <= sla_tpot_ms) and bool(all_ttfts)
+            if joint_sla_met:
+                max_joint_sla_qps = target_qps
 
             # Aggregate power across runs for this QPS level
             _valid_avgs = [v for v in run_power_avgs if v is not None]
@@ -860,6 +877,8 @@ class AccelMarkLoadGen:
                 "tpot_ms_p99": round(tpot_p99, 2),
                 "elapsed_seconds_median": round(float(np.median(run_elapsed_times)), 1),
                 "sla_met": sla_met,
+                "joint_sla_met": joint_sla_met,
+                "goodput_tokens_per_sec": goodput_tokens_per_sec,
                 "power_watts_avg": _agg_power_avg,
                 "power_watts_peak": _agg_power_peak,
                 "ttft_ms_p99_reliability":
@@ -869,7 +888,9 @@ class AccelMarkLoadGen:
         self._write_samples(all_samples)
         return {"online": {
             "sla_ttft_ms": sla_ms,
+            "sla_tpot_ms": sla_tpot_ms,
             "max_valid_qps": max_valid_qps,
+            "max_joint_sla_qps": max_joint_sla_qps,
             "results_by_qps": results_by_qps,
         }}
 
@@ -1246,46 +1267,96 @@ class AccelMarkLoadGen:
     # Multi-turn scenario
     # ------------------------------------------------------------------
 
+    async def _run_multiturn_async(self, async_inference_fn, conversations: dict, concurrency: int) -> tuple[list[tuple], float]:
+        sem = asyncio.Semaphore(max(1, int(concurrency)))
+        all_results: list[tuple] = []
+
+        async def run_conv(conv_id: str, turns: list[InferenceRequest]):
+            async with sem:
+                for turn in turns:
+                    res = await async_inference_fn(turn)
+                    turn_index = turn.extra.get("turn_index", 0) if turn.extra else 0
+                    all_results.append((conv_id, turn_index, res))
+
+        t0 = time.perf_counter()
+        await asyncio.gather(*[run_conv(cid, turns) for cid, turns in conversations.items()])
+        return all_results, time.perf_counter() - t0
+
     def _run_multiturn(self, inference_fn: Callable) -> dict:
         """
         Multi-turn conversation scenario.
-        Groups requests by conversation_id and sends them sequentially.
-        Measures how prefix caching affects performance.
-
-        Only valid if requests.jsonl has conversation_id fields.
+        Groups requests by conversation_id and sends turns sequentially within
+        each conversation so prefix-caching engines reuse KV blocks. Supports
+        both async single-request streaming functions and sync functions.
         """
-        # Group by conversation
         from collections import defaultdict
         conversations = defaultdict(list)
         for r in self.requests:
             conv_id = r.extra.get("conversation_id", str(r.request_id)) if r.extra else str(r.request_id)
             conversations[conv_id].append(r)
 
-        # Sort turns within each conversation
         for conv_id in conversations:
             conversations[conv_id].sort(key=lambda r: r.extra.get("turn_index", 0) if r.extra else 0)
 
-        # Run conversations sequentially
-        all_results = []
-        total_turns = sum(len(turns) for turns in conversations.values())
-        for conv_id, turns in tqdm(conversations.items(), desc="[multiturn] conversations", unit="conv"):
-            for turn in turns:
-                result = inference_fn([turn])[0]
-                turn_index = turn.extra.get("turn_index", 0) if turn.extra else 0
-                all_results.append((conv_id, turn_index, result))
+        concurrency = int(self.suite.get("multiturn_concurrency", 8))
 
-        # Metrics: compare first-turn vs subsequent-turn latency
-        # (subsequent turns benefit from prefix cache)
-        first_turn_ttfts = [r.first_token_time_ms for _, idx, r in all_results if idx == 0 and r.first_token_time_ms]
-        later_turn_ttfts = [r.first_token_time_ms for _, idx, r in all_results if idx > 0 and r.first_token_time_ms]
+        if asyncio.iscoroutinefunction(inference_fn):
+            all_results, elapsed_s = asyncio.run(
+                self._run_multiturn_async(inference_fn, conversations, concurrency)
+            )
+        else:
+            all_results = []
+            t0 = time.perf_counter()
+            for conv_id, turns in tqdm(conversations.items(), desc="[multiturn] conversations", unit="conv"):
+                for turn in turns:
+                    try:
+                        res = inference_fn(turn)
+                    except TypeError:
+                        res = inference_fn([turn])
+                    if isinstance(res, list):
+                        res = res[0]
+                    turn_index = turn.extra.get("turn_index", 0) if turn.extra else 0
+                    all_results.append((conv_id, turn_index, res))
+            elapsed_s = time.perf_counter() - t0
+
+        cold_ttfts = [
+            r.first_token_time_ms for _, idx, r in all_results
+            if r.success and idx == 0 and r.first_token_time_ms is not None
+        ]
+        warm_ttfts = [
+            r.first_token_time_ms for _, idx, r in all_results
+            if r.success and idx > 0 and r.first_token_time_ms is not None
+        ]
+        tpots = [
+            (r.total_time_ms - (r.first_token_time_ms or 0)) / max(r.output_tokens - 1, 1)
+            for _, _, r in all_results if r.success
+        ]
+        total_out = sum(int(r.output_tokens or 0) for _, _, r in all_results if r.success)
+
+        cold_p50 = round(float(np.percentile(cold_ttfts, 50)), 2) if cold_ttfts else None
+        cold_p95 = round(float(np.percentile(cold_ttfts, 95)), 2) if cold_ttfts else None
+        warm_p50 = round(float(np.percentile(warm_ttfts, 50)), 2) if warm_ttfts else None
+        warm_p95 = round(float(np.percentile(warm_ttfts, 95)), 2) if warm_ttfts else None
+        speedup = round(cold_p50 / warm_p50, 2) if (cold_p50 and warm_p50 and warm_p50 > 0) else None
+        tpot_p50 = round(float(np.percentile(tpots, 50)), 2) if tpots else None
+        tpot_p95 = round(float(np.percentile(tpots, 95)), 2) if tpots else None
+        throughput = round(total_out / elapsed_s, 2) if elapsed_s > 0 else 0.0
 
         return {"multiturn": {
-            "first_turn_ttft_p50": float(np.percentile(first_turn_ttfts, 50)) if first_turn_ttfts else None,
-            "cached_turn_ttft_p50": float(np.percentile(later_turn_ttfts, 50)) if later_turn_ttfts else None,
-            "cache_speedup_ratio": (
-                float(np.percentile(first_turn_ttfts, 50)) / float(np.percentile(later_turn_ttfts, 50))
-                if first_turn_ttfts and later_turn_ttfts else None
-            ),
+            "cold_ttft_ms_p50": cold_p50,
+            "cold_ttft_ms_p95": cold_p95,
+            "warm_ttft_ms_p50": warm_p50,
+            "warm_ttft_ms_p95": warm_p95,
+            "prefix_cache_speedup": speedup,
+            "tpot_ms_p50": tpot_p50,
+            "tpot_ms_p95": tpot_p95,
+            "conversations_total": len(conversations),
+            "turns_total": len(all_results),
+            "throughput_tokens_per_sec": throughput,
+            "elapsed_seconds_median": round(elapsed_s, 2),
+            "first_turn_ttft_p50": cold_p50,
+            "cached_turn_ttft_p50": warm_p50,
+            "cache_speedup_ratio": speedup,
         }}
 
     # ------------------------------------------------------------------

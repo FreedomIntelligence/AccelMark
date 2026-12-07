@@ -168,6 +168,7 @@ Every row is backed by a **content-hashed runner** (`{platform}_{name}_{hash8}`)
 | Moore Threads GPU | `moorethreads_vllm_musa_6607740b` | vllm-musa | ✓ | ✓ | ⋯ | ⋯ | ✓ | ✓ | — | ? | ? |
 | Iluvatar CoreX GPU | `iluvatar_vllm_ixuca_4d3befc9` | vllm-ixuca | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ? |
 | Hygon DCU | `hygon_vllm_dcu_8fd8047e` | vLLM-DCU (ROCm) | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ✓ | ⋯ | ⋯ | ? |
+| External Cluster / Endpoint | `other_openai_endpoint_1ca16e26` | OpenAI Endpoint | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ |
 
 <details><summary>Optimized &amp; experimental runners (4)</summary>
 

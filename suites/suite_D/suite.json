@@ -7,7 +7,7 @@
   "max_model_len": 30208,
   "scenarios": {
     "default": ["accuracy", "offline"],
-    "extra": ["interactive", "sustained", "online"]
+    "extra": ["interactive", "sustained", "online", "multiturn"]
   },
   "precision_required": "BF16",
   "allowed_precisions": ["BF16", "FP16"],

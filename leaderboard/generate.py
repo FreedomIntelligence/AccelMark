@@ -729,9 +729,40 @@ def extract_row(result: dict) -> dict:
 
     online         = metrics.get("online")
     online_max_qps = online.get("max_valid_qps") if online else None
+    online_rows    = (online.get("results_by_qps") or []) if online else []
+    joint_sla_max_qps = online.get("max_joint_sla_qps") if online else None
+    if joint_sla_max_qps is None and online_rows:
+        joint_hits = [r.get("target_qps") for r in online_rows if r.get("joint_sla_met") and r.get("target_qps") is not None]
+        if joint_hits:
+            joint_sla_max_qps = max(joint_hits)
+    goodput_vals = [r.get("goodput_tokens_per_sec") for r in online_rows if r.get("goodput_tokens_per_sec") is not None]
+    online_goodput_tps = max(goodput_vals) if goodput_vals else None
 
     interactive          = metrics.get("interactive")
+    interactive_ttft_p50 = interactive.get("ttft_ms_p50") if interactive else None
     interactive_ttft_p99 = interactive.get("ttft_ms_p99") if interactive else None
+    interactive_tpot_p50 = interactive.get("tpot_ms_p50") if interactive else None
+    if interactive_tpot_p50 is None and online_rows:
+        # Fallback to lowest-QPS online decode latency when interactive wasn't run separately
+        lowest_qps_row = sorted(
+            [r for r in online_rows if r.get("tpot_ms_p50") is not None],
+            key=lambda r: r.get("target_qps", 0),
+        )
+        if lowest_qps_row:
+            interactive_tpot_p50 = lowest_qps_row[0].get("tpot_ms_p50")
+    interactivity_tps = (
+        round(1000.0 / interactive_tpot_p50, 2)
+        if interactive_tpot_p50 and interactive_tpot_p50 > 0
+        else None
+    )
+
+    multiturn = metrics.get("multiturn") or {}
+    multiturn_cache_speedup = (
+        multiturn.get("prefix_cache_speedup")
+        or multiturn.get("cache_speedup_ratio")
+    )
+    deployment_topology = task.get("deployment_topology")
+    topology_detail     = task.get("topology_detail")
 
     sustained_throughput   = None
     throttle_ratio         = None
@@ -927,7 +958,15 @@ def extract_row(result: dict) -> dict:
         "tokens_per_sec_per_chip": tokens_per_sec_per_chip,
         "offline_throughput":   offline_throughput,
         "online_max_qps":       online_max_qps,
+        "joint_sla_max_qps":    joint_sla_max_qps,
+        "online_goodput_tps":   online_goodput_tps,
+        "interactive_ttft_p50": interactive_ttft_p50,
         "interactive_ttft_p99": interactive_ttft_p99,
+        "interactive_tpot_p50": interactive_tpot_p50,
+        "interactivity_tps":    interactivity_tps,
+        "deployment_topology":  deployment_topology,
+        "topology_detail":      topology_detail,
+        "multiturn_cache_speedup": multiturn_cache_speedup,
         "peak_memory_gb":                     peak_memory_gb,
         "memory_utilization_pct":             memory_utilization_pct,
         "memory_efficiency_toks_per_gb":      memory_efficiency,

@@ -82,6 +82,14 @@ _RUNNER_ALIASES: dict[str, str] = {
     "lmdeploy":         "nvidia_lmdeploy_turbomind_31f11557",
     "llamacpp":         "nvidia_llamacpp_7c50deed",
     "llama.cpp":        "nvidia_llamacpp_7c50deed",
+    "endpoint":         "other_openai_endpoint_1ca16e26",
+    "openai":           "other_openai_endpoint_1ca16e26",
+    "http":             "other_openai_endpoint_1ca16e26",
+    "ktransformers":    "other_openai_endpoint_1ca16e26",
+    "dynamo":           "other_openai_endpoint_1ca16e26",
+    "llm-d":            "other_openai_endpoint_1ca16e26",
+    "lmcache":          "other_openai_endpoint_1ca16e26",
+    "mooncake":         "other_openai_endpoint_1ca16e26",
 }
 
 # Files that live flat in runners/ — not runner folders

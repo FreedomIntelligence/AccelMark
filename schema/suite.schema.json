@@ -254,7 +254,8 @@
         "interactive",
         "sustained",
         "speculative",
-        "burst"
+        "burst",
+        "multiturn"
       ]
     },
     "precisionTag": {

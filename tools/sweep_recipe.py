@@ -56,15 +56,125 @@ def _parse_csv_bools(raw: str) -> list[bool]:
     return [_parse_bool(x) for x in raw.split(",") if x.strip()]
 
 
+SWEEP_PROFILES: dict[str, dict[str, Any]] = {
+    "sla": {
+        "scenario": "online",
+        "goal": "sla",
+        "vllm": {
+            "max_num_seqs": [32, 64, 128],
+            "gpu_mem": [0.88, 0.92],
+            "eager": [False],
+            "engine_kwargs": [
+                {"enable_chunked_prefill": True, "enable_prefix_caching": True, "max_num_batched_tokens": 2048},
+                {"enable_chunked_prefill": True, "enable_prefix_caching": True, "max_num_batched_tokens": 4096},
+            ],
+        },
+        "sglang": {
+            "gpu_mem": [0.86, 0.90],
+            "eager": [False],
+            "engine_kwargs": [
+                {"chunked_prefill_size": 2048},
+                {"chunked_prefill_size": 4096},
+            ],
+        },
+    },
+    "throughput": {
+        "scenario": "offline",
+        "goal": "throughput",
+        "vllm": {
+            "max_num_seqs": [256, 512],
+            "gpu_mem": [0.92, 0.95],
+            "eager": [False],
+            "engine_kwargs": [
+                {"enable_prefix_caching": True, "max_num_batched_tokens": 8192},
+                {"enable_prefix_caching": True, "max_num_batched_tokens": 16384},
+            ],
+        },
+        "sglang": {
+            "gpu_mem": [0.90, 0.94],
+            "eager": [False],
+            "engine_kwargs": [{}],
+        },
+    },
+    "low-vram": {
+        "scenario": "offline",
+        "goal": "throughput",
+        "vllm": {
+            "max_num_seqs": [16, 32, 64],
+            "gpu_mem": [0.80, 0.85],
+            "eager": [False, True],
+            "engine_kwargs": [
+                {"swap_space": 8, "enable_prefix_caching": True},
+            ],
+        },
+        "sglang": {
+            "gpu_mem": [0.78, 0.84],
+            "eager": [False, True],
+            "engine_kwargs": [{}],
+        },
+    },
+    "longctx": {
+        "scenario": "offline",
+        "goal": "throughput",
+        "vllm": {
+            "max_num_seqs": [16, 32],
+            "gpu_mem": [0.90, 0.94],
+            "eager": [False],
+            "engine_kwargs": [
+                {"enable_chunked_prefill": True, "enable_prefix_caching": True, "max_num_batched_tokens": 4096},
+                {"enable_chunked_prefill": True, "enable_prefix_caching": True, "max_num_batched_tokens": 8192},
+            ],
+        },
+        "sglang": {
+            "gpu_mem": [0.88, 0.92],
+            "eager": [False],
+            "engine_kwargs": [
+                {"chunked_prefill_size": 4096},
+                {"chunked_prefill_size": 8192},
+            ],
+        },
+    },
+}
+
+
 def build_candidates(
     runner_id: str,
     max_num_seqs_list: list[int],
     gpu_mem_list: list[float],
     eager_list: list[bool],
+    profile: str = "custom",
 ) -> list[dict[str, Any]]:
-    """Build engine-aware hyperparameter grid dictionaries."""
+    """Build engine-aware hyperparameter grid dictionaries (with optional environment profile presets)."""
     is_sglang = "sglang" in runner_id.lower()
     candidates: list[dict[str, Any]] = []
+
+    if profile != "custom" and profile in SWEEP_PROFILES:
+        preset = SWEEP_PROFILES[profile]["sglang" if is_sglang else "vllm"]
+        mem_vals = preset["gpu_mem"]
+        eager_vals = preset["eager"]
+        ek_vals = preset.get("engine_kwargs") or [{}]
+        if is_sglang:
+            for mem, eager, ek in itertools.product(mem_vals, eager_vals, ek_vals):
+                cand: dict[str, Any] = {
+                    "mem_fraction_static": mem,
+                    "disable_cuda_graph": eager,
+                }
+                if ek:
+                    cand["engine_kwargs"] = dict(ek)
+                candidates.append(cand)
+        else:
+            seq_vals = preset["max_num_seqs"]
+            for seqs, mem, eager, ek in itertools.product(seq_vals, mem_vals, eager_vals, ek_vals):
+                cand = {
+                    "max_num_seqs": seqs,
+                    "gpu_memory_utilization": mem,
+                    "enforce_eager": eager,
+                }
+                if ek:
+                    cand["engine_kwargs"] = dict(ek)
+                candidates.append(cand)
+        return candidates
+
     if is_sglang:
         for mem, eager in itertools.product(gpu_mem_list, eager_list):
             candidates.append({
@@ -81,20 +191,28 @@ def build_candidates(
     return candidates
 
 
+def _format_yaml_scalar(v: Any) -> str:
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if v is None:
+        return "null"
+    return str(v)
+
+
 def _dump_simple_yaml(data: dict[str, Any]) -> str:
-    """Serialize simple YAML without requiring PyYAML if missing."""
+    """Serialize simple YAML (including nested dicts) without requiring PyYAML if missing."""
     try:
         import yaml
         return yaml.safe_dump(data, sort_keys=False)
     except ImportError:
-        lines = []
+        lines: list[str] = []
         for k, v in data.items():
-            if isinstance(v, bool):
-                lines.append(f"{k}: {'true' if v else 'false'}")
-            elif v is None:
-                lines.append(f"{k}: null")
+            if isinstance(v, dict):
+                lines.append(f"{k}:")
+                for nk, nv in v.items():
+                    lines.append(f"  {nk}: {_format_yaml_scalar(nv)}")
             else:
-                lines.append(f"{k}: {v}")
+                lines.append(f"{k}: {_format_yaml_scalar(v)}")
         return "\n".join(lines) + "\n"
 
 
@@ -128,17 +246,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--runner", required=True, help="Runner ID, alias (vllm, sglang...), or auto")
     parser.add_argument("--suite", default="suite_A", help="Suite ID (default: suite_A)")
     parser.add_argument("--model-track", default=None, dest="model_track", help="Optional model track slug")
-    parser.add_argument("--scenario", default="offline", choices=["offline", "online"], help="Sweep objective scenario")
-    parser.add_argument("--goal", default=None, choices=["throughput", "sla"], help="Ranking goal (default matches scenario)")
+    parser.add_argument("--scenario", default=None, choices=["offline", "online"], help="Sweep objective scenario")
+    parser.add_argument("--goal", default=None, choices=["throughput", "sla"], help="Ranking goal (default matches scenario/profile)")
+    parser.add_argument("--profile", default="custom", choices=["custom", "sla", "throughput", "low-vram", "longctx"], help="Environment preset grid (overrides manual grid flags unless custom)")
     parser.add_argument("--max-num-seqs", default="64,128,256", help="Comma-separated max_num_seqs values (vLLM)")
     parser.add_argument("--gpu-mem", default="0.88,0.92", help="Comma-separated memory fraction values")
     parser.add_argument("--enforce-eager", default="false", help="Comma-separated eager/disable-cuda-graph booleans")
     parser.add_argument("--tp", type=int, default=None, help="Optional tensor_parallel_size override")
     parser.add_argument("--apply", action="store_true", help="Persist winning config to configs/runner_configs/runner_<id>.yaml")
+    parser.add_argument("--save-report", default=None, dest="save_report", help="Optional path to save ranked sweep results as JSON")
     parser.add_argument("--dry-run", action="store_true", help="Print sweep matrix without running inference")
     args = parser.parse_args(argv)
 
-    goal = args.goal or ("sla" if args.scenario == "online" else "throughput")
+    profile_meta = SWEEP_PROFILES.get(args.profile, {})
+    scenario = args.scenario or profile_meta.get("scenario") or "offline"
+    goal = args.goal or profile_meta.get("goal") or ("sla" if scenario == "online" else "throughput")
     runner_id, note = resolve_runner_id(args.runner, suite_id=args.suite)
     if note:
         print(f"[INFO] {note}")
@@ -151,15 +273,32 @@ def main(argv: list[str] | None = None) -> int:
         max_num_seqs_list=_parse_csv_ints(args.max_num_seqs),
         gpu_mem_list=_parse_csv_floats(args.gpu_mem),
         eager_list=_parse_csv_bools(args.enforce_eager),
+        profile=args.profile,
     )
 
     cfg_dir = REPO_ROOT / "configs" / "runner_configs"
     cfg_path = cfg_dir / f"runner_{runner_id}.yaml"
 
-    print(f"Sweep plan: runner={runner_id} suite={args.suite} track={args.model_track or 'default'} scenario={args.scenario} goal={goal}")
+    print(f"Sweep plan: runner={runner_id} suite={args.suite} track={args.model_track or 'default'} scenario={scenario} goal={goal} profile={args.profile}")
     print(f"Candidates ({len(candidates)}):")
     for idx, c in enumerate(candidates, 1):
         print(f"  [{idx}] {c}")
+
+    if args.save_report and args.dry_run:
+        report_payload = {
+            "runner_id": runner_id,
+            "suite": args.suite,
+            "model_track": args.model_track or "default",
+            "scenario": scenario,
+            "goal": goal,
+            "profile": args.profile,
+            "dry_run": True,
+            "candidates": candidates,
+            "ranked": [],
+        }
+        report_path = Path(args.save_report)
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(json.dumps(report_payload, indent=2) + "\n", encoding="utf-8")
 
     if args.dry_run:
         return 0
@@ -186,7 +325,7 @@ def main(argv: list[str] | None = None) -> int:
                 str(REPO_ROOT / "run.py"),
                 "--runner", runner_id,
                 "--suite", args.suite,
-                "--scenario", args.scenario,
+                "--scenario", scenario,
                 "--output-dir", str(out_dir),
                 "--force",
             ]
@@ -197,10 +336,10 @@ def main(argv: list[str] | None = None) -> int:
 
             print(f"\n--- Candidate {idx}/{len(candidates)}: {cand} ---")
             rc = subprocess.call(cmd, cwd=str(REPO_ROOT))
-            res_file = out_dir / args.scenario / "result.json"
+            res_file = out_dir / scenario / "result.json"
             if rc == 0 and res_file.exists():
                 result = json.loads(res_file.read_text(encoding="utf-8"))
-                score, summary = _extract_score(result, args.scenario, goal)
+                score, summary = _extract_score(result, scenario, goal)
             else:
                 score, summary = -1.0, f"failed (rc={rc})"
             ranked.append((score, cand, summary))
@@ -209,6 +348,25 @@ def main(argv: list[str] | None = None) -> int:
         print("\n=== Sweep Leaderboard ===")
         for rank, (score, cand, summary) in enumerate(ranked, 1):
             print(f"  #{rank}: {summary:<20} | {cand}")
+
+        if args.save_report:
+            report_payload = {
+                "runner_id": runner_id,
+                "suite": args.suite,
+                "model_track": args.model_track or "default",
+                "scenario": scenario,
+                "goal": goal,
+                "profile": args.profile,
+                "dry_run": False,
+                "candidates": candidates,
+                "ranked": [
+                    {"rank": rank, "score": score, "summary": summary, "params": cand}
+                    for rank, (score, cand, summary) in enumerate(ranked, 1)
+                ],
+            }
+            report_path = Path(args.save_report)
+            report_path.parent.mkdir(parents=True, exist_ok=True)
+            report_path.write_text(json.dumps(report_payload, indent=2) + "\n", encoding="utf-8")
 
         best_score, best_cand, best_summary = ranked[0]
         if args.apply and best_score >= 0:
