@@ -355,3 +355,29 @@ export function recommendRecipes(rows, prefs = {}) {
     facets: { vendors, chips },
   };
 }
+
+const TOPOLOGY_LABELS = {
+  pd_disaggregated: "PD Disagg",
+  cpu_gpu_hybrid: "CPU+GPU Hybrid",
+  kv_tiered: "KV Tiered",
+  external_endpoint: "External Endpoint",
+};
+
+export function formatTopologyBadge(row) {
+  const topo = row?.deployment_topology;
+  if (!topo || topo === "colocated") return null;
+  const base = TOPOLOGY_LABELS[topo] || topo;
+  const det = row?.topology_detail || {};
+  const extraParts = [];
+  if (det.pd_ratio) extraParts.push(String(det.pd_ratio));
+  if (det.kv_cache_backend) extraParts.push(String(det.kv_cache_backend));
+  if (det.cpu_isa) extraParts.push(String(det.cpu_isa));
+  if (det.host_ram_gb) extraParts.push(`${det.host_ram_gb}GB RAM`);
+  const detail = extraParts.join(" · ");
+  return {
+    topology: topo,
+    label: detail ? `${base} (${detail})` : base,
+    shortLabel: base,
+    detail,
+  };
+}

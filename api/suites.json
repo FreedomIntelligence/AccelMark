@@ -13,7 +13,8 @@
       "interactive",
       "sustained",
       "speculative",
-      "burst"
+      "burst",
+      "multiturn"
     ],
     "dataset": "sharegpt_standard_v1"
   },
@@ -61,7 +62,8 @@
     "extra_scenarios": [
       "interactive",
       "sustained",
-      "online"
+      "online",
+      "multiturn"
     ],
     "dataset": "sharegpt_longctx_v1"
   },

@@ -8,6 +8,7 @@ import {
   FINDER_WORKLOADS,
   FINDER_GOALS,
   extractGoalMetric,
+  formatTopologyBadge,
   recommendRecipes,
 } from "../finder-engine.js";
 import { icon, suiteIcon } from "../icons.js";
@@ -68,6 +69,8 @@ function renderHeroMatch(row, goal) {
   const gm = extractGoalMetric(row, goal);
   const recipe = buildDeployRecipe(row, { mode: "serve" });
   const acc = row.accuracy_score != null ? `MMLU ${(row.accuracy_score * 100).toFixed(1)}%` : "";
+  const topoBadge = formatTopologyBadge(row);
+  const prefixSpeedup = row.multiturn_cache_speedup > 1 ? row.multiturn_cache_speedup : null;
 
   const offVal = row.offline_throughput ?? row.quant_best_throughput ?? row.sustained_throughput ?? row.primary_metric;
   const cells = [
@@ -105,6 +108,8 @@ function renderHeroMatch(row, goal) {
           ${meta ? `<span class="rc-pill mono">Suite ${esc(meta.letter)}</span>` : ""}
           ${row.verified ? `<span class="rc-trust is-verified">${icon("checkCircle", 12)} Verified</span>` : ""}
           ${(row.runner_tier || "reference") !== "reference" ? `<span class="rc-pill mono">${esc(row.runner_tier)}</span>` : ""}
+          ${topoBadge ? `<span class="rc-pill mono">${esc(topoBadge.label)}</span>` : ""}
+          ${prefixSpeedup ? `<span class="rc-pill mono">Prefix ${esc(String(prefixSpeedup))}×</span>` : ""}
           ${acc ? `<span class="rc-pill mono">${esc(acc)} ✓</span>` : ""}
         </div>
 
@@ -161,6 +166,8 @@ function renderAltCard(row, rank, goal, leaderVal) {
   const gm = extractGoalMetric(row, goal);
   const meta = suiteMetaFor(row.base_suite || baseSuiteId(row.suite));
   const recipe = buildDeployRecipe(row, { mode: "serve" });
+  const topoBadge = formatTopologyBadge(row);
+  const prefixSpeedup = row.multiturn_cache_speedup > 1 ? row.multiturn_cache_speedup : null;
 
   let deltaHtml = "";
   if (gm.slaFailed) {
@@ -188,6 +195,8 @@ function renderAltCard(row, rank, goal, leaderVal) {
           ${ver ? `<span class="rc-ver mono">${esc(ver)}</span>` : ""}
           <span class="rc-pill mono">${esc(prec)}</span>
           ${tp > 1 ? `<span class="rc-pill mono">TP${tp}</span>` : ""}
+          ${topoBadge ? `<span class="rc-pill mono">${esc(topoBadge.label)}</span>` : ""}
+          ${prefixSpeedup ? `<span class="rc-pill mono">Prefix ${esc(String(prefixSpeedup))}×</span>` : ""}
         </div>
         <div class="rc-hw-row">
           <span class="rc-on">${zh ? "运行于" : "on"}</span>
@@ -403,7 +412,10 @@ function bindEvents(el) {
       const cmd = copyBtn.dataset.copyCmd || "";
       if (cmd) {
         await copyToClipboard(cmd);
-        flashButtonLabel(copyBtn, isZh() ? "已复制 ✓" : "Copied ✓", 1400);
+        flashButtonLabel(copyBtn, isZh() ? "已复制 ✓" : "Copied ✓", {
+          holdMs: 1400,
+          labelSelector: "span",
+        });
       }
       return;
     }

@@ -176,6 +176,29 @@
           "enum": ["text", "multimodal", null],
           "description": "Suite modality ('text' or 'multimodal' for Suite I VLM runs)."
         },
+        "deployment_topology": {
+          "type": ["string", "null"],
+          "enum": [
+            "colocated",
+            "pd_disaggregated",
+            "cpu_gpu_hybrid",
+            "kv_tiered",
+            "external_endpoint",
+            null
+          ],
+          "description": "Serving topology used for the run (e.g. colocated, pd_disaggregated, cpu_gpu_hybrid, kv_tiered, external_endpoint)."
+        },
+        "topology_detail": {
+          "type": ["object", "null"],
+          "additionalProperties": true,
+          "description": "Optional topology parameters such as P:D split ratio, KV cache offload backend, host RAM, or CPU ISA.",
+          "properties": {
+            "pd_ratio": { "type": ["string", "null"] },
+            "kv_cache_backend": { "type": ["string", "null"] },
+            "host_ram_gb": { "type": ["number", "null"] },
+            "cpu_isa": { "type": ["string", "null"] }
+          }
+        },
         "runtime_metrics": {
           "type": ["object", "null"],
           "description": "Framework-specific runtime metrics collected during inference. Keys are scenario-dependent and optional. See get_runtime_metrics() in benchmark_runner.py.",
@@ -268,7 +291,15 @@
                     "type": ["number","null"],
                     "description": "Median wall-clock time in seconds for one complete run at this QPS level."
                   },
-                  "sla_met": { "type": "boolean" }
+                  "sla_met": { "type": "boolean" },
+                  "joint_sla_met": {
+                    "type": ["boolean", "null"],
+                    "description": "True when both TTFT p99 <= sla_ttft_ms and TPOT p99 <= sla_tpot_ms."
+                  },
+                  "goodput_tokens_per_sec": {
+                    "type": ["number", "null"],
+                    "description": "Output tokens/s computed only over requests satisfying both TTFT and TPOT SLA thresholds."
+                  }
                 }
               }
             }
@@ -454,6 +485,24 @@
             "sla_met_during_burst":         { "type": ["boolean", "null"] },
             "burst_degradation_ratio":      { "type": ["number", "null"] },
             "results_by_cycle":             { "type": ["array", "null"] }
+          }
+        },
+        "multiturn": {
+          "type": ["object", "null"],
+          "additionalProperties": true,
+          "description": "Multi-turn agent/tool prefix-caching scenario metrics.",
+          "properties": {
+            "cold_ttft_ms_p50":          { "type": ["number", "null"] },
+            "cold_ttft_ms_p95":          { "type": ["number", "null"] },
+            "warm_ttft_ms_p50":          { "type": ["number", "null"] },
+            "warm_ttft_ms_p95":          { "type": ["number", "null"] },
+            "prefix_cache_speedup":      { "type": ["number", "null"] },
+            "tpot_ms_p50":               { "type": ["number", "null"] },
+            "tpot_ms_p95":               { "type": ["number", "null"] },
+            "conversations_total":       { "type": ["integer", "null"] },
+            "turns_total":               { "type": ["integer", "null"] },
+            "throughput_tokens_per_sec": { "type": ["number", "null"] },
+            "elapsed_seconds_median":    { "type": ["number", "null"] }
           }
         }
       }

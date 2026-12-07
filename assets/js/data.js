@@ -106,12 +106,13 @@ export function tracksForSuite(baseSuite) {
   if (!bySid.has(base)) {
     const baseModel = SUITE_META[base]?.workload?.model || "";
     const shortM = baseModel ? baseModel.split("/").pop().replace(/^Meta-/, "").replace(/-Instruct.*$/, "") : base;
+    const isMultimodal = SUITE_META[base]?.modality === "multimodal" || specs[base]?.modality === "multimodal";
     bySid.set(base, {
       track_id: "default",
       suite_id: base,
       label: shortM,
       model_id: baseModel,
-      status: configured.some((c) => c.track_id !== "default" && c.status === "current") ? "legacy" : "current",
+      status: isMultimodal ? "current" : (configured.some((c) => c.track_id !== "default" && c.status === "current") ? "legacy" : "current"),
       notes: "",
       count: 0,
       refCount: 0,

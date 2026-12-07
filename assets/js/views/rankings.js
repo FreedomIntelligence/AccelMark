@@ -318,16 +318,22 @@ export function render({ el, query }) {
     const metric = query.ls_metric || "offline";
     const defaultLsTrack = activeTrack && activeTrack.track_id !== "default" ? "2026" : "classic";
     const lsTrack = query.ls_track === "2026" || query.ls_track === "classic" ? query.ls_track : defaultLsTrack;
-    renderLandscape(mount, { closedOnly, vendor: vendorFilter, framework: frameworkFilter, metric, track: lsTrack });
+    const lsParetoSuite = query.ls_pareto_suite || "";
+    renderLandscape(mount, { closedOnly, vendor: vendorFilter, framework: frameworkFilter, metric, track: lsTrack, paretoSuite: lsParetoSuite });
     mount.addEventListener("click", (ev) => {
       const mBtn = ev.target.closest("[data-ls-metric]");
       if (mBtn) {
-        location.hash = rebuildHash(suiteId, query, { view: "landscape", ls_metric: mBtn.dataset.lsMetric, ls_track: lsTrack });
+        location.hash = rebuildHash(suiteId, query, { view: "landscape", ls_metric: mBtn.dataset.lsMetric, ls_track: lsTrack, ls_pareto_suite: lsParetoSuite || undefined });
+        return;
+      }
+      const pBtn = ev.target.closest("[data-ls-pareto-suite]");
+      if (pBtn) {
+        location.hash = rebuildHash(suiteId, query, { view: "landscape", ls_metric: "pareto", ls_track: lsTrack, ls_pareto_suite: pBtn.dataset.lsParetoSuite });
         return;
       }
       const tBtn = ev.target.closest("[data-ls-track]");
       if (tBtn) {
-        location.hash = rebuildHash(suiteId, query, { view: "landscape", ls_metric: metric, ls_track: tBtn.dataset.lsTrack });
+        location.hash = rebuildHash(suiteId, query, { view: "landscape", ls_metric: metric, ls_track: tBtn.dataset.lsTrack, ls_pareto_suite: lsParetoSuite || undefined });
       }
     });
   }
