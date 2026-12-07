@@ -5,6 +5,7 @@ import { mount, register, start, refresh } from "./router.js";
 import { initModal } from "./modal.js";
 import { initCommandPalette } from "./command-palette.js";
 import { render as renderHome }         from "./views/home.js";
+import { render as renderFinder }       from "./views/finder.js";
 import { render as renderRankings }     from "./views/rankings.js";
 import { render as renderFindings }     from "./views/findings.js";
 import { render as renderChip }         from "./views/chip-detail.js";
@@ -27,6 +28,7 @@ function boot() {
   mount(appEl);
 
   register("/",                    renderHome);
+  register("/finder",              renderFinder);
   register("/rankings",            renderRankings);
   register("/findings",            renderFindings);
   register("/chip/:slug",          renderChip);

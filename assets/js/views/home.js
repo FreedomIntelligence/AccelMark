@@ -404,7 +404,7 @@ function renderFeaturedRecipesSection(rows, activeTab = "featured") {
       </div>
 
       <div class="rc-suite-strip">
-        <span class="rc-strip-label mono">${zh ? "按 8 大评测负载直达：" : "JUMP BY SUITE:"}</span>
+        <span class="rc-strip-label mono">${zh ? `按 ${SUITE_ORDER.length} 大评测负载直达：` : "JUMP BY SUITE:"}</span>
         ${SUITE_ORDER.map((sid) => {
           const m = SUITE_META[sid];
           const shortName = (zh ? SHORT_SUITE_NAMES_ZH : SHORT_SUITE_NAMES_EN)[sid] || m.title;
@@ -536,8 +536,11 @@ export function render({ el }) {
             : "Pick your hardware and workload to find MMLU-verified chip × engine × precision recipes — with isolated setup scripts and one-command OpenAI-compatible --serve deployment."}
         </p>
         <div class="hero-actions">
-          <a class="btn-solid" href="#/rankings">
-            ${zh ? "查找部署方案" : "Browse Recipes"} ${icon("arrowRight", 15)}
+          <a class="btn-solid" href="#/finder">
+            ${zh ? "为我的硬件选型" : "Find My Recipe"} ${icon("arrowRight", 15)}
+          </a>
+          <a class="btn-outline" href="#/rankings">
+            ${zh ? "浏览全部榜单" : "Browse All Recipes"}
           </a>
           <a class="btn-outline" href="#/submit">
             ${icon("terminal", 14)} ${zh ? "10 分钟贡献方案" : "Submit a Recipe"}
