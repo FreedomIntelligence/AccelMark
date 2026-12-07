@@ -64,6 +64,7 @@ class TestSuiteIMultimodal(unittest.TestCase):
 
         tracks = {t["track_id"]: t for t in list_model_tracks("suite_I")}
         self.assertIn("default", tracks)
+        self.assertEqual(tracks["default"]["status"], "current")
         self.assertIn("gemma3_12b", tracks)
         self.assertIn("qwen25_vl_7b", tracks)
 

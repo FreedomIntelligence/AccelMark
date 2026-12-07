@@ -257,7 +257,7 @@
   color: var(--fg-strong);
   overflow-x: auto;
   white-space: pre-wrap;
-  word-break: break-all;
+  overflow-wrap: break-word;
 }
 .rf-hero-actions {
   display: flex;

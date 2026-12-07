@@ -8,11 +8,12 @@ import { suiteIcon, icon } from "../icons.js";
 const isZh = () => typeof window._lang === "function" && window._lang() === "cn";
 
 const ECOSYSTEMS = [
-  { id: "nvidia_vllm",   label: "NVIDIA · vLLM",       alias: "vllm",     runner: "nvidia_vllm_47f5d58e",            note: "Default reference serving recipe for CUDA GPUs (Ampere / Ada / Hopper / Blackwell)." },
-  { id: "nvidia_sglang", label: "NVIDIA · SGLang",     alias: "sglang",   runner: "nvidia_sglang_c43a8309",          note: "High-throughput RadixAttention serving stack on CUDA GPUs." },
+  { id: "nvidia_vllm",   label: "NVIDIA · vLLM",       alias: "vllm",     vlmAlias: "vllm-vlm",   runner: "nvidia_vllm_47f5d58e",            vlmRunner: "nvidia_vllm_vlm_75a7e4e5",   note: "Default reference serving recipe for CUDA GPUs (Ampere / Ada / Hopper / Blackwell)." },
+  { id: "nvidia_sglang", label: "NVIDIA · SGLang",     alias: "sglang",   vlmAlias: "sglang-vlm", runner: "nvidia_sglang_c43a8309",          vlmRunner: "nvidia_sglang_vlm_b309c2c5", note: "High-throughput RadixAttention serving stack on CUDA GPUs." },
   { id: "amd",           label: "AMD · vLLM-ROCm",     alias: "rocm",     runner: "amd_vllm_rocm_6c18cd8f",          note: "vLLM-ROCm for Instinct MI210 / MI250X / MI300X / MI325X / Radeon." },
   { id: "ascend",        label: "Ascend · vllm-ascend",alias: "ascend",   runner: "ascend_vllm_ascend_d4aa9fda",     note: "vllm-ascend on CANN for Huawei Ascend 910B / 910C NPUs." },
   { id: "iluvatar",      label: "Iluvatar · vllm-ixuca",alias: "iluvatar",runner: "iluvatar_vllm_ixuca_4d3befc9",    note: "vllm-ixuca for MR-V100 / BI-V150 (Suites A–H supported)." },
+  { id: "hygon",         label: "Hygon · vLLM-DCU",    alias: "hygon",    runner: "hygon_vllm_dcu_8fd8047e",         note: "vLLM-DCU on DTK (ROCm-compatible) for Hygon DCU Z100 / Z200 / K100 accelerators." },
   { id: "moorethreads",  label: "MTT · vllm-musa",     alias: "musa",     runner: "moorethreads_vllm_musa_6607740b", note: "vllm-musa for Moore Threads S4000 / S5000 GPUs." },
   { id: "google",        label: "TPU · vllm-tpu",      alias: "tpu",      runner: "google_vllm_tpu_68cc9ffa",        note: "vllm-tpu (JAX/XLA) on Google Cloud TPU v5e / v6e." },
   { id: "apple",         label: "Apple · mlx-lm",      alias: "mlx",      runner: "apple_mlx_lm_9546b8b5",           note: "mlx-lm on macOS M1 / M2 / M3 / M4 unified memory." },
@@ -36,12 +37,15 @@ const ISSUE_ZIP_URL = "https://github.com/FreedomIntelligence/AccelMark/issues/n
 function buildCommands(state) {
   const eco = ECOSYSTEMS.find((e) => e.id === state.eco) || ECOSYSTEMS[0];
   const sInfo = SUITE_TIMES[state.suite] || SUITE_TIMES.suite_F;
+  const isVlm = state.suite === "suite_I";
+  const runnerId = isVlm && eco.vlmRunner ? eco.vlmRunner : eco.runner;
+  const runnerAlias = isVlm && eco.vlmAlias ? eco.vlmAlias : eco.alias;
   const mirrorFlag = state.cnMirror ? " --mirror" : "";
   const lines = [
     "# 1. Clone & install into an isolated venv (never pollutes global Python)",
     "git clone https://github.com/FreedomIntelligence/AccelMark.git && cd AccelMark",
-    `bash scripts/setup_env.sh ${eco.runner} --serve${mirrorFlag}`,
-    `source .venv-${eco.runner}/bin/activate`,
+    `bash scripts/setup_env.sh ${runnerId} --serve${mirrorFlag}`,
+    `source .venv-${runnerId}/bin/activate`,
     "",
   ];
   if (state.cnMirror) {
@@ -52,10 +56,10 @@ function buildCommands(state) {
   lines.push("# 2. Handle setup & 10s pre-flight check (no download)");
   lines.push("python run.py --init");
   lines.push("");
-  lines.push(`# 3. Run ${state.suite} (${sInfo.time}, MMLU gate first)`);
+  lines.push(`# 3. Run ${state.suite} (${sInfo.time}, ${isVlm ? "VQA gate first" : "MMLU gate first"})`);
   const tpFlag = sInfo.multi ? " --tensor-parallel-size 4" : "";
   const trackFlag = state.track && state.track !== "default" ? ` --model-track ${state.track}` : "";
-  lines.push(`python run.py --runner ${eco.alias} --suite ${state.suite}${trackFlag}${tpFlag}`);
+  lines.push(`python run.py --runner ${runnerAlias} --suite ${state.suite}${trackFlag}${tpFlag}`);
   lines.push("");
   if (state.mode === "zip") {
     lines.push("# 4. Validate & package no-git ZIP for GitHub Issue");
@@ -70,6 +74,7 @@ function buildCommands(state) {
 export function render({ el }) {
   const zh = isZh();
   const defaultTrackFor = (sid) => {
+    if (SUITE_META[sid]?.modality === "multimodal") return "default";
     const tr = tracksForSuite(sid);
     const newer = tr.find((t) => t.track_id !== "default" && t.status === "current");
     return newer ? newer.track_id : "default";
@@ -111,7 +116,11 @@ export function render({ el }) {
                 </button>
               `).join("")}
             </div>
-            <div class="sub-hint">${esc(eco.note)}</div>
+            <div class="sub-hint">${esc(eco.note)}${state.suite === "suite_I" && !eco.vlmRunner
+              ? (zh
+                  ? " · 注：Suite I 当前官方提供 NVIDIA vLLM / SGLang 多模态参考栈；其他平台需实现 SUPPORTS_MULTIMODAL = True。"
+                  : " · Note: Suite I ships official VLM runners for NVIDIA vLLM / SGLang; other platforms need SUPPORTS_MULTIMODAL = True.")
+              : ""}</div>
           </div>
 
           <div class="sub-group">

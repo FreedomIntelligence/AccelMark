@@ -74,13 +74,22 @@ _RUNNER_ALIASES: dict[str, str] = {
     "mtt":              "moorethreads_vllm_musa_6607740b",
     "iluvatar":         "iluvatar_vllm_ixuca_4d3befc9",
     "ixuca":            "iluvatar_vllm_ixuca_4d3befc9",
+    "hygon":            "hygon_vllm_dcu_8fd8047e",
+    "dcu":              "hygon_vllm_dcu_8fd8047e",
+    "vllm-vlm":         "nvidia_vllm_vlm_75a7e4e5",
+    "vlm":              "nvidia_vllm_vlm_75a7e4e5",
+    "sglang-vlm":       "nvidia_sglang_vlm_b309c2c5",
+    "lmdeploy":         "nvidia_lmdeploy_turbomind_31f11557",
+    "llamacpp":         "nvidia_llamacpp_7c50deed",
+    "llama.cpp":        "nvidia_llamacpp_7c50deed",
 }
 
 # Files that live flat in runners/ — not runner folders
 _BASE_FILES = {
     "benchmark_runner.py", "collect_env.py", "validate_submission.py",
-    "validate_runners.py", "hash_runner.py", "meta.schema.json",
-    "protocol.py", "__pycache__", "__init__.py",
+    "validate_runners.py", "validate_suites.py", "hash_runner.py",
+    "multimodal.py", "meta.schema.json", "protocol.py",
+    "__pycache__", "__init__.py",
 }
 
 
@@ -120,10 +129,12 @@ def detect_default_runner() -> tuple[str | None, str | None]:
     """Detect local accelerator tooling and return (runner_id, hardware_label)."""
     runners = discover_runners()
     probes = [
-        ("nvidia-smi",   "NVIDIA GPU",        "nvidia_vllm_47f5d58e",          "nvidia"),
-        ("npu-smi",      "Huawei Ascend NPU", "ascend_vllm_ascend_d4aa9fda",   "ascend"),
-        ("rocm-smi",     "AMD ROCm GPU",      "amd_vllm_rocm_6c18cd8f",        "amd"),
-        ("mthreads-gmi", "Moore Threads GPU", "moorethreads_vllm_musa_f2f6f965", "moorethreads"),
+        ("nvidia-smi",   "NVIDIA GPU",         "nvidia_vllm_47f5d58e",            "nvidia"),
+        ("npu-smi",      "Huawei Ascend NPU",  "ascend_vllm_ascend_d4aa9fda",     "ascend"),
+        ("hy-smi",       "Hygon DCU",          "hygon_vllm_dcu_8fd8047e",         "hygon"),
+        ("rocm-smi",     "AMD ROCm GPU",       "amd_vllm_rocm_6c18cd8f",          "amd"),
+        ("ixsmi",        "Iluvatar CoreX GPU", "iluvatar_vllm_ixuca_4d3befc9",    "iluvatar"),
+        ("mthreads-gmi", "Moore Threads GPU",  "moorethreads_vllm_musa_f2f6f965", "moorethreads"),
     ]
     for tool, label, preferred, platform in probes:
         if shutil.which(tool):
@@ -144,34 +155,53 @@ def detect_default_runner() -> tuple[str | None, str | None]:
     return None, None
 
 
-def resolve_runner_id(spec: str | None) -> tuple[str | None, str | None]:
+_VLM_UPGRADE_MAP: dict[str, str] = {
+    "nvidia_vllm_47f5d58e": "nvidia_vllm_vlm_75a7e4e5",
+    "nvidia_sglang_c43a8309": "nvidia_sglang_vlm_b309c2c5",
+}
+
+
+def _upgrade_for_suite(runner_id: str | None, suite_id: str | None, note: str | None, runners: dict) -> tuple[str | None, str | None]:
+    if not runner_id or not suite_id:
+        return runner_id, note
+    if str(suite_id).startswith("suite_I") and runner_id in _VLM_UPGRADE_MAP:
+        vlm_id = _VLM_UPGRADE_MAP[runner_id]
+        if vlm_id in runners:
+            extra = f"Suite I requires multimodal support -> switched {runner_id} to {vlm_id}"
+            return vlm_id, (f"{note}; {extra}" if note else extra)
+    return runner_id, note
+
+
+def resolve_runner_id(spec: str | None, suite_id: str | None = None) -> tuple[str | None, str | None]:
     """Resolve a runner ID, 'auto', short alias, or unique prefix.
 
-    Returns (resolved_runner_id, note) where note explains non-literal resolution.
+    When ``suite_id`` targets multimodal ``suite_I``, standard NVIDIA text-only
+    aliases (``vllm``, ``sglang``, ``auto``) automatically resolve to their
+    VLM-capable counterparts.
     """
     if not spec:
         return None, None
 
     runners = discover_runners()
     if spec in runners:
-        return spec, None
+        return _upgrade_for_suite(spec, suite_id, None, runners)
 
     key = spec.strip().lower()
     if key == "auto":
         rid, hw = detect_default_runner()
         if rid:
-            return rid, f"Auto-detected {hw} -> {rid}"
+            return _upgrade_for_suite(rid, suite_id, f"Auto-detected {hw} -> {rid}", runners)
         return None, "Could not auto-detect local accelerator; pass --runner <id> (see --list)."
 
     if key in _RUNNER_ALIASES:
         target = _RUNNER_ALIASES[key]
         if target in runners:
-            return target, f"Resolved alias '{spec}' -> {target}"
+            return _upgrade_for_suite(target, suite_id, f"Resolved alias '{spec}' -> {target}", runners)
 
     active = [rid for rid, meta in runners.items() if not meta.get("deprecated_by")]
     prefix_matches = [rid for rid in active if rid.lower().startswith(key)]
     if len(prefix_matches) == 1:
-        return prefix_matches[0], f"Resolved prefix '{spec}' -> {prefix_matches[0]}"
+        return _upgrade_for_suite(prefix_matches[0], suite_id, f"Resolved prefix '{spec}' -> {prefix_matches[0]}", runners)
 
     return spec, None
 
@@ -688,7 +718,7 @@ def cmd_submit(argv: list[str]) -> int:
             for f in files_to_pack:
                 zf.write(f, arcname=f"{result_dir.name}/{f.name}")
         print(f"\n[OK] Created upload bundle: {zip_path}")
-        print("     Attach it at: https://github.com/FreedomIntelligence/AccelMark/issues/new?template=result_submission.md")
+        print("     Attach it at: https://github.com/FreedomIntelligence/AccelMark/issues/new?template=result_submission.yml")
         return 0
 
     branch_slug = result_dir.name[:48]
@@ -715,7 +745,7 @@ def _print_usage() -> None:
     print("  python run.py --runner <id|alias|auto> --serve --suite <suite> [--model-track <track>] [--model <id>] [--model-path <path>]")
     print("  python run.py --runner <id|alias|auto> --serve --model <model_id>")
     print("  Serve options: --port N  --host H  --workers N  --max-tokens N  --max-model-len N  --api-key K")
-    print("\nRunner aliases: auto, vllm, sglang, trtllm, amd/rocm, ascend/npu, apple/mlx, tpu, musa")
+    print("\nRunner aliases: auto, vllm, vllm-vlm, sglang, sglang-vlm, trtllm, lmdeploy, llamacpp, amd/rocm, ascend/npu, hygon/dcu, iluvatar, apple/mlx, tpu, musa")
 
 
 def main() -> int:
@@ -742,9 +772,15 @@ def main() -> int:
                 rid = argv[idx + 1]
         return cmd_check_env(rid)
 
+    suite_hint = None
+    if "--suite" in argv:
+        s_idx = argv.index("--suite")
+        if s_idx + 1 < len(argv):
+            suite_hint = argv[s_idx + 1]
+
     if "--runner" not in argv:
         if "--suite" in argv:
-            auto_id, note = resolve_runner_id("auto")
+            auto_id, note = resolve_runner_id("auto", suite_id=suite_hint)
             if auto_id:
                 print(f"[INFO] {note}")
                 runner_id = auto_id
@@ -764,7 +800,7 @@ def main() -> int:
             return 1
 
         raw_runner_id = argv[runner_idx + 1]
-        runner_id, note = resolve_runner_id(raw_runner_id)
+        runner_id, note = resolve_runner_id(raw_runner_id, suite_id=suite_hint)
         if note:
             print(f"[INFO] {note}")
         if not runner_id:

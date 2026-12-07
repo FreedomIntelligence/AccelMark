@@ -403,7 +403,10 @@ function bindEvents(el) {
       const cmd = copyBtn.dataset.copyCmd || "";
       if (cmd) {
         await copyToClipboard(cmd);
-        flashButtonLabel(copyBtn, isZh() ? "已复制 ✓" : "Copied ✓", 1400);
+        flashButtonLabel(copyBtn, isZh() ? "已复制 ✓" : "Copied ✓", {
+          holdMs: 1400,
+          labelSelector: "span",
+        });
       }
       return;
     }

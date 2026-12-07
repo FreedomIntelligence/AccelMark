@@ -143,13 +143,14 @@ def list_model_tracks(base_suite: str, suites_dir: Path | None = None) -> list[d
         for t in tracks_cfg.values()
     )
     base_model = data.get("model_id") or data.get("base_model_id") or ""
+    default_status = "current" if data.get("modality") == "multimodal" else ("legacy" if has_newer else "current")
     out = [
         {
             "track_id": "default",
             "suite_id": base,
             "label": short_model_label(base_model) or base,
             "model_id": base_model,
-            "status": "legacy" if has_newer else "current",
+            "status": default_status,
         }
     ]
     for tid, tcfg in tracks_cfg.items():

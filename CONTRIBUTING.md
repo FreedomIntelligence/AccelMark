@@ -7,7 +7,7 @@ in the leaderboard and submitting your **real, out-of-the-box results** — no S
 > **30-Second TL;DR:**
 > 1. Run `python run.py --init` to configure your handle and verify your setup in 10 seconds (no model download).
 > 2. Run `python run.py --runner auto --suite suite_F` (~10 min) or `suite_A` (~11 min).
-> 3. Run `python run.py --submit` to validate, preview your projected rank, and get exact PR commands — or pass `--zip` to package a bundle for the [no-git Issue upload form](https://github.com/FreedomIntelligence/AccelMark/issues/new?template=result_submission.md).
+> 3. Run `python run.py --submit` to validate, preview your projected rank, and get exact PR commands — or pass `--zip` to package a bundle for the [no-git Issue upload form](https://github.com/FreedomIntelligence/AccelMark/issues/new?template=result_submission.yml).
 
 ---
 

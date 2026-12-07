@@ -8,7 +8,7 @@
 <h3 align="center">No single fastest chip — only the best serving recipe for your workload.</h3>
 
 <p align="center">
-  <strong>Verified LLM serving recipes</strong> — pick your hardware &amp; workload on the <a href="https://freedomintelligence.github.io/AccelMark"><strong>Live Recipe Leaderboard</strong></a>, then deploy with one-command isolated setup and <code>--serve</code>. This repository is the open benchmarking &amp; serving infrastructure powering it across <strong>NVIDIA, AMD, Huawei Ascend, Apple Silicon, Google TPU, Moore Threads &amp; Iluvatar CoreX</strong>.
+  <strong>Verified LLM &amp; VLM serving recipes</strong> — find the best setup for your hardware on the <a href="https://freedomintelligence.github.io/AccelMark/#/finder"><strong>Recipe Finder</strong></a> or <a href="https://freedomintelligence.github.io/AccelMark"><strong>Live Leaderboard</strong></a>, then deploy with one-command isolated setup and <code>--serve</code>. Powers benchmarking across <strong>NVIDIA, AMD, Huawei Ascend, Apple Silicon, Google TPU, Moore Threads, Iluvatar CoreX &amp; Hygon DCU</strong>.
 </p>
 
 <p align="center">
@@ -20,6 +20,7 @@
 </p>
 
 <p align="center">
+  <a href="https://freedomintelligence.github.io/AccelMark/#/finder"><strong>Recipe Finder</strong></a> ·
   <a href="https://freedomintelligence.github.io/AccelMark"><strong>Live Leaderboard</strong></a> ·
   <a href="https://freedomintelligence.github.io/AccelMark/docs/"><strong>Documentation</strong></a> ·
   <a href="https://freedomintelligence.github.io/AccelMark/#/findings"><strong>Key Findings</strong></a> ·
@@ -42,6 +43,7 @@
 
 ## News
 
+- **2026-12** — Added **2026 Multi-Family Model Tracks** (Qwen3 / Qwen3.5 / DeepSeek-R1-0528 / GLM-4.5-Air / GPT-OSS-20B / Gemma-3), **Suite I (Multimodal VLM)** with official NVIDIA vLLM &amp; SGLang VLM runners, **Hygon DCU**, and the interactive [**Recipe Finder**](https://freedomintelligence.github.io/AccelMark/#/finder).
 - **2026-11 · v0.2.0** — Added **Iluvatar CoreX** & **Moore Threads** runners, one-command onboarding (`run.py --init` / `--submit`), Closed/Open runner-tier separation, and redesigned leaderboard + MkDocs site.
 - **2026-08** — Added **Suite H (Sliding-Window Attention)** and the **Agent Optimization Track** (`#/agent`).
 - **2026-05 · v0.1.0** — Initial release with 8 Roofline workload suites, 7 hardware ecosystems, MMLU accuracy gate, and static JSON API.
@@ -110,7 +112,7 @@ Every row is backed by a **content-hashed runner** (`{platform}_{name}_{hash8}`)
 
 ---
 
-## 8 Workload Suites at a Glance
+## 9 Workload Suites at a Glance
 
 <p align="center">
   <picture>
@@ -129,6 +131,7 @@ Every row is backed by a **content-hashed runner** (`{platform}_{name}_{hash8}`)
 | [**F** · Edge & Consumer](https://freedomintelligence.github.io/AccelMark/#/rankings?suite=suite_F) | Qwen2.5-0.5B (1 chip) | Single-die BW & tok/$/hr | Offline tok/s · tok/$ | ~10 min |
 | [**G** · Sparse MoE](https://freedomintelligence.github.io/AccelMark/#/rankings?suite=suite_G) | Mixtral-8x7B (≥2 chips) | Sparse routing & aggregate HBM | Sustained / offline tok/s | ~35 min |
 | [**H** · Sliding Window](https://freedomintelligence.github.io/AccelMark/#/rankings?suite=suite_H) | Mistral-7B (10K / 4K) | Windowed KV-cache allocation | Offline tok/s | ~14 min |
+| [**I** · Multimodal VLM](https://freedomintelligence.github.io/AccelMark/#/rankings?suite=suite_I) | Qwen3-VL-8B (`vlm_standard_v1`) | Vision encode + mixed-res prefill | Offline tok/s · Max QPS | ~15 min |
 
 ---
 
@@ -148,29 +151,32 @@ Every row is backed by a **content-hashed runner** (`{platform}_{name}_{hash8}`)
 <summary>Full auto-generated runner matrix (reference, optimized &amp; experimental)</summary>
 
 <!-- platforms-matrix:start -->
-| Hardware | Runner folder | Framework | A | B | C | D | E | F | G | H |
-|---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| NVIDIA GPU | `nvidia_llamacpp_7c50deed` | llama.cpp | ✓ | ⋯ | ⋯ | ⋯ | ⋯ | ✓ | ⋯ | ⋯ |
-| NVIDIA GPU | `nvidia_lmdeploy_turbomind_31f11557` | LMDeploy | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ✓ | ⋯ | ⋯ |
-| NVIDIA GPU | `nvidia_sglang_c43a8309` | SGLang | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ⋯ |
-| NVIDIA GPU | `nvidia_tensorrt_llm_21323970` | TensorRT-LLM | ✓ | ⋯ | ✓ | — | ⋯ | ✓ | ⋯ | ⋯ |
-| NVIDIA GPU | `nvidia_vllm_47f5d58e` | vLLM | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| AMD GPU | `amd_vllm_rocm_6c18cd8f` | vLLM-ROCm | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ? |
-| Huawei Ascend NPU | `ascend_vllm_ascend_b1957851` | vllm-ascend | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | ? |
-| Huawei Ascend NPU | `ascend_vllm_ascend_d4aa9fda` | vllm-ascend | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | ? |
-| Apple Silicon | `apple_mlx_lm_9546b8b5` | mlx-lm | ⋯ | — | — | ⋯ | — | ⋯ | — | ? |
-| Google TPU | `google_vllm_tpu_68cc9ffa` | vllm-tpu | ✓ | — | — | ✓ | — | ✓ | — | ? |
-| Moore Threads GPU | `moorethreads_vllm_musa_6607740b` | vllm-musa | ✓ | ✓ | ⋯ | ⋯ | ✓ | ✓ | — | ? |
-| Iluvatar CoreX GPU | `iluvatar_vllm_ixuca_4d3befc9` | vllm-ixuca | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Hardware | Runner folder | Framework | A | B | C | D | E | F | G | H | I |
+|---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| NVIDIA GPU | `nvidia_llamacpp_7c50deed` | llama.cpp | ✓ | ⋯ | ⋯ | ⋯ | ⋯ | ✓ | ⋯ | ⋯ | ? |
+| NVIDIA GPU | `nvidia_lmdeploy_turbomind_31f11557` | LMDeploy | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ✓ | ⋯ | ⋯ | ? |
+| NVIDIA GPU | `nvidia_sglang_c43a8309` | SGLang | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ⋯ | ? |
+| NVIDIA GPU | `nvidia_sglang_vlm_b309c2c5` | SGLang | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ |
+| NVIDIA GPU | `nvidia_tensorrt_llm_21323970` | TensorRT-LLM | ✓ | ⋯ | ✓ | — | ⋯ | ✓ | ⋯ | ⋯ | ? |
+| NVIDIA GPU | `nvidia_vllm_47f5d58e` | vLLM | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ? |
+| NVIDIA GPU | `nvidia_vllm_vlm_75a7e4e5` | vLLM | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ |
+| AMD GPU | `amd_vllm_rocm_6c18cd8f` | vLLM-ROCm | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ? | ? |
+| Huawei Ascend NPU | `ascend_vllm_ascend_b1957851` | vllm-ascend | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | ? | ? |
+| Huawei Ascend NPU | `ascend_vllm_ascend_d4aa9fda` | vllm-ascend | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | ? | ? |
+| Apple Silicon | `apple_mlx_lm_9546b8b5` | mlx-lm | ⋯ | — | — | ⋯ | — | ⋯ | — | ? | ? |
+| Google TPU | `google_vllm_tpu_68cc9ffa` | vllm-tpu | ✓ | — | — | ✓ | — | ✓ | — | ? | ? |
+| Moore Threads GPU | `moorethreads_vllm_musa_6607740b` | vllm-musa | ✓ | ✓ | ⋯ | ⋯ | ✓ | ✓ | — | ? | ? |
+| Iluvatar CoreX GPU | `iluvatar_vllm_ixuca_4d3befc9` | vllm-ixuca | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ? |
+| Hygon DCU | `hygon_vllm_dcu_8fd8047e` | vLLM-DCU (ROCm) | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ✓ | ⋯ | ⋯ | ? |
 
 <details><summary>Optimized &amp; experimental runners (4)</summary>
 
-| Hardware | Runner folder | Framework | A | B | C | D | E | F | G | H |
-|---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| NVIDIA A100-SXM4-80GB | `nvidia_sglang_inference_opt_4fd1e59e` | SGLang | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ✓ | ⋯ | ? |
-| NVIDIA A100-SXM4-80GB | `nvidia_sglang_inference_opt_5fe06410` | SGLang | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ✓ | ⋯ | ? |
-| NVIDIA GPU | `nvidia_vllm020_0f6c56e4` | vLLM | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ? |
-| NVIDIA V100 (SM70) | `nvidia_onecat_vllm_12a253c2` | 1Cat-vLLM | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | — | ⋯ | ? |
+| Hardware | Runner folder | Framework | A | B | C | D | E | F | G | H | I |
+|---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| NVIDIA A100-SXM4-80GB | `nvidia_sglang_inference_opt_4fd1e59e` | SGLang | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ✓ | ⋯ | ? | ? |
+| NVIDIA A100-SXM4-80GB | `nvidia_sglang_inference_opt_5fe06410` | SGLang | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ✓ | ⋯ | ? | ? |
+| NVIDIA GPU | `nvidia_vllm020_0f6c56e4` | vLLM | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ? | ? |
+| NVIDIA V100 (SM70) | `nvidia_onecat_vllm_12a253c2` | 1Cat-vLLM | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | — | ⋯ | ? | ? |
 
 </details>
 

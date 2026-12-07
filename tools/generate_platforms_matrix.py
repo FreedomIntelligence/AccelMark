@@ -42,6 +42,7 @@ _BASE_FILES = {
     "validate_runners.py",
     "validate_suites.py",
     "hash_runner.py",
+    "multimodal.py",
     "meta.schema.json",
     "protocol.py",
     "template",
@@ -51,7 +52,7 @@ _BASE_FILES = {
     "README.md",
 }
 
-SUITE_KEYS = ["A", "B", "C", "D", "E", "F", "G", "H"]
+SUITE_KEYS = ["A", "B", "C", "D", "E", "F", "G", "H", "I"]
 
 STATUS_GLYPH = {
     "validated": "✓",
