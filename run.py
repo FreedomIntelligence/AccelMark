@@ -745,15 +745,18 @@ def cmd_submit(argv: list[str]) -> int:
 
 def _print_usage() -> None:
     print("Usage:")
-    print("  python run.py --list [--all]")
+    print("  python run.py --list [--all]                (alias: --list-runners)")
     print("  python run.py --init [--name <github_user>] [--runner <id|alias|auto>]")
     print("  python run.py --check-env [--runner <id|alias|auto>]")
     print("  python run.py --runner <id|alias|auto> --suite <suite> [--model-track <track>] [--scenario <scenario> ...]")
+    print("  python run.py --runner endpoint --suite <suite> --endpoint <url> [--deployment-topology <topo>] [--pd-ratio 2P:4D]")
     print("  python run.py --submit [results/community/<run_name>] [--zip]")
     print("  python run.py --runner <id|alias|auto> --serve --suite <suite> [--model-track <track>] [--model <id>] [--model-path <path>]")
     print("  python run.py --runner <id|alias|auto> --serve --model <model_id>")
     print("  Serve options: --port N  --host H  --workers N  --max-tokens N  --max-model-len N  --api-key K")
-    print("\nRunner aliases: auto, vllm, vllm-vlm, sglang, sglang-vlm, trtllm, lmdeploy, llamacpp, amd/rocm, ascend/npu, hygon/dcu, iluvatar, apple/mlx, tpu, musa")
+    print("\nRunner aliases: auto, vllm, vllm-vlm, sglang, sglang-vlm, trtllm, lmdeploy, llamacpp,")
+    print("                amd/rocm, ascend/npu, hygon/dcu, iluvatar, apple/mlx, tpu, musa,")
+    print("                endpoint/openai/http/dynamo/llm-d/ktransformers/lmcache/mooncake")
 
 
 def main() -> int:
@@ -762,9 +765,13 @@ def main() -> int:
     if not argv:
         return cmd_list(type('args', (), {'all': False})())
 
-    if "--list" in argv:
+    if "--list" in argv or "--list-runners" in argv:
         show_all = "--all" in argv
         return cmd_list(type('args', (), {'all': show_all})())
+
+    if ("-h" in argv or "--help" in argv) and "--runner" not in argv and "--suite" not in argv:
+        _print_usage()
+        return 0
 
     if "--init" in argv:
         return cmd_init(argv)

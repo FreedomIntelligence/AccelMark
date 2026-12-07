@@ -72,12 +72,12 @@ Find the best verified recipe for your hardware on the [**Live Recipe Leaderboar
 ```bash
 git clone https://github.com/FreedomIntelligence/AccelMark.git && cd AccelMark
 
-# 1. Create an isolated venv and install pinned engine + serve deps (add --mirror in mainland China)
-bash scripts/setup_env.sh nvidia_vllm_47f5d58e --serve
-source .venv-nvidia_vllm_47f5d58e/bin/activate
+# 1. Create an isolated venv (use nvidia_vllm_vlm_75a7e4e5 for 2026 text + VLM; add --mirror in mainland China)
+bash scripts/setup_env.sh nvidia_vllm_vlm_75a7e4e5 --serve
+source .venv-nvidia_vllm_vlm_75a7e4e5/bin/activate
 
 # 2. Launch an OpenAI-compatible API server using the exact benchmarked stack
-python run.py --runner nvidia_vllm_47f5d58e --model meta-llama/Llama-3.1-8B-Instruct --serve --port 8000
+python run.py --runner nvidia_vllm_vlm_75a7e4e5 --model Qwen/Qwen3-8B --serve --port 8000
 ```
 
 ### Option B · Benchmark & Submit a Recipe (~10 min)
@@ -85,15 +85,17 @@ python run.py --runner nvidia_vllm_47f5d58e --model meta-llama/Llama-3.1-8B-Inst
 > **No SOTA tuning required.** Honest out-of-the-box reference recipes (`Closed` division) on consumer, older, or emerging accelerators are just as valuable as datacenter flagships.
 
 ```bash
-bash scripts/setup_env.sh nvidia_vllm_47f5d58e
-source .venv-nvidia_vllm_47f5d58e/bin/activate
+bash scripts/setup_env.sh nvidia_vllm_vlm_75a7e4e5
+source .venv-nvidia_vllm_vlm_75a7e4e5/bin/activate
 
-python run.py --init                               # 10s handle setup & pre-flight check (no download)
-python run.py --runner auto --suite suite_F        # ~10 min on 1 GPU (MMLU accuracy gate runs first)
-python run.py --submit results/community/<run>     # validate, preview rank, open PR or pass --zip
+python run.py --init                                                 # 10s handle setup & pre-flight check (no download)
+python run.py --runner auto --suite suite_F --model-track qwen3_06b  # ~10 min on 1 GPU (accuracy gate runs first)
+python run.py --submit results/community/<run>                       # validate, preview rank, open PR or pass --zip
 ```
 
-Running on **AMD, Huawei Ascend, Apple Silicon, Google TPU, Moore Threads, or Iluvatar** — or behind a mainland China mirror? Use the [**interactive command builder →**](https://freedomintelligence.github.io/AccelMark/#/submit) or [**Installation Guide →**](https://freedomintelligence.github.io/AccelMark/docs/getting-started/install/).
+> Also included: multi-suite 2026 runners (`bash scripts/run_pack.sh`), environment sweep presets (`python tools/sweep_recipe.py --profile sla`), and external OpenAI endpoints (`python run.py --runner endpoint --endpoint http://host:port/v1 --deployment-topology pd_disaggregated`).
+
+Running on **AMD, Huawei Ascend, Hygon DCU, Apple Silicon, Google TPU, Moore Threads, or Iluvatar** — or behind a mainland China mirror? Use the [**interactive command builder →**](https://freedomintelligence.github.io/AccelMark/#/submit), [**External Topologies Guide →**](docs/guides/external-serving-topologies.md), or [**Installation Guide →**](https://freedomintelligence.github.io/AccelMark/docs/getting-started/install/).
 
 ---
 
@@ -183,7 +185,7 @@ Every row is backed by a **content-hashed runner** (`{platform}_{name}_{hash8}`)
 
 </details>
 
-_Legend: ✓ validated · ⋯ author-declared (not smoke-tested in this repo yet) · — unsupported._
+_Legend: ✓ validated · ⋯ author-declared (not smoke-tested in this repo yet) · — unsupported · ? not declared._
 <!-- platforms-matrix:end -->
 
 </details>

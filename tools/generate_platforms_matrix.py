@@ -176,7 +176,7 @@ def _build_table() -> str:
 
     legend = (
         "_Legend: ✓ validated · ⋯ author-declared "
-        "(not smoke-tested in this repo yet) · — unsupported._"
+        "(not smoke-tested in this repo yet) · — unsupported · ? not declared._"
     )
     parts.extend(["", legend])
 
