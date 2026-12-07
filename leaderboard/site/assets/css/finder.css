@@ -1,0 +1,328 @@
+/* finder.css — Interactive Serving Recipe Finder (#/finder) */
+
+.rf-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+.rf-head h1 {
+  margin: 0.25rem 0 0.35rem;
+  font-size: clamp(1.5rem, 2.6vw, 2.05rem);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--fg-strong);
+}
+.rf-sub {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--fg-muted);
+  max-width: 68ch;
+  line-height: 1.5;
+}
+
+/* ── Control Panel ─────────────────────────────────────────────────────────── */
+.rf-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.05rem 1.15rem;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  box-shadow: var(--shadow-card);
+  margin-bottom: 1.15rem;
+}
+.rf-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+.rf-row-label {
+  width: 94px;
+  flex-shrink: 0;
+  padding-top: 0.38rem;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-faint);
+}
+.rf-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  flex: 1;
+  min-width: 0;
+}
+.rf-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  height: 32px;
+  padding: 0 0.72rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.14s, color 0.14s, background 0.14s;
+}
+.rf-pill:hover { border-color: var(--fg-faint); color: var(--fg-strong); }
+.rf-pill.active {
+  background: var(--fg-strong);
+  border-color: var(--fg-strong);
+  color: var(--bg);
+  font-weight: 600;
+}
+.rf-pill-goal.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.rf-hw-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  flex: 1;
+}
+.rf-select {
+  height: 32px;
+  padding: 0 0.65rem;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg-strong);
+  font-size: 0.8rem;
+  font-family: inherit;
+}
+.rf-meta-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  flex: 1;
+}
+.rf-div-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.38rem;
+  height: 18px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 650;
+}
+
+/* ── Insight Banner & Results Header ──────────────────────────────────────── */
+.rf-insight {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.72rem 1rem;
+  border-radius: var(--r-md);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+  background: color-mix(in srgb, var(--accent) 7%, var(--bg-elev));
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+  color: var(--fg);
+}
+.rf-insight strong { color: var(--fg-strong); }
+
+.rf-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.9rem;
+}
+.rf-count {
+  font-size: 0.84rem;
+  color: var(--fg-muted);
+}
+.rf-count strong { color: var(--fg-strong); font-weight: 650; }
+.rf-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* ── #1 Featured Match Card ───────────────────────────────────────────────── */
+.rf-hero-card {
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+  border-radius: var(--r-lg);
+  background: var(--bg-elev);
+  padding: 1.2rem 1.3rem;
+  box-shadow: var(--shadow-card);
+  margin-bottom: 1.15rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: center;
+}
+.rf-hero-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+}
+.rf-hero-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.rf-best-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 0.16rem 0.56rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.rf-hero-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.rf-hero-fw {
+  font-size: 1.35rem;
+  font-weight: 760;
+  letter-spacing: -0.025em;
+  color: var(--fg-strong);
+}
+.rf-hero-chip {
+  font-size: 0.9rem;
+  color: var(--fg-muted);
+}
+.rf-hero-chip a { color: var(--fg-strong); font-weight: 600; }
+.rf-hero-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin-top: 0.2rem;
+}
+.rf-mcell {
+  padding: 0.5rem 0.6rem;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border-soft);
+  background: var(--bg-subtle);
+}
+.rf-mcell.is-primary {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: color-mix(in srgb, var(--accent) 7%, var(--bg-subtle));
+}
+.rf-mlbl {
+  font-size: 0.68rem;
+  color: var(--fg-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.rf-mval {
+  margin-top: 0.15rem;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--fg-strong);
+}
+.rf-mval small { font-weight: 500; font-size: 0.72rem; color: var(--fg-muted); }
+
+.rf-hero-right {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-width: 0;
+}
+.rf-cmd-box {
+  padding: 0.75rem 0.85rem;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--fg-strong);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.rf-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* ── Runner-up Cards Grid ────────────────────────────────────────────────── */
+.rf-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+.rf-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  color: var(--fg-muted);
+}
+.rf-delta-pill {
+  font-size: 0.7rem;
+  padding: 0.1rem 0.42rem;
+  border-radius: 5px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  color: var(--fg-muted);
+}
+.rf-fail-pill {
+  color: #dc2626;
+  border-color: color-mix(in srgb, #dc2626 35%, var(--border));
+  background: color-mix(in srgb, #dc2626 8%, transparent);
+}
+
+/* ── Empty State & Missing Suite CTA ─────────────────────────────────────── */
+.rf-empty-box {
+  padding: 1.5rem 1.35rem;
+  border-radius: var(--r-lg);
+  border: 1px dashed var(--border);
+  background: var(--bg-elev);
+  margin-bottom: 1.25rem;
+}
+.rf-empty-box h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+  color: var(--fg-strong);
+}
+.rf-empty-box p {
+  margin: 0 0 0.85rem;
+  font-size: 0.88rem;
+  color: var(--fg-muted);
+}
+.rf-alt-title {
+  margin: 0 0 0.7rem;
+  font-size: 0.92rem;
+  font-weight: 650;
+  color: var(--fg-strong);
+}
+
+@media (max-width: 960px) {
+  .rf-hero-card { grid-template-columns: 1fr; }
+  .rf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .rf-row-label { width: 100%; padding-top: 0; }
+  .rf-hero-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rf-grid { grid-template-columns: 1fr; }
+}

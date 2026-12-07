@@ -1,7 +1,7 @@
 // i18n.js — Translation data loaded into the _i18n bootstrap
 window._i18n.set({
   en: {
-    'nav.home': 'Home', 'nav.results': 'Recipes', 'nav.findings': 'Findings', 'nav.compare': 'Compare', 'nav.suites': 'Methodology',
+    'nav.home': 'Home', 'nav.finder': 'Finder', 'nav.results': 'Recipes', 'nav.findings': 'Findings', 'nav.compare': 'Compare', 'nav.suites': 'Methodology',
     'nav.agent': 'Agent Track', 'nav.community': 'Community', 'nav.submit': 'Submit', 'nav.lang': '中文',
     'nav.contributors': 'Contributors', 'nav.wanted': 'Wanted hardware', 'nav.reproduce': 'Reproduction quests',
     'footer.tagline': 'AccelMark · Open-source LLM inference benchmarking.',
@@ -508,7 +508,7 @@ window._i18n.set({
     'contributor.firstBenchmark': 'First published benchmark on the leaderboard for this hardware',
   },
   cn: {
-    'nav.home': '首页', 'nav.results': '部署方案', 'nav.findings': '核心发现', 'nav.compare': '对比', 'nav.suites': '方法学',
+    'nav.home': '首页', 'nav.finder': '选型器', 'nav.results': '部署方案', 'nav.findings': '核心发现', 'nav.compare': '对比', 'nav.suites': '方法学',
     'nav.agent': 'Agent 赛道', 'nav.community': '社区', 'nav.submit': '提交', 'nav.lang': 'EN',
     'nav.contributors': '贡献者', 'nav.wanted': '征集硬件', 'nav.reproduce': '复现任务',
     'footer.tagline': 'AccelMark · 生成属于你的基准用例',

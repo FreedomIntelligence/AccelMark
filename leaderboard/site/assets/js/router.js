@@ -125,7 +125,8 @@ function syncNav(path) {
   //                      the rankings hub.
   //   • everything else falls through to its obvious top-level link.
   let active = "/";
-  if (path.startsWith("/rankings"))        active = "/rankings";
+  if (path.startsWith("/finder"))          active = "/finder";
+  else if (path.startsWith("/rankings"))   active = "/rankings";
   else if (path.startsWith("/findings"))   active = "/findings";
   else if (path.startsWith("/compare"))    active = "/compare";
   else if (path.startsWith("/suites"))     active = "/suites";
