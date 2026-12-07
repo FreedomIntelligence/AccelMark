@@ -106,6 +106,12 @@ from runners.other_openai_endpoint_1ca16e26.runner import (  # noqa: E402
 )
 from leaderboard.generate import extract_row  # noqa: E402
 from run import resolve_runner_id             # noqa: E402
+from runners.validate_submission import (     # noqa: E402
+    check_env_info,
+    check_hard_failures,
+    check_soft_warnings,
+    compute_derived,
+)
 from scripts.prefetch_models import PROFILES as PREFETCH_PROFILES, resolve_models  # noqa: E402
 from tools.sweep_recipe import build_candidates, main as sweep_main  # noqa: E402
 
@@ -365,6 +371,125 @@ class TestDeploymentUpgrades(unittest.TestCase):
         self.assertIn("--scenario multiturn", sh_dry.stdout)
         self.assertIn("--runner endpoint", sh_dry.stdout)
         self.assertIn("sweep_recipe.py", sh_dry.stdout)
+
+    def test_zero_gpu_e2e_submission_validation_and_generate_pipeline(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            sub_dir = Path(tmp) / "h200x4_dynamo_suiteA"
+            sub_dir.mkdir(parents=True)
+            (sub_dir / "env_info.json").write_text(json.dumps({"accelerators": [{"name": "NVIDIA H200 141GB", "count": 4}]}))
+
+            ds_path = REPO_ROOT / "datasets" / "agent_multiturn_v1" / "requests.jsonl"
+            mt_lines = [json.loads(ln) for ln in ds_path.read_text(encoding="utf-8").splitlines()[:8]]
+            mt_reqs = [
+                InferenceRequest(
+                    prompt=r["prompt"],
+                    request_id=r["request_id"],
+                    input_tokens=r["input_tokens"],
+                    max_tokens=r["max_tokens"],
+                    extra={"conversation_id": r["conversation_id"], "turn_index": r["turn_index"]},
+                )
+                for r in mt_lines
+            ]
+            mt_lg = AccelMarkLoadGen(
+                suite={"suite_id": "suite_A", "multiturn_concurrency": 2},
+                requests=mt_reqs,
+                scenario="multiturn",
+                output_dir=str(sub_dir),
+            )
+
+            async def mock_mt(req: InferenceRequest) -> InferenceResult:
+                tidx = req.extra["turn_index"]
+                ttft = 150.0 if tidx == 0 else 50.0
+                return InferenceResult(
+                    first_token_time_ms=ttft,
+                    total_time_ms=ttft + 250.0,
+                    output_tokens=25,
+                    success=True,
+                    input_tokens=req.input_tokens,
+                    output_text="ok",
+                )
+
+            mt_metrics = mt_lg.run(mock_mt)["multiturn"]
+            result = {
+                "schema_version": "1.0",
+                "suite_id": "suite_A",
+                "implementation_id": "other_openai_endpoint_1ca16e26",
+                "chip": {"name": "NVIDIA H200 141GB", "vendor": "NVIDIA", "count": 4, "memory_gb": 141},
+                "environment": {},
+                "software": {"framework": "NVIDIA Dynamo", "framework_version": "0.3.0"},
+                "model": {
+                    "model_id": "meta-llama/Meta-Llama-3-8B-Instruct",
+                    "model_revision": "8afb486c1db24fe5011ec46dfbe5b5dccdb575c2",
+                    "precision": "BF16",
+                },
+                "task": {
+                    "scenarios_run": ["accuracy", "offline", "online", "multiturn"],
+                    "parallelism": {"tensor_parallel_size": 1},
+                    "num_runs": 3,
+                    "deployment_topology": "pd_disaggregated",
+                    "topology_detail": {"pd_ratio": "2P:2D", "kv_cache_backend": "nixl"},
+                },
+                "metrics": {
+                    "offline": {
+                        "results_by_concurrency": [
+                            {"client_concurrency": 32, "throughput_tokens_per_sec": 14000.0, "power_watts_avg": 700.0, "oom": False}
+                        ]
+                    },
+                    "online": {
+                        "sla_ttft_ms": 500,
+                        "sla_tpot_ms": 50.0,
+                        "max_valid_qps": 45,
+                        "max_joint_sla_qps": 40,
+                        "results_by_qps": [
+                            {
+                                "target_qps": 40,
+                                "achieved_qps": 40.0,
+                                "ttft_ms_p50": 40.0,
+                                "ttft_ms_p90": 90.0,
+                                "ttft_ms_p99": 180.0,
+                                "tpot_ms_p50": 20.0,
+                                "tpot_ms_p90": 30.0,
+                                "tpot_ms_p99": 42.0,
+                                "sla_met": True,
+                                "joint_sla_met": True,
+                                "goodput_tokens_per_sec": 10200.0,
+                            }
+                        ],
+                    },
+                    "multiturn": mt_metrics,
+                },
+                "accuracy": {"subset_score": 0.65, "baseline_delta": -0.01, "valid": True},
+                "meta": {
+                    "submitted_by": "e2e-test",
+                    "date": "2026-12-07",
+                    "samples_file": "samples.jsonl",
+                    "reproduce_script": "runners/other_openai_endpoint_1ca16e26/runner.py",
+                },
+            }
+
+            self.assertEqual(check_env_info(sub_dir), [])
+            failures, extra_warns = check_hard_failures(result, sub_dir)
+            self.assertEqual(failures, [])
+            self.assertEqual(extra_warns, [])
+            self.assertEqual(check_soft_warnings(result), [])
+
+            enriched = compute_derived(result)
+            self.assertEqual(enriched["metrics"]["derived"]["interactivity_tps"], 50.0)
+            self.assertEqual(enriched["metrics"]["derived"]["max_joint_sla_qps"], 40)
+            self.assertEqual(enriched["metrics"]["derived"]["online_goodput_tokens_per_sec"], 10200.0)
+
+            row = extract_row(enriched)
+            self.assertEqual(row["deployment_topology"], "pd_disaggregated")
+            self.assertEqual(row["topology_detail"]["pd_ratio"], "2P:2D")
+            self.assertAlmostEqual(row["multiturn_cache_speedup"], 3.0)
+            self.assertEqual(row["joint_sla_max_qps"], 40)
+            self.assertEqual(row["interactivity_tps"], 50.0)
+
+            # Invalid topology triggers hard failure
+            bad = json.loads(json.dumps(result))
+            bad["task"]["deployment_topology"] = "invalid_topo"
+            bad_fail, _ = check_hard_failures(bad, sub_dir)
+            self.assertTrue(any("deployment_topology" in msg for msg in bad_fail))
 
 
 if __name__ == "__main__":

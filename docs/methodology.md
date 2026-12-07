@@ -6,46 +6,48 @@ AccelMark is designed around a single principle: **benchmark complete serving re
 
 ## 1. What Is a Serving Recipe?
 
-A production LLM deployment is defined by four coupled axes:
+A production LLM deployment is defined by five coupled axes:
 
-$$\text{Recipe } h = (\text{accelerator } a,\; \text{serving engine } s,\; \text{precision } q,\; \text{parallelism } p)$$
+$$\text{Recipe } h = (\text{accelerator } a,\; \text{serving engine } s,\; \text{precision } q,\; \text{parallelism } p,\; \text{topology } \tau)$$
 
-Changing any single axis — swapping `vLLM` for `SGLang`, enabling `FP8` vs `W8A8`, or scaling from `TP=1` to `TP=8` — can shift throughput or SLA capacity by 20% to 20×. AccelMark records all four axes explicitly in every submission's `result.json` and `env_info.json`.
+Changing any single axis — swapping `vLLM` for `SGLang`, switching from colocated serving to Prefill-Decode disaggregation (`pd_disaggregated`) or CPU+GPU hybrid offload (`cpu_gpu_hybrid`), enabling `FP8` vs `W8A8`, or scaling `TP` — can shift throughput or SLA capacity by 20% to 20×. AccelMark records all axes explicitly in every submission's `result.json` and `env_info.json`.
 
 ---
 
-## 2. Multi-Regime Spectrum Sampling (Suites A–H)
+## 2. Multi-Regime Spectrum Sampling (Suites A–I)
 
-Because inference workloads span from **memory-bandwidth bound** (low arithmetic intensity, short-prompt decode) to **compute bound** (high arithmetic intensity, long-context prefill) and **communication / capacity bound** (multi-chip TP, sparse MoE), no single scalar score preserves hardware rankings.
+Because inference workloads span from **memory-bandwidth bound** (low arithmetic intensity, short-prompt decode) to **compute bound** (high arithmetic intensity, long-context prefill), **multimodal visual prefill** (Suite I), and **communication / capacity bound** (multi-chip TP, sparse MoE), no single scalar score preserves hardware rankings.
 
-AccelMark samples eight distinct bottleneck regions:
+AccelMark samples nine distinct bottleneck regions (each pairing a classic baseline model with 2026 multi-family `model_tracks` under identical traffic contracts):
 
-| Suite | Bottleneck Region | Fixed Model | Prompt Shape (in → out) | Dataset |
+| Suite | Bottleneck Region | Classic Model | 2026 Tracks | Dataset |
 |---|---|---|---|---|
-| **A** | Bandwidth decode + online SLA | `Meta-Llama-3-8B-Instruct` | ~280 → ~310 tok | `sharegpt_standard_v1` |
-| **B** | VRAM capacity + multi-chip TP | `Meta-Llama-3-70B-Instruct` | ~280 → ~310 tok | `sharegpt_standard_v1` |
-| **C** | Native quantization vs accuracy | `Llama-3.1-8B-Instruct` | ~280 → ~310 tok | `sharegpt_standard_v1` |
-| **D** | Compute-bound long prefill | `Llama-3.1-8B-Instruct` | ~28K → ≤256 tok | `sharegpt_longctx_v1` |
-| **E** | Interconnect Amdahl scaling | `Meta-Llama-3-8B-Instruct` | ~280 → ~310 tok | `sharegpt_standard_v1` |
-| **F** | Single-die bandwidth & tok/$ | `Qwen2.5-0.5B-Instruct` | ~95 → ~150 tok | `sharegpt_edge_v1` |
-| **G** | Sparse MoE routing + agg. HBM | `Mixtral-8x7B-Instruct-v0.1` | ~280 → ~310 tok | `sharegpt_standard_v1` |
-| **H** | Sliding-window KV cache (4K win) | `Mistral-7B-Instruct-v0.1` | ~10K → ≤256 tok | `sharegpt_swa_v1` |
+| **A** | Bandwidth decode + online SLA + multi-turn | `Meta-Llama-3-8B-Instruct` | `qwen3_8b`, `qwen38_27b`, `gpt_oss_20b` | `sharegpt_standard_v1` (+ `agent_multiturn_v1`) |
+| **B** | VRAM capacity + multi-chip TP | `Meta-Llama-3-70B-Instruct` | `deepseek_r1_0528`, `glm45_air` | `sharegpt_standard_v1` |
+| **C** | Native quantization vs accuracy | `Llama-3.1-8B-Instruct` | `gpt_oss_20b` | `sharegpt_standard_v1` |
+| **D** | Compute-bound long prefill + multi-turn | `Llama-3.1-8B-Instruct` | `qwen3_32b`, `gemma3_12b` | `sharegpt_longctx_v1` (+ `agent_multiturn_v1`) |
+| **E** | Interconnect Amdahl scaling | `Meta-Llama-3-8B-Instruct` | `glm45_air`, `qwen3_32b` | `sharegpt_standard_v1` |
+| **F** | Single-die bandwidth & tok/$ | `Qwen2.5-0.5B-Instruct` | `qwen3_06b`, `qwen35_08b`, `gemma3_1b` | `sharegpt_edge_v1` |
+| **G** | Sparse MoE routing + agg. HBM | `Mixtral-8x7B-Instruct-v0.1` | `qwen3_30b_a3b`, `gpt_oss_20b` | `sharegpt_standard_v1` |
+| **H** | Sliding-window KV cache (4K win) | `Mistral-7B-Instruct-v0.1` | `gemma3_12b` | `sharegpt_swa_v1` |
+| **I** | Multimodal VLM vision + prefill | `Qwen3-VL-8B-Instruct` | `gemma3_12b`, `qwen25_vl_7b` | `vlm_standard_v1` |
 
 Full suite contracts live in [`suites/suite_*/suite.json`](../suites/) and are documented in [`suites/README.md`](../suites/README.md).
 
 ---
 
-## 3. Seven Evaluation Scenarios
+## 3. Eight Evaluation Scenarios
 
 Each suite selects a required **default** subset of scenarios and optional **extra** scenarios:
 
-1. **`accuracy` (Quality Gate — Always First):** Evaluates a pinned MMLU subset on the *exact same loaded model instance* before throughput runs begin. If accuracy drops beyond `accuracy_threshold_delta` relative to the BF16 baseline (`schema/accuracy_baselines.json`), the run aborts (or is permanently flagged if `--skip-accuracy-gate` is passed).
+1. **`accuracy` (Quality Gate — Always First):** Evaluates a pinned MMLU subset (or deterministic VQA gate for Suite I) on the *exact same loaded model instance* before throughput runs begin. If accuracy drops beyond `accuracy_threshold_delta` relative to the BF16 baseline (`schema/accuracy_baselines.json`), the run aborts (or is permanently flagged if `--skip-accuracy-gate` is passed).
 2. **`offline` (Peak Throughput):** All prompts dispatched concurrently with no SLA constraint; sweeps suite concurrency levels and reports median aggregate `tokens/sec` across repeated trials.
-3. **`online` (SLA-Bound Capacity):** Sweeps Poisson arrival rates (`online_qps_levels`) and reports `max_valid_qps` — the highest request rate that maintains **p99 TTFT ≤ 500 ms**.
-4. **`interactive` (Single-Stream Latency):** Concurrency = 1; isolates minimum TTFT and TPOT without queueing contention.
+3. **`online` (Joint SLA Capacity & Goodput):** Sweeps Poisson arrival rates (`online_qps_levels`) and reports `max_valid_qps` (maintaining **p99 TTFT ≤ 500 ms**), `max_joint_sla_qps` (maintaining both **p99 TTFT ≤ SLA** and **p99 TPOT ≤ 50 ms**), and `goodput_tokens_per_sec` across requests meeting both thresholds.
+4. **`interactive` (Single-Stream Latency):** Concurrency = 1; isolates minimum TTFT, TPOT, and per-user interactivity (`tok/s/user = 1000 / TPOT_p50`) powering the Landscape **Pareto Frontier**.
 5. **`sustained` (Thermal & Drift Stability):** Fixed concurrency held for 15 min (Suite F) or 30 min (datacenter suites); reports `throttle_ratio = min_window_tps / max_window_tps` and onset minute.
 6. **`speculative` (Draft-Assisted Decode, extra):** Offline decode with a pinned 1B draft model; records speedup and token acceptance rate.
 7. **`burst` (KV-Cache Spike Resilience, extra):** Alternates steady baseline traffic with 5× spike windows; reports burst p99 TTFT degradation ratio.
+8. **`multiturn` (Agent Prefix Caching, extra in Suites A & D):** Runs 30 coding/tool conversations × 4 sequential turns (`datasets/agent_multiturn_v1`) under concurrent sessions and compares Turn-0 cold TTFT vs warm cached-turn TTFT (`prefix_cache_speedup`).
 
 ---
 

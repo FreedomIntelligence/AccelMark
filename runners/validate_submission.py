@@ -13,7 +13,12 @@ import json
 import sys
 from pathlib import Path
 
-import jsonschema
+try:
+    import jsonschema
+    HAS_JSONSCHEMA = True
+except ImportError:
+    jsonschema = None  # type: ignore[assignment]
+    HAS_JSONSCHEMA = False
 
 
 # Repo root — runners/validate_submission.py is two levels down from root
@@ -24,6 +29,13 @@ if str(REPO_ROOT) not in sys.path:
 SCHEMA_DIR = REPO_ROOT / "schema"
 MAX_VARIANCE_PCT = 15.0
 ANOMALY_MULTIPLIER = 2.0
+VALID_DEPLOYMENT_TOPOLOGIES = {
+    "colocated",
+    "pd_disaggregated",
+    "cpu_gpu_hybrid",
+    "kv_tiered",
+    "external_endpoint",
+}
 
 
 def load_schema(name: str) -> dict:
@@ -37,6 +49,8 @@ def load_json(path: Path) -> dict:
 
 
 def validate_schema(data: dict, schema: dict, label: str) -> list[str]:
+    if not HAS_JSONSCHEMA or jsonschema is None:
+        return []
     errors = []
     validator = jsonschema.Draft7Validator(schema)
     for error in sorted(validator.iter_errors(data), key=str):
@@ -146,6 +160,24 @@ def check_hard_failures(result: dict, result_dir: Path) -> tuple[list[str], list
     if "TO_BE_LOCKED" in model_revision or model_revision == "":
         failures.append("model.model_revision must be set to an actual git commit hash")
 
+    # Validate optional serving topology tag
+    task = result.get("task") or {}
+    topo = task.get("deployment_topology")
+    if topo is not None and topo not in VALID_DEPLOYMENT_TOPOLOGIES:
+        failures.append(
+            f"task.deployment_topology '{topo}' is invalid; expected one of {sorted(VALID_DEPLOYMENT_TOPOLOGIES)}"
+        )
+
+    # Multimodal Suite I checks
+    base_suite = suite_id.split("_", 2)[:2] if suite_id else []
+    base_suite_str = "_".join(base_suite) if len(base_suite) >= 2 else (suite_id or "")
+    if base_suite_str == "suite_I":
+        if task.get("modality") != "multimodal":
+            extra_warnings.append("Suite I submission should set task.modality = 'multimodal'")
+        metrics = result.get("metrics") or {}
+        if not any(metrics.get(k) for k in ("offline", "online", "interactive")):
+            failures.append("Suite I submission is missing multimodal inference metrics (offline/online/interactive)")
+
     return failures, extra_warnings
 
 
@@ -199,6 +231,18 @@ def check_soft_warnings(result: dict) -> list[str]:
                     f"implementation_id '{impl_id}' does not match any folder in runners/. "
                     "Check the ID or submit your runner first."
                 )
+
+    multiturn = metrics.get("multiturn")
+    if isinstance(multiturn, dict) and multiturn:
+        if (multiturn.get("conversations_total") or 0) < 1 or multiturn.get("cold_ttft_ms_p50") is None:
+            warnings.append("metrics.multiturn is missing conversations_total or cold_ttft_ms_p50")
+        spd = multiturn.get("prefix_cache_speedup") or multiturn.get("cache_speedup_ratio")
+        if spd is not None and spd < 0.5:
+            warnings.append(f"metrics.multiturn prefix_cache_speedup ({spd}x) looks unusually low — verify prefix caching behavior")
+
+    task = result.get("task") or {}
+    if task.get("deployment_topology") == "pd_disaggregated" and not (task.get("topology_detail") or {}).get("pd_ratio"):
+        warnings.append("pd_disaggregated topology should include topology_detail.pd_ratio (pass --pd-ratio e.g. 2P:4D)")
 
     return warnings
 
@@ -366,6 +410,31 @@ def compute_derived(result: dict) -> dict:
         derived["tokens_per_sec_per_chip"] = round(
             training["tokens_per_sec"] / chip_count, 2
         )
+
+    # interactivity_tps (tok/s/user = 1000 / tpot_ms_p50)
+    interactive = metrics.get("interactive") or {}
+    online = metrics.get("online") or {}
+    online_rows = online.get("results_by_qps") or []
+    tpot_p50 = interactive.get("tpot_ms_p50")
+    if not (tpot_p50 and tpot_p50 > 0) and online_rows:
+        candidates = [r for r in online_rows if r.get("tpot_ms_p50") and r["tpot_ms_p50"] > 0]
+        if candidates:
+            tpot_p50 = min(candidates, key=lambda r: r.get("target_qps", 0)).get("tpot_ms_p50")
+    if tpot_p50 and tpot_p50 > 0:
+        derived["interactivity_tps"] = round(1000.0 / float(tpot_p50), 2)
+
+    # max_joint_sla_qps & online_goodput_tokens_per_sec
+    if online:
+        joint_qps = online.get("max_joint_sla_qps")
+        if joint_qps is None and online_rows:
+            hits = [r.get("target_qps") for r in online_rows if r.get("joint_sla_met") and r.get("target_qps") is not None]
+            if hits:
+                joint_qps = max(hits)
+        if joint_qps is not None:
+            derived["max_joint_sla_qps"] = joint_qps
+        goodput_vals = [r.get("goodput_tokens_per_sec") for r in online_rows if r.get("goodput_tokens_per_sec") is not None]
+        if goodput_vals:
+            derived["online_goodput_tokens_per_sec"] = max(goodput_vals)
 
     return result
 

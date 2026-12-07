@@ -1,5 +1,5 @@
 site_name: AccelMark Docs
-site_description: Open, reproducible multi-regime LLM inference benchmarks across 7 AI accelerator ecosystems.
+site_description: Open, reproducible multi-regime LLM & VLM inference benchmarks across heterogeneous AI accelerator ecosystems and external serving topologies.
 site_url: https://freedomintelligence.github.io/AccelMark/docs/
 repo_url: https://github.com/FreedomIntelligence/AccelMark
 repo_name: FreedomIntelligence/AccelMark
@@ -72,10 +72,11 @@ nav:
       - Submit Without Git (--zip): guides/submit-without-git.md
       - Reproduce & Verify (±5%): guides/reproduce-a-result.md
       - Multi-Chip & Scaling (B / E / G): guides/multi-chip-and-scaling.md
+      - External Serving Topologies (PD / Hybrid / KV): guides/external-serving-topologies.md
       - Add a New Runner: guides/add-a-runner.md
       - Zero-GPU Advisor & JSON API: guides/api-and-advisor.md
   - Reference:
-      - Workload Suites (A–H): reference/suites.md
+      - Workload Suites (A–I): reference/suites.md
       - CLI Reference: reference/cli.md
       - Glossary: reference/glossary.md
   - Research:

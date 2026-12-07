@@ -2,7 +2,7 @@
 
 **No single fastest chip — only the best serving recipe for your workload.**
 
-AccelMark is an open, reproducible LLM inference benchmark covering **8 Roofline workload suites (A–H)** across **NVIDIA, AMD, Huawei Ascend, Apple Silicon, Google TPU, Moore Threads, and Iluvatar CoreX**.
+AccelMark is an open, reproducible LLM & multimodal VLM inference benchmark covering **9 Roofline workload suites (A–I)** across **NVIDIA, AMD, Huawei Ascend, Hygon DCU, Apple Silicon, Google TPU, Moore Threads, Iluvatar CoreX, and external OpenAI-compatible serving clusters** (PD disaggregation, CPU+GPU hybrid, KV tiering).
 
 <div class="am-cards">
   <a class="am-card" href="getting-started/first-submission/">
@@ -25,8 +25,10 @@ AccelMark is an open, reproducible LLM inference benchmark covering **8 Roofline
 
 | I want to… | Start here |
 |---|---|
-| Browse live rankings & compare chips | [**Live Leaderboard ↗**](https://freedomintelligence.github.io/AccelMark/) |
-| Install for NVIDIA, AMD, Ascend, Iluvatar, MTT, TPU, or Mac | [Installation](getting-started/install.md) |
+| Browse live rankings, Pareto frontier & recipe finder | [**Live Leaderboard ↗**](https://freedomintelligence.github.io/AccelMark/) |
+| Find & copy tuned recipes by hardware & goal | [**Recipe Finder ↗**](https://freedomintelligence.github.io/AccelMark/#/finder) |
+| Benchmark Dynamo / llm-d PD disagg or KTransformers | [External Serving Topologies](guides/external-serving-topologies.md) |
+| Install for NVIDIA, AMD, Ascend, Hygon, Iluvatar, MTT, TPU, or Mac | [Installation](getting-started/install.md) |
 | Submit without using `git` | [Submit Without Git (`--zip`)](guides/submit-without-git.md) |
 | Reproduce a community run within ±5% | [Reproduce & Verify](guides/reproduce-a-result.md) |
 | Understand Closed vs Open tiers & runner hashing | [Methodology & Integrity](methodology.md) |

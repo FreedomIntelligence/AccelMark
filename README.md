@@ -139,13 +139,15 @@ Every row is backed by a **content-hashed runner** (`{platform}_{name}_{hash8}`)
 
 | Ecosystem | Reference Stacks | Validated Suites |
 |---|---|---|
-| **NVIDIA GPU** | vLLM, SGLang, TensorRT-LLM | A–H (8/8) |
-| **Iluvatar CoreX GPU** | vllm-ixuca | A–H (8/8) |
-| **AMD ROCm GPU** | vLLM-ROCm | A–G (7/8) |
-| **Huawei Ascend NPU** | vllm-ascend | A–E (5/8) |
-| **Moore Threads GPU** | vllm-musa | A, B, E, F (4/8) |
-| **Google Cloud TPU** | vllm-tpu | A, D, F (3/8) |
+| **NVIDIA GPU** | vLLM, SGLang, TensorRT-LLM | A–H (8/9, Suite I pending) |
+| **Iluvatar CoreX GPU** | vllm-ixuca | A–H (8/9) |
+| **AMD ROCm GPU** | vLLM-ROCm | A–G (7/9) |
+| **Huawei Ascend NPU** | vllm-ascend | A–E (5/9) |
+| **Moore Threads GPU** | vllm-musa | A, B, E, F (4/9) |
+| **Google Cloud TPU** | vllm-tpu | A, D, F (3/9) |
+| **Hygon DCU** | vLLM-DCU (ROCm DTK) | F (community) |
 | **Apple Silicon** | mlx-lm | A, D, F (community) |
+| **External Endpoint / Cluster** | OpenAI Endpoint (`other_openai_endpoint_1ca16e26`) | Open protocol (Dynamo / llm-d / KTransformers / LMCache) |
 
 <details>
 <summary>Full auto-generated runner matrix (reference, optimized &amp; experimental)</summary>
@@ -167,7 +169,7 @@ Every row is backed by a **content-hashed runner** (`{platform}_{name}_{hash8}`)
 | Google TPU | `google_vllm_tpu_68cc9ffa` | vllm-tpu | ✓ | — | — | ✓ | — | ✓ | — | ? | ? |
 | Moore Threads GPU | `moorethreads_vllm_musa_6607740b` | vllm-musa | ✓ | ✓ | ⋯ | ⋯ | ✓ | ✓ | — | ? | ? |
 | Iluvatar CoreX GPU | `iluvatar_vllm_ixuca_4d3befc9` | vllm-ixuca | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ? |
-| Hygon DCU | `hygon_vllm_dcu_8fd8047e` | vLLM-DCU (ROCm) | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ✓ | ⋯ | ⋯ | ? |
+| Hygon DCU | `hygon_vllm_dcu_8fd8047e` | vLLM-DCU (ROCm) | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ✓ | ⋯ | ⋯ | ⋯ |
 | External Cluster / Endpoint | `other_openai_endpoint_1ca16e26` | OpenAI Endpoint | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ |
 
 <details><summary>Optimized &amp; experimental runners (4)</summary>
