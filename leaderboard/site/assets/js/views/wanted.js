@@ -15,6 +15,7 @@ const VENDOR_DEFAULT_RUNNER = {
   Google: "google_vllm_tpu_68cc9ffa",
   "Moore Threads": "moorethreads_vllm_musa_6607740b",
   Iluvatar: "iluvatar_vllm_ixuca_4d3befc9",
+  Hygon: "hygon_vllm_dcu_8fd8047e",
 };
 
 function tierLabels() { return [
@@ -78,6 +79,14 @@ export function render({ query, el }) {
     )}
 
     <section class="section community-section">
+      <div class="card" style="margin-bottom:0.9rem;padding:0.85rem 1rem;">
+        <strong>2026 Priority Bounties:</strong>
+        <span class="muted">
+          <code>suite_I</code> Multimodal VLM (<code>vllm-vlm</code> / <code>sglang-vlm</code>),
+          2026 model tracks (<code>--model-track qwen3_8b</code>, <code>qwen3_06b</code>, <code>deepseek_r1_0528</code>),
+          and external serving topologies via <code>--runner endpoint</code> (Dynamo / llm-d PD disaggregation, KTransformers CPU+GPU hybrid, vLLM+LMCache).
+        </span>
+      </div>
       ${communityFilterRow([
         {
           label: _i('wanted.filterVendor'),

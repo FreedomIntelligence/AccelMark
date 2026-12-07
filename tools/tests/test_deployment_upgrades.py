@@ -113,6 +113,8 @@ from runners.validate_submission import (     # noqa: E402
     compute_derived,
 )
 from scripts.prefetch_models import PROFILES as PREFETCH_PROFILES, resolve_models  # noqa: E402
+from serve.capacity import format_capacity_log, load_capacity_estimate         # noqa: E402
+from tools.advisor import compute_pareto_frontier as advisor_pareto, main as advisor_main  # noqa: E402
 from tools.sweep_recipe import build_candidates, main as sweep_main  # noqa: E402
 
 
@@ -490,6 +492,41 @@ class TestDeploymentUpgrades(unittest.TestCase):
             bad["task"]["deployment_topology"] = "invalid_topo"
             bad_fail, _ = check_hard_failures(bad, sub_dir)
             self.assertTrue(any("deployment_topology" in msg for msg in bad_fail))
+
+    def test_advisor_pareto_and_serve_capacity(self):
+        frontier = advisor_pareto([
+            {"chip": "A", "x": 10.0, "y": 500.0},
+            {"chip": "B_dom", "x": 12.0, "y": 300.0},
+            {"chip": "C", "x": 20.0, "y": 400.0},
+            {"chip": "D", "x": 30.0, "y": 200.0},
+        ])
+        self.assertEqual([p["chip"] for p in frontier], ["A", "C", "D"])
+
+        # Advisor CLI --pareto on live local index/leaderboard data
+        rc = advisor_main(["--suite", "suite_A", "--pareto", "--format", "json"])
+        self.assertEqual(rc, 0)
+
+        # serve.capacity smoke check with synthetic results root
+        with tempfile.TemporaryDirectory() as tmp:
+            res_dir = Path(tmp) / "verified" / "test_run"
+            res_dir.mkdir(parents=True)
+            (res_dir / "result.json").write_text(json.dumps({
+                "suite_id": "suite_A",
+                "implementation_id": "nvidia_vllm_47f5d58e",
+                "chip": {"name": "NVIDIA A100-SXM4-80GB"},
+                "meta": {"date": "2026-12-07"},
+                "metrics": {
+                    "offline": {"results_by_concurrency": [{"concurrency": 32, "throughput_tokens_per_sec": 4200.0, "oom": False}]},
+                    "online": {"max_valid_qps": 25.0},
+                    "interactive": {"ttft_ms_p99": 72.0},
+                },
+            }))
+            with mock.patch("serve.capacity._RESULTS_DIR", Path(tmp)):
+                cap = load_capacity_estimate("nvidia_vllm_47f5d58e")
+            self.assertIsNotNone(cap)
+            self.assertEqual(cap.online_max_qps, 25.0)
+            lines = format_capacity_log(cap)
+            self.assertTrue(any("25.0" in ln for ln in lines))
 
 
 if __name__ == "__main__":

@@ -15,7 +15,7 @@ export const VENDORS = [
   { id: "Qualcomm", label: "Qualcomm", runner: "nvidia_vllm_47f5d58e" },
   { id: "SambaNova", label: "SambaNova", runner: "nvidia_vllm_47f5d58e" },
   { id: "Graphcore", label: "Graphcore", runner: "nvidia_vllm_47f5d58e" },
-  { id: "Hygon", label: "Hygon", runner: "amd_vllm_rocm_6c18cd8f" },
+  { id: "Hygon", label: "Hygon", runner: "hygon_vllm_dcu_8fd8047e" },
   { id: "Iluvatar", label: "Iluvatar CoreX", runner: "iluvatar_vllm_ixuca_4d3befc9" },
   { id: "Cambricon", label: "Cambricon", runner: "nvidia_vllm_47f5d58e" },
   { id: "Enflame", label: "Enflame", runner: "nvidia_vllm_47f5d58e" },

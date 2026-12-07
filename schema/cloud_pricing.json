@@ -181,5 +181,37 @@
       {"name": "Azure ND MI300X v5 per GPU", "price_usd_per_hr": 4.80, "source": "azure.microsoft.com/pricing/details/virtual-machines"},
       {"name": "Oracle OCI A10 equivalent (MI300X)", "price_usd_per_hr": 4.50, "estimated": true, "note": "Estimated; MI300X availability varies by cloud", "source": "oracle.com/cloud/compute/gpu-pricing"}
     ]
+  },
+
+  "NVIDIA B200": {
+    "architecture": "Blackwell", "release_year": 2025,
+    "reference_price_usd_per_hr": 5.50, "estimated": true,
+    "providers": [
+      {"name": "Cloud B200 per-GPU estimate", "price_usd_per_hr": 5.50, "estimated": true, "note": "Estimated per-GPU rate based on early 8xB200 HGX instance listings.", "source": "runpod.io/pricing"}
+    ]
+  },
+
+  "AMD Instinct MI325X": {
+    "architecture": "CDNA3+", "release_year": 2025,
+    "reference_price_usd_per_hr": 5.20, "estimated": true,
+    "providers": [
+      {"name": "Cloud MI325X 256GB per-GPU estimate", "price_usd_per_hr": 5.20, "estimated": true, "note": "Estimated per-GPU rate (~1.08x MI300X reference).", "source": "azure.microsoft.com/pricing"}
+    ]
+  },
+
+  "Hygon DCU Z100": {
+    "architecture": "DCU (ROCm-compatible)", "release_year": 2023,
+    "reference_price_usd_per_hr": 1.20, "estimated": true,
+    "providers": [
+      {"name": "国内智算中心 Hygon DCU 参考价", "price_usd_per_hr": 1.20, "estimated": true, "note": "Estimated domestic cloud per-card rental converted from CNY.", "source": "community estimate"}
+    ]
+  },
+
+  "Hygon DCU K100": {
+    "architecture": "DCU (ROCm-compatible)", "release_year": 2024,
+    "reference_price_usd_per_hr": 1.50, "estimated": true,
+    "providers": [
+      {"name": "国内智算中心 Hygon DCU K100 参考价", "price_usd_per_hr": 1.50, "estimated": true, "note": "Estimated domestic cloud per-card rental converted from CNY.", "source": "community estimate"}
+    ]
   }
 }

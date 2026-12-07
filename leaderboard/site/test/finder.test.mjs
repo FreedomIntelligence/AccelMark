@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { recommendRecipes, extractGoalMetric, formatTopologyBadge } from "../assets/js/finder-engine.js";
 import { computeParetoFrontier, getInteractivityTps, getThroughputPerChip } from "../assets/js/components/landscape.js";
+import { VENDORS } from "../assets/js/hardware-catalog.js";
 
 const SAMPLE_ROWS = [
   {
@@ -193,4 +194,10 @@ test("formatTopologyBadge renders disaggregated and hybrid badges while omitting
   });
   assert.equal(hy.shortLabel, "CPU+GPU Hybrid");
   assert.match(hy.label, /AMX/);
+});
+
+test("hardware catalog maps Hygon to hygon_vllm_dcu_8fd8047e", () => {
+  const hygon = VENDORS.find((v) => v.id === "Hygon");
+  assert.ok(hygon);
+  assert.equal(hygon.runner, "hygon_vllm_dcu_8fd8047e");
 });

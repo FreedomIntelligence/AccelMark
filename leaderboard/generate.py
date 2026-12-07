@@ -1096,8 +1096,9 @@ def generate_api(results: list[dict], output_dir: Path) -> None:
         impl_id     = r.get("implementation_id")
         framework   = (r.get("software") or {}).get("framework") or "Unknown"
         runner_tier = _get_runner_tier(impl_id)
+        parsed      = extract_row(r)
         by_chip_suite[(chip_name, suite_id)].append(
-            (submission_name, best_thr, tier, framework, impl_id, runner_tier)
+            (submission_name, best_thr, tier, framework, impl_id, runner_tier, parsed)
         )
         by_chip[chip_name].append((submission_name, best_thr, suite_id, tier))
 
@@ -1105,20 +1106,28 @@ def generate_api(results: list[dict], output_dir: Path) -> None:
     for (chip_name, suite_id), entries in by_chip_suite.items():
         sorted_entries = sorted(entries, key=lambda x: x[1], reverse=True)
         total = len(sorted_entries)
-        for rank_idx, (submission_name, metric, tier, framework, impl_id, runner_tier) in enumerate(sorted_entries):
+        for rank_idx, (submission_name, metric, tier, framework, impl_id, runner_tier, parsed) in enumerate(sorted_entries):
             rank = rank_idx + 1
             rank_data[submission_name] = {
-                "chip_name":         chip_name,
-                "suite_id":          suite_id,
-                "tier":              tier,
-                "framework":         framework,
-                "implementation_id": impl_id,
-                "runner_tier":       runner_tier,
-                "rank":              rank,
-                "total":             total,
-                "percentile":        round((total - rank) / total * 100, 1)
-                                     if total > 1 else 100.0,
-                "primary_metric":    metric,
+                "chip_name":               chip_name,
+                "suite_id":                suite_id,
+                "base_suite":              parsed.get("base_suite"),
+                "model_track":             parsed.get("model_track"),
+                "tier":                    tier,
+                "framework":               framework,
+                "implementation_id":       impl_id,
+                "runner_tier":             runner_tier,
+                "rank":                    rank,
+                "total":                   total,
+                "percentile":              round((total - rank) / total * 100, 1)
+                                           if total > 1 else 100.0,
+                "primary_metric":          metric,
+                "tokens_per_sec_per_chip": parsed.get("tokens_per_sec_per_chip"),
+                "interactivity_tps":       parsed.get("interactivity_tps"),
+                "joint_sla_max_qps":       parsed.get("joint_sla_max_qps"),
+                "deployment_topology":     parsed.get("deployment_topology"),
+                "topology_detail":         parsed.get("topology_detail"),
+                "multiturn_cache_speedup": parsed.get("multiturn_cache_speedup"),
             }
     with open(api_dir / "rank.json", "w") as f:
         json.dump(rank_data, f, indent=2)
