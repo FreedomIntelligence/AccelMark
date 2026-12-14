@@ -1,0 +1,20 @@
+{
+  "id": "enflame_vllm_gcu_893c2828",
+  "platform": "enflame",
+  "name": "vllm-gcu on Enflame S60",
+  "framework": "vllm-gcu",
+  "submitted_by": "Keke946",
+  "description": "Experimental Enflame S60 runner using vLLM-GCU. BF16/FP16, batch and streaming inference, GCU environment and cleanup. Single-card A/D/F validated with specified models.",
+  "notes": "Validated on one S60: suite_A_qwen3_8b, suite_D (Llama-3.1-8B-Instruct), suite_F_qwen3_06b. Native BF16/FP16 Suite C probes completed but C quantization, TP>1, and other suites are not validated. Eager mode used; async teardown can emit warnings.",
+  "created": "2026-12-12",
+  "hardware_label": "Enflame S60 GCU",
+  "runner_tier": "experimental",
+  "suite_support": {
+    "A": "validated",
+    "D": "validated",
+    "F": "validated",
+    "C": "pending",
+    "E": "pending",
+    "B": "pending"
+  }
+}

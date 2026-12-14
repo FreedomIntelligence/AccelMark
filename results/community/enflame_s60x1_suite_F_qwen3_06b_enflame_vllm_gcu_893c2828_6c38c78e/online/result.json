@@ -1,0 +1,185 @@
+{
+  "schema_version": "1.0",
+  "suite_id": "suite_F_qwen3_06b",
+  "implementation_id": "enflame_vllm_gcu_893c2828",
+  "chip": {
+    "name": "Enflame S60",
+    "vendor": "Enflame",
+    "count": 1,
+    "card_count": 1,
+    "dies_per_card": 1,
+    "memory_gb": 41.97,
+    "interconnect_intra_node": null,
+    "interconnect_inter_node": null
+  },
+  "environment": {
+    "collected_at": "2026-12-12T18:59:24.323336+00:00",
+    "accelerators": [
+      {
+        "index": 0,
+        "name": "Enflame S60",
+        "vendor": "Enflame",
+        "memory_gb": 41.97,
+        "driver_version": "1.9.29",
+        "firmware_version": "33.6.5",
+        "supports_bf16": true
+      }
+    ],
+    "accelerator_platform": "enflame",
+    "accelerator_topology": null,
+    "intra_node_interconnect": null,
+    "cpu": {
+      "model": "Intel(R) Xeon(R) Platinum 8358P CPU @ 2.60GHz",
+      "physical_cores": 64,
+      "logical_cores": 128,
+      "numa_nodes": 2
+    },
+    "system_memory_gb": 48.0,
+    "pcie_generation": "unknown",
+    "cpu_accelerator_bandwidth_gbs": null,
+    "network_interfaces": [
+      {
+        "name": "irdma0",
+        "type": "InfiniBand",
+        "bandwidth_gbps": null
+      },
+      {
+        "name": "irdma1",
+        "type": "InfiniBand",
+        "bandwidth_gbps": null
+      }
+    ],
+    "os": "Ubuntu 24.04.3 LTS",
+    "python_version": "3.12.3",
+    "kernel_version": "5.15.0-190-generic",
+    "runtime_version": "torch-gcu 2.8.0+3.6.0.23; vllm-gcu 0.11.0+3.6.20251223; EFSMI 1.7.0.14",
+    "pytorch_version": "2.8.0+cpu"
+  },
+  "software": {
+    "framework": "vllm-gcu",
+    "framework_version": "0.11.0+3.6.20251223",
+    "driver_version": "1.9.29",
+    "runtime_version": "torch-gcu 2.8.0+3.6.0.23; vllm-gcu 0.11.0+3.6.20251223; EFSMI 1.7.0.14",
+    "os": "Ubuntu 24.04.3 LTS",
+    "python_version": "3.12.3"
+  },
+  "model": {
+    "model_id": "Qwen/Qwen3-0.6B",
+    "model_revision": "master",
+    "model_name": null,
+    "model_note": null,
+    "model_source": "local",
+    "architecture": "dense",
+    "parameter_count_b": 0.6,
+    "precision": "BF16",
+    "effective_dtype": "bfloat16",
+    "quantization_method": null,
+    "model_format": "HuggingFace original"
+  },
+  "task": {
+    "scenario": "online",
+    "num_runs": 3,
+    "warmup_runs": 1,
+    "parallelism": {
+      "tensor_parallel_size": 1,
+      "pipeline_parallel_size": 1,
+      "expert_parallel_size": 1,
+      "data_parallel_size": 1
+    },
+    "extra_config": null,
+    "modality": null,
+    "deployment_topology": null,
+    "topology_detail": null,
+    "runtime_metrics": null
+  },
+  "metrics": {
+    "online": {
+      "sla_ttft_ms": 500,
+      "sla_tpot_ms": 50.0,
+      "max_valid_qps": 10,
+      "max_joint_sla_qps": 10,
+      "results_by_qps": [
+        {
+          "target_qps": 10,
+          "achieved_qps": 10.0,
+          "ttft_ms_p50": 24.2,
+          "ttft_ms_p90": 29.71,
+          "ttft_ms_p99": 32.22,
+          "tpot_ms_p50": 13.63,
+          "tpot_ms_p90": 13.91,
+          "tpot_ms_p99": 14.04,
+          "elapsed_seconds_median": 34.9,
+          "sla_met": true,
+          "joint_sla_met": true,
+          "goodput_tokens_per_sec": 2209.22,
+          "power_watts_avg": 187.11,
+          "power_watts_peak": 200.0,
+          "ttft_ms_p99_reliability": {
+            "n": 3,
+            "mean": 31.89,
+            "std": 1.02,
+            "cv_pct": 3.2,
+            "stability": "noisy",
+            "runs": [
+              32.18,
+              32.73,
+              30.75
+            ]
+          }
+        },
+        {
+          "target_qps": 40,
+          "achieved_qps": 40.0,
+          "ttft_ms_p50": 1813.95,
+          "ttft_ms_p90": 4679.01,
+          "ttft_ms_p99": 5572.25,
+          "tpot_ms_p50": 23.53,
+          "tpot_ms_p90": 24.69,
+          "tpot_ms_p99": 24.81,
+          "elapsed_seconds_median": 17.1,
+          "sla_met": false,
+          "joint_sla_met": false,
+          "goodput_tokens_per_sec": 1926.27,
+          "power_watts_avg": 203.73,
+          "power_watts_peak": 214.0,
+          "ttft_ms_p99_reliability": {
+            "n": 3,
+            "mean": 5429.59,
+            "std": 289.47,
+            "cv_pct": 5.33,
+            "stability": "noisy",
+            "runs": [
+              5553.07,
+              5636.83,
+              5098.86
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "accuracy": {
+    "subset_score": null,
+    "baseline_delta": null,
+    "valid": false,
+    "notes": "Run --scenario accuracy to check model accuracy."
+  },
+  "meta": {
+    "submitted_by": "Keke946",
+    "submission_type": "individual",
+    "date": "2026-12-12",
+    "time": "19:06:21",
+    "run_id": "6c38c78e",
+    "run_name": "enflame_s60x1_suite_F_qwen3_06b_enflame_vllm_gcu_893c2828_6c38c78e",
+    "flagged": null,
+    "reproduce_script": "runners/enflame_vllm_gcu_893c2828/runner.py",
+    "env_info_file": "../env_info.json",
+    "log_file": null,
+    "samples_file": null,
+    "notes": "Submitter attributed after run (original run_id ee33703e); measured metrics unchanged. Eager mode; full raw logs archived separately. Local preinstalled model; configured revision recorded, exact weight revision not independently verified.",
+    "benchmark_start_time": "2026-12-12T19:03:13.646422+00:00",
+    "benchmark_end_time": "2026-12-12T19:06:21.251914+00:00",
+    "benchmark_elapsed_minutes": 3.1,
+    "model_load_seconds": 21.4
+  }
+}

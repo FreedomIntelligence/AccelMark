@@ -1,0 +1,8 @@
+{
+  "subset_score": 0.55,
+  "baseline_delta": -0.01,
+  "valid": true,
+  "framework": "vllm-gcu",
+  "precision": "BF16",
+  "notes": "Integrated accuracy check — used same vllm-gcu instance as benchmark."
+}
