@@ -240,6 +240,15 @@ parser.add_argument(
     default=False,
     help="With --rename: print what would be renamed without touching anything.",
 )
+parser.add_argument(
+    "--audit-results",
+    action="store_true",
+    default=False,
+    help=(
+        "Cross-check each runner's suite_support declaration against actual "
+        "results/{verified,community}/*/result.json files."
+    ),
+)
 args = parser.parse_args()
 
 # ── Flag guards ───────────────────────────────────────────────────────────────
@@ -248,6 +257,35 @@ if args.rename and not args.dir:
 
 if args.dry_run and not args.rename:
     parser.error("--dry-run only makes sense together with --rename.")
+
+def _collect_result_suites() -> dict[str, set[str]]:
+    """Map implementation_id -> set of base suite letters present in results/."""
+    results_dir = RUNNERS_DIR.parent / "results"
+    found: dict[str, set[str]] = {}
+    if not results_dir.is_dir():
+        return found
+    for tier in ("verified", "community"):
+        tier_dir = results_dir / tier
+        if not tier_dir.is_dir():
+            continue
+        for entry in tier_dir.iterdir():
+            if not entry.is_dir():
+                continue
+            rj = entry / "result.json"
+            if not rj.exists():
+                continue
+            try:
+                data = json.loads(rj.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            rid = data.get("implementation_id")
+            sid = data.get("suite_id") or ""
+            if rid and sid.startswith("suite_") and len(sid) >= 7:
+                found.setdefault(rid, set()).add(sid[6])
+    return found
+
+
+result_suites_by_runner = _collect_result_suites() if args.audit_results else {}
 
 # ── Build the list of folders to check ───────────────────────────────────────
 if args.dir:
@@ -386,6 +424,28 @@ for folder in runner_folders:
             )
         else:
             seen_ids[folder.name] = str(folder)
+
+    # ── Optional results cross-check (--audit-results) ────────────────────────
+    if args.audit_results:
+        suite_support = meta.get("suite_support") or {}
+        actual_suites = sorted(result_suites_by_runner.get(folder.name, set()))
+        for letter in actual_suites:
+            declared = suite_support.get(letter)
+            if declared != "validated":
+                warn(
+                    f"Suite {letter} has submission(s) in results/ but meta.json "
+                    f"marks it '{declared or 'undeclared'}'"
+                )
+        if not meta.get("deprecated_by"):
+            unbacked = sorted(
+                k for k, v in suite_support.items()
+                if v == "validated" and k not in actual_suites
+            )
+            if unbacked:
+                info(
+                    f"Declared validated with 0 submissions in results/: "
+                    f"{', '.join(unbacked)}"
+                )
 
 # ── Summary ──────────────────────────────────────────────────────────────────
 checked = len(runner_folders)

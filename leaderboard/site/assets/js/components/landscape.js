@@ -214,6 +214,9 @@ export function renderLandscape(container, { closedOnly = true, vendor = "", fra
             ${metricTabsHtml}
           </div>
         </div>
+        ${pts.length < 3 ? `<div class="ls-sub" style="margin:-0.25rem 0 0.7rem;padding:0.45rem 0.7rem;border-radius:var(--r-md);border:1px dashed var(--border);background:var(--bg-subtle);">${zh
+          ? `当前筛选下仅 ${pts.length} 条方案同时报告了单请求交互速率 (tok/s/user) 与单卡吞吐 (tok/s/chip)${closedOnly ? "；切换「全部栈 (Open)」可能展示更多优化/实验方案。" : "。"}`
+          : `Only ${pts.length} recipe${pts.length === 1 ? "" : "s"} in this suite/filter currently report both interactivity (tok/s/user) and throughput/chip${closedOnly ? " — toggling Open (All) may reveal additional experimental/optimized runs." : "."}`}</div>` : ""}
         <div class="ls-svg-wrap">
           <svg viewBox="0 0 ${W} ${H}" class="ls-svg" role="img" aria-label="Interactivity vs Throughput Pareto Frontier">
             ${pTicks.join("")}

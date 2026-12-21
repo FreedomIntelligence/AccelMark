@@ -10,7 +10,7 @@ import {
 } from "../data.js";
 import {
   esc, fmtNum, fmtDate, chipHref, buildHash, parseHash,
-  shortVersion, shortModel,
+  shortVersion, shortModel, copyToClipboard, flashButtonLabel,
 } from "../utils.js";
 import {
   basketHas, basketToggle, basketGet, basketOnChange,
@@ -178,16 +178,19 @@ export function render({ el, query }) {
         const m = SUITE_META[sid];
         const active = sid === baseSuite && viewMode === "table";
         const shortName = (zh ? TAB_SHORT_ZH : TAB_SHORT_EN)[sid] || m.title;
+        const suiteTotal = tracksForSuite(sid).reduce((acc, t) => acc + (t.count || 0), 0);
+        const isEmptySuite = suiteTotal === 0;
         return `
           <button type="button"
-                  class="lb-stab${active ? " active" : ""}"
+                  class="lb-stab${active ? " active" : ""}${isEmptySuite ? " is-empty" : ""}"
                   data-suite="${esc(sid)}"
                   role="tab"
                   aria-selected="${active}"
-                  title="Suite ${esc(m.letter)} · ${esc(_i("suite." + sid + ".title", m.title))}">
+                  title="Suite ${esc(m.letter)} · ${esc(_i("suite." + sid + ".title", m.title))}${isEmptySuite ? (zh ? "（待首条提交）" : " (seeking first submission)") : ""}">
             <span class="lb-stab-ic">${suiteIcon(sid, 14)}</span>
             <span class="lb-stab-letter mono">${esc(m.letter)}</span>
             <span class="lb-stab-name">${esc(shortName)}</span>
+            ${isEmptySuite ? `<span class="lb-stab-cnt mono">0</span>` : ""}
           </button>
         `;
       }).join("")}
@@ -198,12 +201,13 @@ export function render({ el, query }) {
         <span class="lb-track-label mono">${zh ? "模型代际：" : "MODEL TRACK:"}</span>
         ${tracks.map((t) => {
           const isCur = t.suite_id === suiteId;
+          const isEmptyTrack = (t.count || 0) === 0;
           const statusTag = t.track_id !== "default" && t.status === "current"
             ? `<span class="lb-track-tag is-new mono">${zh ? "新版" : "2026"}</span>`
             : (t.status === "legacy" ? `<span class="lb-track-tag is-legacy mono">${zh ? "经典" : "Classic"}</span>` : "");
           return `
             <button type="button"
-                    class="lb-track-pill${isCur ? " active" : ""}"
+                    class="lb-track-pill${isCur ? " active" : ""}${isEmptyTrack ? " is-empty" : ""}"
                     data-track-suite="${esc(t.suite_id)}"
                     role="tab"
                     aria-selected="${isCur}"
@@ -302,7 +306,7 @@ export function render({ el, query }) {
       ${viewMode === "landscape"
         ? `<div id="lb-landscape-mount"></div>`
         : (sorted.length === 0
-            ? renderEmpty(meta, filtersActive, nonRefCount, closedOnly)
+            ? renderEmpty(meta, filtersActive, nonRefCount, closedOnly, { suiteId, baseSuite, activeTrack, tracks })
             : renderTable(suiteId, sorted, displayCols, sortKey, sortDir, primary, maxPrimary, openDivision))}
     </section>
 
@@ -533,16 +537,32 @@ function renderMetricCell(row, col, sortKey, primary, maxPrimary) {
   return `<td class="col-metric${col.primary ? " col-primary" : ""}${isSort ? " is-sort" : ""} mono tnum"><span class="metric-val">${esc(formatted)}</span></td>`;
 }
 
-function renderEmpty(meta, filtersActive, nonRefCount, closedOnly) {
+function renderEmpty(meta, filtersActive, nonRefCount, closedOnly, ctx = {}) {
   const zh = isZh();
+  const baseSuite = ctx.baseSuite || (meta ? `suite_${meta.letter}` : "suite_A");
+  const activeTrack = ctx.activeTrack || null;
+  const tracks = Array.isArray(ctx.tracks) ? ctx.tracks : [];
+  const populatedAlt = tracks.find((t) => t.suite_id !== ctx.suiteId && (t.count || 0) > 0) || null;
+  const trackFlag = activeTrack && activeTrack.track_id && activeTrack.track_id !== "default"
+    ? ` --model-track ${activeTrack.track_id}`
+    : "";
+  const runnerArg = baseSuite === "suite_I" ? "nvidia_vllm_vlm_75a7e4e5" : "auto";
+  const benchCmd = `python run.py --runner ${runnerArg} --suite ${baseSuite}${trackFlag}`;
+  const heading = filtersActive
+    ? (zh ? `Suite ${esc(meta?.letter || "")} 下没有匹配当前筛选条件的结果。` : `No results match the current filters in Suite ${esc(meta?.letter || "")}.`)
+    : (zh
+      ? `Suite ${esc(meta?.letter || "")}${activeTrack && activeTrack.track_id !== "default" ? ` · ${esc(activeTrack.label)}` : ""} 待首条社区实测`
+      : `Seeking 1st verified submission for Suite ${esc(meta?.letter || "")}${activeTrack && activeTrack.track_id !== "default" ? ` · ${esc(activeTrack.label)}` : ""}`);
   return `
     <div class="rk-empty">
-      <p>${filtersActive
-        ? (zh ? `Suite ${esc(meta.letter)} 下没有匹配当前筛选条件的结果。` : `No results match the current filters in Suite ${esc(meta.letter)}.`)
-        : (zh ? `Suite ${esc(meta.letter)} 暂无参考栈提交。` : `No reference submissions yet in Suite ${esc(meta.letter)}.`)}</p>
+      <p>${heading}</p>
+      ${!filtersActive ? `<pre class="rk-empty-cmd mono"><code>$ ${esc(benchCmd)}</code></pre>` : ""}
       <div class="rk-empty-actions">
         ${filtersActive ? `<button type="button" class="btn-outline" data-clear-all="1">${zh ? "清除筛选" : "Reset filters"}</button>` : ""}
         ${closedOnly && nonRefCount > 0 ? `<button type="button" class="btn-solid" id="lb-open-empty">${zh ? `查看 ${nonRefCount} 条 Open 栈结果` : `Show ${nonRefCount} Open-division runs`}</button>` : ""}
+        ${!filtersActive && populatedAlt ? `<button type="button" class="btn-outline" data-track-suite="${esc(populatedAlt.suite_id)}">${zh ? `查看 ${esc(populatedAlt.label)} (${fmtNum(populatedAlt.count)} 条)` : `View ${esc(populatedAlt.label)} (${fmtNum(populatedAlt.count)} runs)`}</button>` : ""}
+        ${!filtersActive ? `<button type="button" class="btn-solid" data-copy-bench="${esc(benchCmd)}">${icon("copy", 13)} <span>${zh ? "复制测试命令" : "Copy Command"}</span></button>` : ""}
+        ${!filtersActive ? `<a class="btn-outline" href="#/submit">${zh ? "前往 Submit 向导" : "Submit Guide"}</a>` : ""}
       </div>
     </div>
   `;
@@ -559,6 +579,16 @@ function bindInteractions(el) {
     const baseS = SUITE_ORDER.includes(baseSuiteId(rawS)) ? baseSuiteId(rawS) : SUITE_ORDER[0];
     const suiteId = tracksForSuite(baseS).some((tr) => tr.suite_id === rawS) ? rawS : baseS;
     const t = ev.target;
+
+    const copyBench = t.closest("[data-copy-bench]");
+    if (copyBench) {
+      ev.preventDefault();
+      const cmd = copyBench.dataset.copyBench || "";
+      copyToClipboard(cmd).then((ok) => {
+        if (ok) flashButtonLabel(copyBench, isZh() ? "已复制" : "Copied");
+      });
+      return;
+    }
 
     const trackBtn = t.closest("[data-track-suite]");
     if (trackBtn) {

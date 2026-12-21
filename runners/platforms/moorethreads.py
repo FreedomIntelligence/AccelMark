@@ -324,7 +324,30 @@ def sample_power_watts() -> float | None:
             total += float(power_match.group(1))
             found += 1
 
-    return round(total, 1) if found > 0 else None
+    if found > 0:
+        return round(total, 1)
+
+    # Fallback: `mthreads-gmi -q` (newer drivers expose "Power Draw : 230.86W" here
+    # rather than in the tabular summary output).
+    try:
+        out_q = subprocess.check_output(
+            ["mthreads-gmi", "-q"], text=True, stderr=subprocess.DEVNULL, timeout=5
+        )
+    except Exception:
+        return None
+
+    q_total = 0.0
+    q_found = 0
+    # Split into per-device blocks if present ("GPU 00000000:..." or "MTT ...").
+    # When only one GPU is visible/present, sum all Power Draw readings directly.
+    matches = re.findall(r"Power\s+Draw\s*:\s*(\d+\.?\d*)\s*W", out_q, re.IGNORECASE)
+    for idx, val_str in enumerate(matches):
+        if visible_indices is not None and idx not in visible_indices:
+            continue
+        q_total += float(val_str)
+        q_found += 1
+
+    return round(q_total, 1) if q_found > 0 else None
 
 
 def diagnostics(env: dict, accelerators: list[dict]) -> list[str]:

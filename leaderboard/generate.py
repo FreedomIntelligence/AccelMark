@@ -22,14 +22,15 @@ if str(_REPO_ROOT) not in sys.path:
 
 # Load cloud pricing table once at module level
 _pricing_cache: dict = {}
-_pricing_path = Path("schema/cloud_pricing.json")
+_pricing_path = _REPO_ROOT / "schema/cloud_pricing.json"
 if _pricing_path.exists():
     with open(_pricing_path, encoding='utf-8') as _f:
         _pricing_cache = json.load(_f)
 
-RESULTS_DIR = Path("results")
-SITE_DIR    = Path("leaderboard/site")
-RUNNERS_DIR = Path("runners")
+RESULTS_DIR = _REPO_ROOT / "results"
+SITE_DIR    = _REPO_ROOT / "leaderboard/site"
+RUNNERS_DIR = _REPO_ROOT / "runners"
+SUITES_DIR  = _REPO_ROOT / "suites"
 
 
 def _precision_to_dtype(precision: str) -> str:
@@ -50,9 +51,9 @@ def _get_suite_precision_required(suite_id: str) -> str:
     """Read precision_required from suite.json (supporting model track suite_ids)."""
     try:
         from suites.resolver import load_suite
-        return load_suite(suite_id, suites_dir=Path("suites")).get("precision_required", "BF16")
+        return load_suite(suite_id, suites_dir=SUITES_DIR).get("precision_required", "BF16")
     except Exception:
-        path = Path("suites") / suite_id / "suite.json"
+        path = SUITES_DIR / suite_id / "suite.json"
         try:
             with open(path, encoding='utf-8') as f:
                 return json.load(f).get("precision_required", "BF16")
@@ -64,7 +65,7 @@ def _collect_suite_specs() -> dict:
     """Collect UI-relevant per-suite spec (plus model_tracks) from suites/suite_*/suite.json."""
     from suites.resolver import list_model_tracks
     out: dict = {}
-    suites_dir = Path("suites")
+    suites_dir = SUITES_DIR
     if not suites_dir.exists():
         return out
     for sd in sorted(suites_dir.iterdir()):
@@ -1040,10 +1041,11 @@ def _get_runner_tier(impl_id: str | None) -> str:
 
 # ── API generation ────────────────────────────────────────────────────────────
 
-def generate_api(results: list[dict], output_dir: Path) -> None:
+def generate_api(results: list[dict], output_dir: Path, rows: list[dict] | None = None) -> None:
     """Generate static JSON API for external tooling (OpenClaw Skill etc.)."""
     api_dir = output_dir / "api"
-    api_dir.mkdir(exist_ok=True)
+    api_dir.mkdir(parents=True, exist_ok=True)
+    leaderboard_rows = rows
 
     by_chip_suite: dict[tuple, list] = defaultdict(list)
     by_chip: dict[str, list] = defaultdict(list)
@@ -1241,7 +1243,7 @@ def generate_api(results: list[dict], output_dir: Path) -> None:
         json.dump(chip_index, f, indent=2)
 
     suites_meta = {}
-    for suite_dir in sorted(Path("suites").iterdir()):
+    for suite_dir in sorted(SUITES_DIR.iterdir()):
         if not suite_dir.is_dir():
             continue
         suite_json = suite_dir / "suite.json"
@@ -1273,8 +1275,41 @@ def generate_api(results: list[dict], output_dir: Path) -> None:
     with open(api_dir / "suites.json", "w") as f:
         json.dump(suites_meta, f, indent=2)
 
+    # Export per-suite JSON payloads under api/suites/<suite_id>.json
+    # (including 0-row suites like suite_I so API consumers never hit 404).
+    if leaderboard_rows is None:
+        api_rows = []
+        for r in results:
+            try:
+                api_rows.append(extract_row(r))
+            except Exception:
+                continue
+    else:
+        api_rows = leaderboard_rows
+
+    rows_by_suite: dict[str, list[dict]] = defaultdict(list)
+    for row in api_rows:
+        sid = row.get("suite") or row.get("suite_id") or "unknown"
+        rows_by_suite[sid].append(row)
+
+    suites_api_dir = api_dir / "suites"
+    suites_api_dir.mkdir(parents=True, exist_ok=True)
+    suite_ids_to_export = sorted(set(suites_meta.keys()) | set(rows_by_suite.keys()))
+    suite_endpoints: list[str] = []
+    for sid in suite_ids_to_export:
+        srows = rows_by_suite.get(sid, [])
+        rel_ep = f"suites/{sid}.json"
+        with open(suites_api_dir / f"{sid}.json", "w", encoding="utf-8") as f:
+            json.dump(
+                {"suite_id": sid, "count": len(srows), "rows": srows},
+                f,
+                separators=(",", ":"),
+                ensure_ascii=False,
+            )
+        suite_endpoints.append(rel_ep)
+
     # Copy result JSON schema so /api/schema.json resolves cleanly.
-    schema_src = Path("schema/result.schema.json")
+    schema_src = _REPO_ROOT / "schema/result.schema.json"
     if schema_src.exists():
         (api_dir / "schema.json").write_text(schema_src.read_text(encoding="utf-8"), encoding="utf-8")
 
@@ -1306,6 +1341,7 @@ def generate_api(results: list[dict], output_dir: Path) -> None:
             "verified": sum(1 for r in rank_entries if isinstance(r, dict) and r.get("tier") == "verified"),
         },
         "files": files_manifest,
+        "suite_endpoints": suite_endpoints,
     }
     with open(api_dir / "manifest.json", "w") as f:
         json.dump(manifest, f, indent=2)
@@ -1736,7 +1772,7 @@ def main():
 
     _bust_index_cache(out_path, SITE_DIR / "index.html")
 
-    generate_api(results, SITE_DIR)
+    generate_api(results, SITE_DIR, rows=rows)
     
     # 生成分布数据
     generate_distribution_data(results, SITE_DIR)

@@ -12,6 +12,7 @@ Scenarios:
 """
 
 import asyncio
+import inspect
 import itertools
 import json
 import math
@@ -273,7 +274,7 @@ class AccelMarkLoadGen:
         elif self.scenario == "online":
             return self._run_online(inference_fn)
         elif self.scenario == "interactive":
-            if not asyncio.iscoroutinefunction(inference_fn):
+            if not inspect.iscoroutinefunction(inference_fn):
                 raise TypeError(
                     "_run_interactive requires an async inference_fn(request: InferenceRequest) -> InferenceResult. "
                     "Pass an async coroutine (inference_fn_streaming)."
@@ -705,7 +706,7 @@ class AccelMarkLoadGen:
         Requests are dispatched concurrently according to Poisson arrival times so that
         the engine experiences realistic queueing pressure.
         """
-        if not asyncio.iscoroutinefunction(inference_fn):
+        if not inspect.iscoroutinefunction(inference_fn):
             raise TypeError(
                 "_run_online requires an async inference_fn(request: InferenceRequest) -> InferenceResult. "
                 "Pass an async coroutine (inference_fn_streaming), "
@@ -1138,7 +1139,7 @@ class AccelMarkLoadGen:
 
     def _run_burst(self, inference_fn: Callable) -> dict:
         """Sync entry point for burst scenario. Wraps _run_burst_async."""
-        if not asyncio.iscoroutinefunction(inference_fn):
+        if not inspect.iscoroutinefunction(inference_fn):
             raise TypeError(
                 "_run_burst requires an async inference_fn(request: InferenceRequest) -> InferenceResult."
             )
@@ -1300,7 +1301,7 @@ class AccelMarkLoadGen:
 
         concurrency = int(self.suite.get("multiturn_concurrency", 8))
 
-        if asyncio.iscoroutinefunction(inference_fn):
+        if inspect.iscoroutinefunction(inference_fn):
             all_results, elapsed_s = asyncio.run(
                 self._run_multiturn_async(inference_fn, conversations, concurrency)
             )

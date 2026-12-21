@@ -243,6 +243,17 @@ function renderFinderView(el, query) {
   const leaderVal = leaderMetric && !leaderMetric.slaFailed ? leaderMetric.value : null;
   const top3Ids = matches.slice(0, 3).map((r) => r.run_id).filter(Boolean);
   const wlSpec = FINDER_WORKLOADS.find((w) => w.id === prefs.workload) || FINDER_WORKLOADS[0];
+  const workloadCounts = Object.fromEntries(
+    FINDER_WORKLOADS.map((w) => {
+      const cnt = rows.filter((r) => {
+        if (r.flagged) return false;
+        if (!prefs.openDivision && (r.runner_tier || "reference") !== "reference") return false;
+        if (w.suites && !w.suites.includes(r.base_suite || baseSuiteId(r.suite))) return false;
+        return true;
+      }).length;
+      return [w.id, cnt];
+    })
+  );
   const rankingsHref = wlSpec.suites ? buildHash("/rankings", { suite: wlSpec.suites[0] }) : "#/rankings";
   const hasActiveFilter = prefs.workload !== "chat" || prefs.vendor || prefs.chip || prefs.maxChips > 0 || prefs.goal !== "sla" || prefs.track !== "all" || prefs.openDivision;
 
@@ -263,15 +274,19 @@ function renderFinderView(el, query) {
       <div class="rf-row">
         <div class="rf-row-label mono">${zh ? "业务场景" : "Workload"}</div>
         <div class="rf-pills">
-          ${FINDER_WORKLOADS.map((w) => `
+          ${FINDER_WORKLOADS.map((w) => {
+            const cnt = workloadCounts[w.id] ?? 0;
+            return `
             <button type="button"
-                    class="rf-pill${w.id === prefs.workload ? " active" : ""}"
+                    class="rf-pill${w.id === prefs.workload ? " active" : ""}${cnt === 0 ? " is-empty" : ""}"
                     data-rf-workload="${esc(w.id)}"
                     title="${esc(zh ? w.hintZh : w.hintEn)}">
               ${suiteIcon(w.iconSuite, 13)}
               <span>${esc(zh ? w.zh : w.en)}</span>
+              <span class="rf-pill-cnt mono tnum">${fmtNum(cnt)}</span>
             </button>
-          `).join("")}
+          `;
+          }).join("")}
         </div>
       </div>
 

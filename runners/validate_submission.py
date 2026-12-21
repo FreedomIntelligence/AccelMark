@@ -137,7 +137,7 @@ def check_hard_failures(result: dict, result_dir: Path) -> tuple[list[str], list
             continue
         ref_path = Path(ref)
         ref_name = ref_path.name
-        if ref_path.exists() or any(result_dir.rglob(ref_name)):
+        if ref_path.exists() or (REPO_ROOT / ref_path).exists() or any(result_dir.rglob(ref_name)):
             continue
 
         if field == "reproduce_script":
