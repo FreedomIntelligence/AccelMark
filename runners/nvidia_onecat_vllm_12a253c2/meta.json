@@ -11,12 +11,12 @@
   "runner_tier": "experimental",
   "hardware_label": "NVIDIA V100 (SM70)",
   "suite_support": {
-    "A": "pending",
+    "A": "validated",
     "B": "pending",
     "C": "pending",
     "D": "pending",
     "E": "pending",
-    "F": "unsupported",
+    "F": "validated",
     "G": "pending"
   }
 }

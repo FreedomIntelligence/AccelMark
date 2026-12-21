@@ -1,0 +1,150 @@
+{
+  "schema_version": "1.0",
+  "suite_id": "suite_A_qwen3_8b",
+  "implementation_id": "other_openai_endpoint_1ca16e26",
+  "chip": {
+    "name": "MTT S4000",
+    "vendor": "Moore Threads",
+    "count": 1,
+    "card_count": 1,
+    "dies_per_card": 1,
+    "memory_gb": 48.0,
+    "interconnect_intra_node": null,
+    "interconnect_inter_node": null
+  },
+  "environment": {
+    "collected_at": "2026-12-20T18:33:13.881173+00:00",
+    "accelerators": [
+      {
+        "index": 0,
+        "name": "MTT S4000",
+        "vendor": "Moore Threads",
+        "memory_gb": 48.0,
+        "driver_version": "5.2.0-server",
+        "firmware_version": null,
+        "supports_bf16": true
+      }
+    ],
+    "accelerator_platform": "moorethreads",
+    "accelerator_topology": null,
+    "intra_node_interconnect": null,
+    "cpu": {
+      "model": "Intel(R) Xeon(R) Gold 6430",
+      "physical_cores": 64,
+      "logical_cores": 128,
+      "numa_nodes": 2
+    },
+    "system_memory_gb": 1007.5,
+    "pcie_generation": "PCIe 16x/16x",
+    "cpu_accelerator_bandwidth_gbs": null,
+    "network_interfaces": [
+      {
+        "name": "mlx5_0",
+        "type": "InfiniBand/RoCE",
+        "bandwidth_gbps": null
+      },
+      {
+        "name": "mlx5_1",
+        "type": "InfiniBand/RoCE",
+        "bandwidth_gbps": null
+      },
+      {
+        "name": "mlx5_bond_0",
+        "type": "InfiniBand/RoCE",
+        "bandwidth_gbps": null
+      }
+    ],
+    "os": "Ubuntu 22.04.5 LTS",
+    "python_version": "3.10.12",
+    "kernel_version": "5.15.0-105-generic",
+    "runtime_version": "MUSA 50200",
+    "pytorch_version": "2.11.0.post1"
+  },
+  "software": {
+    "framework": "vLLM-MUSA-SLA",
+    "framework_version": "http-v1",
+    "driver_version": "5.2.0-server",
+    "runtime_version": "MUSA 50200",
+    "os": "Ubuntu 22.04.5 LTS",
+    "python_version": "3.10.12"
+  },
+  "model": {
+    "model_id": "Qwen/Qwen3-8B",
+    "model_revision": "main",
+    "model_name": "Qwen/Qwen3-8B",
+    "model_note": null,
+    "model_source": "local",
+    "architecture": "dense",
+    "parameter_count_b": 8.0,
+    "precision": "BF16",
+    "effective_dtype": null,
+    "quantization_method": null,
+    "model_format": "HuggingFace original"
+  },
+  "task": {
+    "scenario": "interactive",
+    "num_runs": 3,
+    "warmup_runs": 1,
+    "parallelism": {
+      "tensor_parallel_size": 1,
+      "pipeline_parallel_size": 1,
+      "expert_parallel_size": 1,
+      "data_parallel_size": 1
+    },
+    "extra_config": null,
+    "modality": null,
+    "deployment_topology": "colocated",
+    "topology_detail": null,
+    "runtime_metrics": null
+  },
+  "metrics": {
+    "interactive": {
+      "ttft_ms_p50": 94.57,
+      "ttft_ms_p90": 103.05,
+      "ttft_ms_p99": 194.5,
+      "tpot_ms_p50": 38.02,
+      "tpot_ms_p90": 40.23,
+      "tpot_ms_p99": 41.66,
+      "peak_memory_gb": null,
+      "elapsed_seconds_median": 2303.9,
+      "ttft_ms_p99_reliability": {
+        "n": 3,
+        "mean": 142.97,
+        "std": 64.92,
+        "cv_pct": 45.41,
+        "stability": "high-variance",
+        "runs": [
+          217.93,
+          105.9,
+          105.08
+        ]
+      },
+      "power_watts_avg": 358.4,
+      "power_watts_peak": 464.2
+    }
+  },
+  "accuracy": {
+    "subset_score": null,
+    "baseline_delta": null,
+    "valid": false,
+    "notes": "Run --scenario accuracy to check model accuracy."
+  },
+  "meta": {
+    "submitted_by": "JuhaoLiang1997",
+    "submission_type": "individual",
+    "date": "2026-12-21",
+    "time": "06:07:30",
+    "run_id": "e3407585",
+    "run_name": "mtt_s4000x1_suite_A_qwen3_8b_other_openai_endpoint_1ca16e26_e3407585",
+    "flagged": null,
+    "reproduce_script": "runners/other_openai_endpoint_1ca16e26/runner.py",
+    "env_info_file": "../env_info.json",
+    "log_file": "run.log",
+    "samples_file": "samples.jsonl",
+    "notes": null,
+    "benchmark_start_time": "2026-12-20T20:12:12.234923+00:00",
+    "benchmark_end_time": "2026-12-20T22:07:30.720357+00:00",
+    "benchmark_elapsed_minutes": 115.3,
+    "model_load_seconds": 0.0
+  }
+}

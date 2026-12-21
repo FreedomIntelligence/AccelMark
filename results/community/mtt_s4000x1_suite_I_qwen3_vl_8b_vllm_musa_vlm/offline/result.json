@@ -1,0 +1,205 @@
+{
+  "schema_version": "1.0",
+  "suite_id": "suite_I",
+  "implementation_id": "other_openai_endpoint_1ca16e26",
+  "chip": {
+    "name": "MTT S4000",
+    "vendor": "Moore Threads",
+    "count": 1,
+    "card_count": 1,
+    "dies_per_card": 1,
+    "memory_gb": 48.0,
+    "interconnect_intra_node": null,
+    "interconnect_inter_node": null
+  },
+  "environment": {
+    "collected_at": "2026-12-21T02:02:53.798468+00:00",
+    "accelerators": [
+      {
+        "index": 0,
+        "name": "MTT S4000",
+        "vendor": "Moore Threads",
+        "memory_gb": 48.0,
+        "driver_version": "5.2.0-server",
+        "firmware_version": null,
+        "supports_bf16": true
+      }
+    ],
+    "accelerator_platform": "moorethreads",
+    "accelerator_topology": null,
+    "intra_node_interconnect": null,
+    "cpu": {
+      "model": "Intel(R) Xeon(R) Gold 6430",
+      "physical_cores": 64,
+      "logical_cores": 128,
+      "numa_nodes": 2
+    },
+    "system_memory_gb": 1007.5,
+    "pcie_generation": "PCIe 16x/16x",
+    "cpu_accelerator_bandwidth_gbs": null,
+    "network_interfaces": [
+      {
+        "name": "mlx5_0",
+        "type": "InfiniBand/RoCE",
+        "bandwidth_gbps": null
+      },
+      {
+        "name": "mlx5_1",
+        "type": "InfiniBand/RoCE",
+        "bandwidth_gbps": null
+      },
+      {
+        "name": "mlx5_bond_0",
+        "type": "InfiniBand/RoCE",
+        "bandwidth_gbps": null
+      }
+    ],
+    "os": "Ubuntu 22.04.5 LTS",
+    "python_version": "3.10.12",
+    "kernel_version": "5.15.0-105-generic",
+    "runtime_version": "MUSA 50200",
+    "pytorch_version": "2.11.0.post1"
+  },
+  "software": {
+    "framework": "vLLM-MUSA-Qwen3VL",
+    "framework_version": "http-v1",
+    "driver_version": "5.2.0-server",
+    "runtime_version": "MUSA 50200",
+    "os": "Ubuntu 22.04.5 LTS",
+    "python_version": "3.10.12"
+  },
+  "model": {
+    "model_id": "Qwen/Qwen3-VL-8B-Instruct",
+    "model_revision": "main",
+    "model_name": "Qwen/Qwen3-VL-8B-Instruct",
+    "model_note": null,
+    "model_source": "local",
+    "architecture": "dense",
+    "parameter_count_b": 8.0,
+    "precision": "BF16",
+    "effective_dtype": null,
+    "quantization_method": null,
+    "model_format": "HuggingFace original"
+  },
+  "task": {
+    "scenario": "offline",
+    "num_runs": 3,
+    "warmup_runs": 1,
+    "parallelism": {
+      "tensor_parallel_size": 1,
+      "pipeline_parallel_size": 1,
+      "expert_parallel_size": 1,
+      "data_parallel_size": 1
+    },
+    "extra_config": null,
+    "modality": "multimodal",
+    "deployment_topology": "colocated",
+    "topology_detail": null,
+    "runtime_metrics": null
+  },
+  "metrics": {
+    "offline": {
+      "results_by_concurrency": [
+        {
+          "client_concurrency": 4,
+          "throughput_tokens_per_sec": 127.92,
+          "throughput_tokens_per_sec_per_chip": 127.92,
+          "throughput_tokens_per_sec_total": 463.87,
+          "elapsed_seconds_median": 169.5,
+          "peak_memory_gb": null,
+          "power_watts_avg": 352.34,
+          "power_watts_peak": 576.0,
+          "oom": false,
+          "throughput_tokens_per_sec_reliability": {
+            "n": 3,
+            "mean": 127.93,
+            "std": 0.19,
+            "cv_pct": 0.15,
+            "stability": "stable",
+            "runs": [
+              127.74,
+              127.92,
+              128.12
+            ]
+          },
+          "_throughput_note": "output_only",
+          "_concurrency_note": "client_concurrency is the number of requests sent simultaneously. The inference engine batches internally; this does not directly set engine parameters like max_num_seqs."
+        },
+        {
+          "client_concurrency": 16,
+          "throughput_tokens_per_sec": 127.87,
+          "throughput_tokens_per_sec_per_chip": 127.87,
+          "throughput_tokens_per_sec_total": 463.67,
+          "elapsed_seconds_median": 169.6,
+          "peak_memory_gb": null,
+          "power_watts_avg": 352.45,
+          "power_watts_peak": 566.5,
+          "oom": false,
+          "throughput_tokens_per_sec_reliability": {
+            "n": 3,
+            "mean": 127.91,
+            "std": 0.18,
+            "cv_pct": 0.14,
+            "stability": "stable",
+            "runs": [
+              127.87,
+              128.11,
+              127.74
+            ]
+          },
+          "_throughput_note": "output_only",
+          "_concurrency_note": "client_concurrency is the number of requests sent simultaneously. The inference engine batches internally; this does not directly set engine parameters like max_num_seqs."
+        },
+        {
+          "client_concurrency": 64,
+          "throughput_tokens_per_sec": 127.93,
+          "throughput_tokens_per_sec_per_chip": 127.93,
+          "throughput_tokens_per_sec_total": 463.9,
+          "elapsed_seconds_median": 169.5,
+          "peak_memory_gb": null,
+          "power_watts_avg": 352.81,
+          "power_watts_peak": 565.9,
+          "oom": false,
+          "throughput_tokens_per_sec_reliability": {
+            "n": 3,
+            "mean": 127.95,
+            "std": 0.17,
+            "cv_pct": 0.14,
+            "stability": "stable",
+            "runs": [
+              128.14,
+              127.93,
+              127.79
+            ]
+          },
+          "_throughput_note": "output_only",
+          "_concurrency_note": "client_concurrency is the number of requests sent simultaneously. The inference engine batches internally; this does not directly set engine parameters like max_num_seqs."
+        }
+      ]
+    }
+  },
+  "accuracy": {
+    "subset_score": null,
+    "baseline_delta": null,
+    "valid": false,
+    "notes": "Run --scenario accuracy to check model accuracy."
+  },
+  "meta": {
+    "submitted_by": "JuhaoLiang1997",
+    "submission_type": "individual",
+    "date": "2026-12-21",
+    "time": "10:37:17",
+    "run_id": "e6aec15a",
+    "run_name": "mtt_s4000x1_suite_I_other_openai_endpoint_1ca16e26_e6aec15a",
+    "flagged": null,
+    "reproduce_script": "runners/other_openai_endpoint_1ca16e26/runner.py",
+    "env_info_file": "../env_info.json",
+    "log_file": "run.log",
+    "samples_file": "samples.jsonl",
+    "notes": null,
+    "benchmark_start_time": "2026-12-21T02:03:16.744644+00:00",
+    "benchmark_end_time": "2026-12-21T02:37:17.505729+00:00",
+    "benchmark_elapsed_minutes": 34.0,
+    "model_load_seconds": 0.0
+  }
+}

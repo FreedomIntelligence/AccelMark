@@ -11,12 +11,13 @@
   "runner_tier": "experimental",
   "hardware_label": null,
   "suite_support": {
-    "A": "pending",
-    "B": "pending",
-    "C": "pending",
-    "D": "pending",
-    "E": "pending",
-    "F": "pending",
-    "G": "pending"
+    "A": "validated",
+    "B": "validated",
+    "C": "validated",
+    "D": "validated",
+    "E": "validated",
+    "F": "validated",
+    "G": "validated",
+    "H": "validated"
   }
 }

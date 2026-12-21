@@ -8,7 +8,7 @@
   "supersedes_chain": [],
   "notes": "DP (data-parallel) support for dual-die Ascend 910C: auto-detects dies_per_card via npu-smi, launches one engine per die with ASCEND_RT_VISIBLE_DEVICES binding, merges throughput. max_num_seqs automatically divided by dp_size to avoid shm_broadcast contention.",
   "created": "2026-04-03",
-  "hardware_label": null,
+  "hardware_label": "Huawei Ascend 910C (Dual-Die DP)",
   "suite_support": {
     "A": "validated",
     "B": "validated",
