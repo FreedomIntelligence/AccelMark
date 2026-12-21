@@ -151,9 +151,9 @@
   },
   {
     "name": "MTT S4000",
-    "submission_count": 4,
+    "submission_count": 10,
     "best_throughput_tokens_per_sec": 2004.02,
-    "median_throughput_tokens_per_sec": 371.2
+    "median_throughput_tokens_per_sec": 316.1
   },
   {
     "name": "Apple M1",

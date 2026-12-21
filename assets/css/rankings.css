@@ -781,3 +781,34 @@
   font-size: 0.7rem;
   opacity: 0.72;
 }
+.lb-stab.is-empty {
+  opacity: 0.72;
+}
+.lb-stab.is-empty.active {
+  opacity: 1;
+}
+.lb-stab-cnt {
+  font-size: 0.66rem;
+  padding: 0.02rem 0.32rem;
+  border-radius: 999px;
+  border: 1px dashed var(--border);
+  color: var(--fg-faint);
+}
+.lb-track-pill.is-empty {
+  opacity: 0.68;
+}
+.lb-track-pill.is-empty.active {
+  opacity: 1;
+}
+.rk-empty-cmd {
+  display: inline-block;
+  margin: 0.6rem auto 0.9rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--fg-strong);
+  font-size: 0.8rem;
+  max-width: 100%;
+  overflow-x: auto;
+}

@@ -87,6 +87,16 @@
   border-color: var(--accent);
   color: var(--on-accent);
 }
+.rf-pill.is-empty {
+  opacity: 0.68;
+}
+.rf-pill.is-empty.active {
+  opacity: 1;
+}
+.rf-pill-cnt {
+  font-size: 0.68rem;
+  opacity: 0.68;
+}
 .rf-hw-inputs {
   display: flex;
   flex-wrap: wrap;
