@@ -1,0 +1,8 @@
+{
+  "subset_score": 0.65,
+  "baseline_delta": null,
+  "valid": true,
+  "framework": "vLLM-0.35-FA3",
+  "precision": "BF16",
+  "notes": "Integrated accuracy check \u2014 used same vLLM-0.35-FA3 instance as benchmark."
+}
