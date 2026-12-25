@@ -1,0 +1,214 @@
+{
+  "schema_version": "1.0",
+  "suite_id": "suite_I",
+  "implementation_id": "other_openai_endpoint_1ca16e26",
+  "chip": {
+    "name": "NVIDIA A800-SXM4-80GB",
+    "vendor": "NVIDIA",
+    "count": 1,
+    "card_count": 1,
+    "dies_per_card": 1,
+    "memory_gb": 80.0,
+    "interconnect_intra_node": null,
+    "interconnect_inter_node": null
+  },
+  "environment": {
+    "collected_at": "2026-12-24T21:58:38.275314+00:00",
+    "accelerators": [
+      {
+        "index": 0,
+        "name": "NVIDIA A800-SXM4-80GB",
+        "vendor": "NVIDIA",
+        "memory_gb": 80.0,
+        "driver_version": "580.126.09",
+        "firmware_version": null,
+        "compute_capability": "8.0",
+        "supports_bf16": true
+      }
+    ],
+    "accelerator_platform": "nvidia",
+    "accelerator_topology": "\tGPU0\tNIC0\tNIC1\tCPU Affinity\tNUMA Affinity\tGPU NUMA ID\nGPU0\t X \tNODE\tNODE\t36-71,108-143\t1\t\tN/A\nNIC0\tNODE\t X \tPIX\t\t\t\t\nNIC1\tNODE\tPIX\t X \t\t\t\t\n\nLegend:\n\n  X    = Self\n  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)\n  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node\n  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)\n  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)\n  PIX  = Connection traversing at most a single PCIe bridge\n  NV#  = Connection traversing a bonded set of # NVLinks\n\nNIC Legend:\n\n  NIC0: mlx5_0\n  NIC1: mlx5_1\n\n",
+    "intra_node_interconnect": null,
+    "cpu": {
+      "model": "Intel(R) Xeon(R) Platinum 8374C CPU @ 2.70GHz",
+      "physical_cores": 72,
+      "logical_cores": 144,
+      "numa_nodes": 2
+    },
+    "system_memory_gb": 1007.5,
+    "pcie_generation": "PCIe Gen 4",
+    "cpu_accelerator_bandwidth_gbs": null,
+    "network_interfaces": [
+      {
+        "name": "mlx5_0",
+        "type": "InfiniBand/RoCE",
+        "bandwidth_gbps": null
+      },
+      {
+        "name": "mlx5_1",
+        "type": "InfiniBand/RoCE",
+        "bandwidth_gbps": null
+      }
+    ],
+    "os": "Ubuntu 22.04.5 LTS",
+    "python_version": "3.12.3",
+    "kernel_version": "5.15.0-78-generic",
+    "runtime_version": "CUDA 13.0",
+    "pytorch_version": "2.12.1+cu130"
+  },
+  "software": {
+    "framework": "LMDeploy-0.18-Qwen3VL",
+    "framework_version": "http-v1",
+    "driver_version": "580.126.09",
+    "runtime_version": "CUDA 13.0",
+    "os": "Ubuntu 22.04.5 LTS",
+    "python_version": "3.12.3"
+  },
+  "model": {
+    "model_id": "Qwen/Qwen3-VL-8B-Instruct",
+    "model_revision": "main",
+    "model_name": "Qwen/Qwen3-VL-8B-Instruct",
+    "model_note": null,
+    "model_source": "local",
+    "architecture": "dense",
+    "parameter_count_b": 8.0,
+    "precision": "BF16",
+    "effective_dtype": null,
+    "quantization_method": null,
+    "model_format": "HuggingFace original"
+  },
+  "task": {
+    "scenario": "online",
+    "num_runs": 3,
+    "warmup_runs": 1,
+    "parallelism": {
+      "tensor_parallel_size": 1,
+      "pipeline_parallel_size": 1,
+      "expert_parallel_size": 1,
+      "data_parallel_size": 1
+    },
+    "extra_config": null,
+    "modality": "multimodal",
+    "deployment_topology": "colocated",
+    "topology_detail": null,
+    "runtime_metrics": null
+  },
+  "metrics": {
+    "online": {
+      "sla_ttft_ms": 500,
+      "sla_tpot_ms": 50.0,
+      "max_valid_qps": 0.0,
+      "max_joint_sla_qps": 0.0,
+      "results_by_qps": [
+        {
+          "target_qps": 2,
+          "achieved_qps": 2.0,
+          "ttft_ms_p50": 244.55,
+          "ttft_ms_p90": 598.16,
+          "ttft_ms_p99": 871.38,
+          "tpot_ms_p50": 15.14,
+          "tpot_ms_p90": 22.94,
+          "tpot_ms_p99": 31.43,
+          "elapsed_seconds_median": 34.5,
+          "sla_met": false,
+          "joint_sla_met": false,
+          "goodput_tokens_per_sec": 523.7,
+          "power_watts_avg": 303.39,
+          "power_watts_peak": 454.8,
+          "ttft_ms_p99_reliability": {
+            "n": 3,
+            "mean": 854.31,
+            "std": 164.94,
+            "cv_pct": 19.31,
+            "stability": "high-variance",
+            "runs": [
+              792.5,
+              729.2,
+              1041.22
+            ]
+          }
+        },
+        {
+          "target_qps": 8,
+          "achieved_qps": 8.0,
+          "ttft_ms_p50": 424.27,
+          "ttft_ms_p90": 2140.59,
+          "ttft_ms_p99": 2921.58,
+          "tpot_ms_p50": 27.55,
+          "tpot_ms_p90": 38.71,
+          "tpot_ms_p99": 46.2,
+          "elapsed_seconds_median": 18.7,
+          "sla_met": false,
+          "joint_sla_met": false,
+          "goodput_tokens_per_sec": 624.62,
+          "power_watts_avg": 318.74,
+          "power_watts_peak": 475.0,
+          "ttft_ms_p99_reliability": {
+            "n": 3,
+            "mean": 2431.24,
+            "std": 875.01,
+            "cv_pct": 35.99,
+            "stability": "high-variance",
+            "runs": [
+              2937.05,
+              2935.8,
+              1420.86
+            ]
+          }
+        },
+        {
+          "target_qps": 20,
+          "achieved_qps": 20.0,
+          "ttft_ms_p50": 4908.5,
+          "ttft_ms_p90": 6657.58,
+          "ttft_ms_p99": 7393.37,
+          "tpot_ms_p50": 19.93,
+          "tpot_ms_p90": 36.94,
+          "tpot_ms_p99": 50.15,
+          "elapsed_seconds_median": 16.1,
+          "sla_met": false,
+          "joint_sla_met": false,
+          "goodput_tokens_per_sec": 63.69,
+          "power_watts_avg": 309.94,
+          "power_watts_peak": 439.3,
+          "ttft_ms_p99_reliability": {
+            "n": 3,
+            "mean": 6174.82,
+            "std": 1162.74,
+            "cv_pct": 18.83,
+            "stability": "high-variance",
+            "runs": [
+              7404.91,
+              6025.72,
+              5093.82
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "accuracy": {
+    "subset_score": null,
+    "baseline_delta": null,
+    "valid": false,
+    "notes": "Run --scenario accuracy to check model accuracy."
+  },
+  "meta": {
+    "submitted_by": "JuhaoLiang1997",
+    "submission_type": "individual",
+    "date": "2026-12-25",
+    "time": "06:06:15",
+    "run_id": "ba407826",
+    "run_name": "nvidia_a800_sxm4_80gbx1_suite_I_other_openai_endpoint_1ca16e26_ba407826",
+    "flagged": null,
+    "reproduce_script": "runners/other_openai_endpoint_1ca16e26/runner.py",
+    "env_info_file": "../env_info.json",
+    "log_file": "run.log",
+    "samples_file": "samples.jsonl",
+    "notes": null,
+    "benchmark_start_time": "2026-12-24T22:02:17.824847+00:00",
+    "benchmark_end_time": "2026-12-24T22:06:15.651356+00:00",
+    "benchmark_elapsed_minutes": 4.0,
+    "model_load_seconds": 0.0
+  }
+}

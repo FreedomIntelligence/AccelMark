@@ -1,0 +1,8 @@
+{
+  "subset_score": 0.33,
+  "baseline_delta": null,
+  "valid": true,
+  "framework": "LMDeploy-0.18-TurboMind",
+  "precision": "BF16",
+  "notes": "Integrated accuracy check \u2014 used same LMDeploy-0.18-TurboMind instance as benchmark."
+}

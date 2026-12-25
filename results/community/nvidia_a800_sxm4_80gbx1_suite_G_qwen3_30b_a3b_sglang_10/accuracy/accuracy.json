@@ -1,0 +1,8 @@
+{
+  "subset_score": 0.68,
+  "baseline_delta": null,
+  "valid": true,
+  "framework": "SGLang-1.0-MoE",
+  "precision": "BF16",
+  "notes": "Integrated accuracy check \u2014 used same SGLang-1.0-MoE instance as benchmark."
+}
