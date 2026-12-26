@@ -1,0 +1,5 @@
+# Use the vendor image's installed torch / torch_gcu / vllm / vllm_gcu.
+# Benchmark-only dependencies, aligned with existing AccelMark runners.
+jsonschema==4.26.0
+psutil==7.2.2
+tqdm==4.67.3
