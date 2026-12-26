@@ -1,28 +1,28 @@
 {
   "schema_version": "1.0",
-  "dataset_version": "2026.12.25",
-  "generated_at": "2026-12-25T01:41:04Z",
+  "dataset_version": "2026.12.26",
+  "generated_at": "2026-12-26T08:01:37Z",
   "license": "CC-BY-4.0",
   "repository": "https://github.com/FreedomIntelligence/AccelMark",
   "leaderboard_url": "https://freedomintelligence.github.io/AccelMark/",
   "counts": {
-    "submissions": 219,
+    "submissions": 240,
     "chips": 28,
     "suites": 9,
     "verified": 97
   },
   "files": {
     "chips.json": {
-      "bytes": 4589,
-      "sha256": "2257719a6125e119bd70641d1be4bafeef17abea4ad39e98592686031f0b79a8"
+      "bytes": 4590,
+      "sha256": "27cf88eeb3ef4725763c5720c59ce886d47a8e9c2a6656f09bf209cb39f4cfa2"
     },
     "index.json": {
-      "bytes": 29835,
-      "sha256": "835c68953528ec260e7b5fad456111df1ae2093fc0fdde0f786f75ea1666e931"
+      "bytes": 30669,
+      "sha256": "b19c9bcb2f740ee253a85920f76d4b75a3a346d34db1e527b08a1eab1bff2776"
     },
     "rank.json": {
-      "bytes": 136432,
-      "sha256": "61dcd244e41141489cf1b0fce82d79ac5ca8accece57dd313fa3c664cd7781d2"
+      "bytes": 150150,
+      "sha256": "18bb6c668a74fcf865e52091e24957ce1594b422ce35a39db533e78c5c511ef2"
     },
     "suites.json": {
       "bytes": 5280,
