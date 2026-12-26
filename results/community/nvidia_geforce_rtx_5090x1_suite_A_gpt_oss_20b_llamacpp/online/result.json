@@ -1,0 +1,214 @@
+{
+  "schema_version": "1.0",
+  "suite_id": "suite_A_gpt_oss_20b",
+  "implementation_id": "other_openai_endpoint_1ca16e26",
+  "chip": {
+    "name": "NVIDIA GeForce RTX 5090",
+    "vendor": "NVIDIA",
+    "count": 1,
+    "card_count": 1,
+    "dies_per_card": 1,
+    "memory_gb": 31.8,
+    "interconnect_intra_node": null,
+    "interconnect_inter_node": null
+  },
+  "environment": {
+    "collected_at": "2026-12-26T05:19:56.657265+00:00",
+    "accelerators": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 5090",
+        "vendor": "NVIDIA",
+        "memory_gb": 31.8,
+        "driver_version": "595.71.05",
+        "firmware_version": null,
+        "compute_capability": "12.0",
+        "supports_bf16": true
+      }
+    ],
+    "accelerator_platform": "nvidia",
+    "accelerator_topology": "\tGPU0\tNIC0\tNIC1\tCPU Affinity\tNUMA Affinity\tGPU NUMA ID\nGPU0\t X \tNODE\tNODE\t0-51,104-155\t0\t\tN/A\nNIC0\tNODE\t X \tPIX\t\t\t\t\nNIC1\tNODE\tPIX\t X \t\t\t\t\n\nLegend:\n\n  X    = Self\n  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)\n  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node\n  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)\n  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)\n  PIX  = Connection traversing at most a single PCIe bridge\n  NV#  = Connection traversing a bonded set of # NVLinks\n\nNIC Legend:\n\n  NIC0: mlx5_0\n  NIC1: mlx5_1\n\n",
+    "intra_node_interconnect": null,
+    "cpu": {
+      "model": "Intel(R) Xeon(R) Platinum 8470Q",
+      "physical_cores": 104,
+      "logical_cores": 208,
+      "numa_nodes": 2
+    },
+    "system_memory_gb": 754.5,
+    "pcie_generation": "PCIe Gen 5",
+    "cpu_accelerator_bandwidth_gbs": null,
+    "network_interfaces": [
+      {
+        "name": "mlx5_0",
+        "type": "InfiniBand/RoCE",
+        "bandwidth_gbps": null
+      },
+      {
+        "name": "mlx5_1",
+        "type": "InfiniBand/RoCE",
+        "bandwidth_gbps": null
+      }
+    ],
+    "os": "Ubuntu 22.04.5 LTS",
+    "python_version": "3.12.3",
+    "kernel_version": "5.15.0-119-generic",
+    "runtime_version": "CUDA 13.0",
+    "pytorch_version": "2.12.1+cu130"
+  },
+  "software": {
+    "framework": "llama.cpp-MXFP4-5090",
+    "framework_version": "http-v1",
+    "driver_version": "595.71.05",
+    "runtime_version": "CUDA 13.0",
+    "os": "Ubuntu 22.04.5 LTS",
+    "python_version": "3.12.3"
+  },
+  "model": {
+    "model_id": "openai/gpt-oss-20b",
+    "model_revision": "main",
+    "model_name": "openai/gpt-oss-20b",
+    "model_note": null,
+    "model_source": "local",
+    "architecture": "dense",
+    "parameter_count_b": 20.0,
+    "precision": "BF16",
+    "effective_dtype": null,
+    "quantization_method": null,
+    "model_format": "HuggingFace original"
+  },
+  "task": {
+    "scenario": "online",
+    "num_runs": 3,
+    "warmup_runs": 1,
+    "parallelism": {
+      "tensor_parallel_size": 1,
+      "pipeline_parallel_size": 1,
+      "expert_parallel_size": 1,
+      "data_parallel_size": 1
+    },
+    "extra_config": null,
+    "modality": null,
+    "deployment_topology": "colocated",
+    "topology_detail": null,
+    "runtime_metrics": null
+  },
+  "metrics": {
+    "online": {
+      "sla_ttft_ms": 500,
+      "sla_tpot_ms": 50.0,
+      "max_valid_qps": 0.0,
+      "max_joint_sla_qps": 0.0,
+      "results_by_qps": [
+        {
+          "target_qps": 5,
+          "achieved_qps": 5.0,
+          "ttft_ms_p50": 28859.7,
+          "ttft_ms_p90": 57341.87,
+          "ttft_ms_p99": 64037.86,
+          "tpot_ms_p50": 35.35,
+          "tpot_ms_p90": 39.13,
+          "tpot_ms_p99": 40.64,
+          "elapsed_seconds_median": 141.9,
+          "sla_met": false,
+          "joint_sla_met": false,
+          "goodput_tokens_per_sec": 102.14,
+          "power_watts_avg": 259.87,
+          "power_watts_peak": 439.0,
+          "ttft_ms_p99_reliability": {
+            "n": 3,
+            "mean": 61797.19,
+            "std": 4037.23,
+            "cv_pct": 6.53,
+            "stability": "noisy",
+            "runs": [
+              64050.49,
+              64204.84,
+              57136.25
+            ]
+          }
+        },
+        {
+          "target_qps": 25,
+          "achieved_qps": 25.0,
+          "ttft_ms_p50": 55274.77,
+          "ttft_ms_p90": 107339.57,
+          "ttft_ms_p99": 115935.96,
+          "tpot_ms_p50": 37.67,
+          "tpot_ms_p90": 39.77,
+          "tpot_ms_p99": 44.47,
+          "elapsed_seconds_median": 147.8,
+          "sla_met": false,
+          "joint_sla_met": false,
+          "goodput_tokens_per_sec": 80.02,
+          "power_watts_avg": 235.82,
+          "power_watts_peak": 429.1,
+          "ttft_ms_p99_reliability": {
+            "n": 3,
+            "mean": 115302.04,
+            "std": 955.03,
+            "cv_pct": 0.83,
+            "stability": "stable",
+            "runs": [
+              114613.68,
+              116392.34,
+              114900.09
+            ]
+          }
+        },
+        {
+          "target_qps": 100,
+          "achieved_qps": 100.0,
+          "ttft_ms_p50": 57363.76,
+          "ttft_ms_p90": 111303.42,
+          "ttft_ms_p99": 120651.64,
+          "tpot_ms_p50": 35.86,
+          "tpot_ms_p90": 38.3,
+          "tpot_ms_p99": 45.44,
+          "elapsed_seconds_median": 142.3,
+          "sla_met": false,
+          "joint_sla_met": false,
+          "goodput_tokens_per_sec": 2.71,
+          "power_watts_avg": 242.27,
+          "power_watts_peak": 420.8,
+          "ttft_ms_p99_reliability": {
+            "n": 3,
+            "mean": 120159.64,
+            "std": 1465.26,
+            "cv_pct": 1.22,
+            "stability": "stable",
+            "runs": [
+              118519.49,
+              120619.97,
+              121339.45
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "accuracy": {
+    "subset_score": null,
+    "baseline_delta": null,
+    "valid": false,
+    "notes": "Run --scenario accuracy to check model accuracy."
+  },
+  "meta": {
+    "submitted_by": "JuhaoLiang1997",
+    "submission_type": "individual",
+    "date": "2026-12-26",
+    "time": "13:52:31",
+    "run_id": "c99be779",
+    "run_name": "nvidia_geforce_rtx_5090x1_suite_A_gpt_oss_20b_other_openai_endpoint_1ca16e26_c99be779",
+    "flagged": null,
+    "reproduce_script": "runners/other_openai_endpoint_1ca16e26/runner.py",
+    "env_info_file": "../env_info.json",
+    "log_file": "run.log",
+    "samples_file": "samples.jsonl",
+    "notes": null,
+    "benchmark_start_time": "2026-12-26T05:30:34.760990+00:00",
+    "benchmark_end_time": "2026-12-26T05:52:31.813598+00:00",
+    "benchmark_elapsed_minutes": 22.0,
+    "model_load_seconds": 0.0
+  }
+}

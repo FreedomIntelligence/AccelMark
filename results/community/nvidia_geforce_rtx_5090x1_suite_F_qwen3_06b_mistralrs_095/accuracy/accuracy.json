@@ -1,0 +1,8 @@
+{
+  "subset_score": 0.4,
+  "baseline_delta": 0.11,
+  "valid": true,
+  "framework": "Mistral.rs-0.9.5-SM120",
+  "precision": "BF16",
+  "notes": "Integrated accuracy check \u2014 used same Mistral.rs-0.9.5-SM120 instance as benchmark."
+}

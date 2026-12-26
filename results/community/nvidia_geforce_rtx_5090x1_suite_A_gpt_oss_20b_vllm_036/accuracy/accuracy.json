@@ -1,0 +1,8 @@
+{
+  "subset_score": 0.68,
+  "baseline_delta": null,
+  "valid": true,
+  "framework": "vLLM-0.36-MXFP4",
+  "precision": "BF16",
+  "notes": "Integrated accuracy check \u2014 used same vLLM-0.36-MXFP4 instance as benchmark."
+}
