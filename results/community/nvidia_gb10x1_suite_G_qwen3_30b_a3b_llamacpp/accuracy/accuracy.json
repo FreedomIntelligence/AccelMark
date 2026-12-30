@@ -1,0 +1,8 @@
+{
+  "subset_score": 0.68,
+  "baseline_delta": null,
+  "valid": true,
+  "framework": "llama.cpp-CUDA13-GB10",
+  "precision": "BF16",
+  "notes": "Integrated accuracy check \u2014 used same llama.cpp-CUDA13-GB10 instance as benchmark."
+}

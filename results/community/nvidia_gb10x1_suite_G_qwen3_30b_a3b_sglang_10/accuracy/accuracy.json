@@ -1,0 +1,8 @@
+{
+  "subset_score": 0.69,
+  "baseline_delta": null,
+  "valid": true,
+  "framework": "SGLang-1.0-GB10",
+  "precision": "BF16",
+  "notes": "Integrated accuracy check \u2014 used same SGLang-1.0-GB10 instance as benchmark."
+}

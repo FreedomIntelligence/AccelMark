@@ -1,0 +1,8 @@
+{
+  "subset_score": 0.42,
+  "baseline_delta": 0.13,
+  "valid": true,
+  "framework": "Transformers-5.27-CB",
+  "precision": "BF16",
+  "notes": "Integrated accuracy check \u2014 used same Transformers-5.27-CB instance as benchmark."
+}

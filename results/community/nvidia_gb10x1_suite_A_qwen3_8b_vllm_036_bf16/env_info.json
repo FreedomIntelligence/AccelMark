@@ -1,0 +1,33 @@
+{
+  "collected_at": "2026-12-29T08:51:30.975909+00:00",
+  "accelerators": [
+    {
+      "index": 0,
+      "name": "NVIDIA GB10",
+      "vendor": "NVIDIA",
+      "memory_gb": 121.6,
+      "driver_version": "580.178.04",
+      "firmware_version": null,
+      "compute_capability": "12.1",
+      "supports_bf16": true
+    }
+  ],
+  "accelerator_platform": "nvidia",
+  "accelerator_topology": "\tGPU0\tCPU Affinity\tNUMA Affinity\tGPU NUMA ID\nGPU0\t X \t0-19\t0\t\tN/A\n\nLegend:\n\n  X    = Self\n  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)\n  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node\n  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)\n  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)\n  PIX  = Connection traversing at most a single PCIe bridge\n  NV#  = Connection traversing a bonded set of # NVLinks\n",
+  "intra_node_interconnect": null,
+  "cpu": {
+    "model": "Cortex-X925",
+    "physical_cores": 20,
+    "logical_cores": 20,
+    "numa_nodes": 1
+  },
+  "system_memory_gb": 121.6,
+  "pcie_generation": "PCIe Gen 1",
+  "cpu_accelerator_bandwidth_gbs": null,
+  "network_interfaces": null,
+  "os": "Ubuntu 24.04.4 LTS",
+  "python_version": "3.12.16",
+  "kernel_version": "7.0.0-1019-nvidia",
+  "runtime_version": "CUDA 13.0",
+  "pytorch_version": "2.14.1+cu130"
+}

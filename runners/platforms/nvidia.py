@@ -13,6 +13,46 @@ VENDOR_LABEL = "NVIDIA"
 PRIORITY = 10
 
 
+_MISSING_TOKENS = {"", "[n/a]", "n/a", "[not supported]", "[unknown]"}
+
+
+def _read_proc_meminfo_gb() -> float | None:
+    try:
+        with open("/proc/meminfo", encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("MemTotal:"):
+                    parts = line.split()
+                    if len(parts) >= 2 and parts[1].isdigit():
+                        return round(int(parts[1]) / (1024 ** 2), 1)
+    except Exception:
+        pass
+    return None
+
+
+def _parse_memory_gb(mem_str: str, gpu_index: int) -> float | None:
+    """Parse nvidia-smi memory.total (MiB), falling back for unified-memory SoCs (e.g. GB10)."""
+    cleaned = (mem_str or "").strip()
+    if cleaned.lower() not in _MISSING_TOKENS:
+        try:
+            val_mib = float(cleaned)
+            if val_mib > 0:
+                return round(val_mib / 1024, 1)
+        except ValueError:
+            pass
+
+    try:
+        import torch
+
+        if torch.cuda.is_available():
+            total_bytes = int(torch.cuda.get_device_properties(gpu_index).total_memory)
+            if total_bytes > 0:
+                return round(total_bytes / (1024 ** 3), 1)
+    except Exception:
+        pass
+
+    return _read_proc_meminfo_gb()
+
+
 def collect() -> list[dict]:
     try:
         out = subprocess.check_output(
@@ -27,22 +67,34 @@ def collect() -> list[dict]:
         return []
 
     accelerators: list[dict] = []
-    for line in out.strip().splitlines():
-        idx, name, mem, driver, compute_cap = [x.strip() for x in line.split(",")]
+    for raw_line in out.strip().splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        parts = [x.strip() for x in line.split(",")]
+        if len(parts) < 5:
+            continue
+        idx_s, name, mem, driver, compute_cap = parts[:5]
         try:
-            cc_float = float(compute_cap) if compute_cap else 0.0
+            idx = int(idx_s)
+        except ValueError:
+            continue
+        driver_val = None if driver.lower() in _MISSING_TOKENS else driver
+        cc_val = None if compute_cap.lower() in _MISSING_TOKENS else compute_cap
+        try:
+            cc_float = float(cc_val) if cc_val else 0.0
             supports_bf16 = cc_float >= 8.0
         except (ValueError, TypeError):
             supports_bf16 = True
         accelerators.append(
             {
-                "index": int(idx),
+                "index": idx,
                 "name": name,
                 "vendor": VENDOR_LABEL,
-                "memory_gb": round(float(mem) / 1024, 1),
-                "driver_version": driver,
+                "memory_gb": _parse_memory_gb(mem, idx),
+                "driver_version": driver_val,
                 "firmware_version": None,
-                "compute_capability": compute_cap,
+                "compute_capability": cc_val,
                 "supports_bf16": supports_bf16,
             }
         )

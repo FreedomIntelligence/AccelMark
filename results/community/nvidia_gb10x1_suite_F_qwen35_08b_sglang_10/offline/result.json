@@ -1,0 +1,190 @@
+{
+  "schema_version": "1.0",
+  "suite_id": "suite_F_qwen35_08b",
+  "implementation_id": "other_openai_endpoint_1ca16e26",
+  "chip": {
+    "name": "NVIDIA GB10",
+    "vendor": "NVIDIA",
+    "count": 1,
+    "card_count": 1,
+    "dies_per_card": 1,
+    "memory_gb": 121.6,
+    "interconnect_intra_node": null,
+    "interconnect_inter_node": null
+  },
+  "environment": {
+    "collected_at": "2026-12-28T12:48:38.695690+00:00",
+    "accelerators": [
+      {
+        "index": 0,
+        "name": "NVIDIA GB10",
+        "vendor": "NVIDIA",
+        "memory_gb": 121.6,
+        "driver_version": "580.178.04",
+        "firmware_version": null,
+        "compute_capability": "12.1",
+        "supports_bf16": true
+      }
+    ],
+    "accelerator_platform": "nvidia",
+    "accelerator_topology": "\tGPU0\tCPU Affinity\tNUMA Affinity\tGPU NUMA ID\nGPU0\t X \t0-19\t0\t\tN/A\n\nLegend:\n\n  X    = Self\n  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)\n  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node\n  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)\n  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)\n  PIX  = Connection traversing at most a single PCIe bridge\n  NV#  = Connection traversing a bonded set of # NVLinks\n",
+    "intra_node_interconnect": null,
+    "cpu": {
+      "model": "Cortex-X925",
+      "physical_cores": 20,
+      "logical_cores": 20,
+      "numa_nodes": 1
+    },
+    "system_memory_gb": 121.6,
+    "pcie_generation": "PCIe Gen 1",
+    "cpu_accelerator_bandwidth_gbs": null,
+    "network_interfaces": null,
+    "os": "Ubuntu 24.04.4 LTS",
+    "python_version": "3.12.16",
+    "kernel_version": "7.0.0-1019-nvidia",
+    "runtime_version": "CUDA 13.0",
+    "pytorch_version": "2.14.1+cu130"
+  },
+  "software": {
+    "framework": "SGLang-1.0-GB10",
+    "framework_version": "http-v1",
+    "driver_version": "580.178.04",
+    "runtime_version": "CUDA 13.0",
+    "os": "Ubuntu 24.04.4 LTS",
+    "python_version": "3.12.16"
+  },
+  "model": {
+    "model_id": "Qwen/Qwen3.5-0.8B",
+    "model_revision": "main",
+    "model_name": "Qwen/Qwen3.5-0.8B",
+    "model_note": null,
+    "model_source": "local",
+    "architecture": "dense",
+    "parameter_count_b": 0.8,
+    "precision": "BF16",
+    "effective_dtype": null,
+    "quantization_method": null,
+    "model_format": "HuggingFace original"
+  },
+  "task": {
+    "scenario": "offline",
+    "num_runs": 3,
+    "warmup_runs": 1,
+    "parallelism": {
+      "tensor_parallel_size": 1,
+      "pipeline_parallel_size": 1,
+      "expert_parallel_size": 1,
+      "data_parallel_size": 1
+    },
+    "extra_config": null,
+    "modality": null,
+    "deployment_topology": "colocated",
+    "topology_detail": null,
+    "runtime_metrics": null
+  },
+  "metrics": {
+    "offline": {
+      "results_by_concurrency": [
+        {
+          "client_concurrency": 4,
+          "throughput_tokens_per_sec": 2743.81,
+          "throughput_tokens_per_sec_per_chip": 2743.81,
+          "throughput_tokens_per_sec_total": 3215.44,
+          "elapsed_seconds_median": 31.6,
+          "peak_memory_gb": null,
+          "power_watts_avg": 25.54,
+          "power_watts_peak": 27.7,
+          "oom": false,
+          "throughput_tokens_per_sec_reliability": {
+            "n": 3,
+            "mean": 2737.6,
+            "std": 40.91,
+            "cv_pct": 1.49,
+            "stability": "stable",
+            "runs": [
+              2693.93,
+              2743.81,
+              2775.05
+            ]
+          },
+          "_throughput_note": "output_only",
+          "_concurrency_note": "client_concurrency is the number of requests sent simultaneously. The inference engine batches internally; this does not directly set engine parameters like max_num_seqs."
+        },
+        {
+          "client_concurrency": 16,
+          "throughput_tokens_per_sec": 2743.42,
+          "throughput_tokens_per_sec_per_chip": 2743.42,
+          "throughput_tokens_per_sec_total": 3213.32,
+          "elapsed_seconds_median": 31.6,
+          "peak_memory_gb": null,
+          "power_watts_avg": 25.65,
+          "power_watts_peak": 26.8,
+          "oom": false,
+          "throughput_tokens_per_sec_reliability": {
+            "n": 3,
+            "mean": 2743.67,
+            "std": 12.2,
+            "cv_pct": 0.44,
+            "stability": "stable",
+            "runs": [
+              2756.0,
+              2731.6,
+              2743.42
+            ]
+          },
+          "_throughput_note": "output_only",
+          "_concurrency_note": "client_concurrency is the number of requests sent simultaneously. The inference engine batches internally; this does not directly set engine parameters like max_num_seqs."
+        },
+        {
+          "client_concurrency": 64,
+          "throughput_tokens_per_sec": 2758.01,
+          "throughput_tokens_per_sec_per_chip": 2758.01,
+          "throughput_tokens_per_sec_total": 3225.18,
+          "elapsed_seconds_median": 31.7,
+          "peak_memory_gb": null,
+          "power_watts_avg": 25.85,
+          "power_watts_peak": 27.2,
+          "oom": false,
+          "throughput_tokens_per_sec_reliability": {
+            "n": 3,
+            "mean": 2760.57,
+            "std": 9.15,
+            "cv_pct": 0.33,
+            "stability": "stable",
+            "runs": [
+              2770.73,
+              2752.97,
+              2758.01
+            ]
+          },
+          "_throughput_note": "output_only",
+          "_concurrency_note": "client_concurrency is the number of requests sent simultaneously. The inference engine batches internally; this does not directly set engine parameters like max_num_seqs."
+        }
+      ]
+    }
+  },
+  "accuracy": {
+    "subset_score": null,
+    "baseline_delta": null,
+    "valid": false,
+    "notes": "Run --scenario accuracy to check model accuracy."
+  },
+  "meta": {
+    "submitted_by": "JuhaoLiang1997",
+    "submission_type": "individual",
+    "date": "2026-12-28",
+    "time": "12:55:17",
+    "run_id": "e1c8de47",
+    "run_name": "nvidia_gb10x1_suite_F_qwen35_08b_other_openai_endpoint_1ca16e26_e1c8de47",
+    "flagged": null,
+    "reproduce_script": "runners/other_openai_endpoint_1ca16e26/runner.py",
+    "env_info_file": "../env_info.json",
+    "log_file": "run.log",
+    "samples_file": "samples.jsonl",
+    "notes": null,
+    "benchmark_start_time": "2026-12-28T12:48:55.423622+00:00",
+    "benchmark_end_time": "2026-12-28T12:55:17.728266+00:00",
+    "benchmark_elapsed_minutes": 6.4,
+    "model_load_seconds": 0.0
+  }
+}

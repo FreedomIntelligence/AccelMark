@@ -1,0 +1,8 @@
+{
+  "subset_score": 0.41,
+  "baseline_delta": 0.12,
+  "valid": true,
+  "framework": "Ollama-0.40-GGML",
+  "precision": "BF16",
+  "notes": "Integrated accuracy check \u2014 used same Ollama-0.40-GGML instance as benchmark."
+}

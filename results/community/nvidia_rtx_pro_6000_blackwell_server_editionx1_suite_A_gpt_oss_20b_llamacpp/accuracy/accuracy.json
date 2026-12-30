@@ -1,0 +1,8 @@
+{
+  "subset_score": 0.73,
+  "baseline_delta": null,
+  "valid": true,
+  "framework": "llama.cpp-MXFP4-PRO6000",
+  "precision": "BF16",
+  "notes": "Integrated accuracy check \u2014 used same llama.cpp-MXFP4-PRO6000 instance as benchmark."
+}

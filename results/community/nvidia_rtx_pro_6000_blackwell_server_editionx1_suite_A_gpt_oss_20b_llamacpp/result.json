@@ -1,0 +1,297 @@
+{
+  "schema_version": "1.0",
+  "suite_id": "suite_A_gpt_oss_20b",
+  "implementation_id": "other_openai_endpoint_1ca16e26",
+  "chip": {
+    "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "vendor": "NVIDIA",
+    "count": 1,
+    "card_count": 1,
+    "dies_per_card": 1,
+    "memory_gb": 95.6,
+    "interconnect_intra_node": null,
+    "interconnect_inter_node": null
+  },
+  "environment": {
+    "collected_at": "2026-12-29T19:08:36.160727+00:00",
+    "accelerators": [
+      {
+        "index": 0,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+        "vendor": "NVIDIA",
+        "memory_gb": 95.6,
+        "driver_version": "580.95.05",
+        "firmware_version": null,
+        "compute_capability": "12.0",
+        "supports_bf16": true
+      }
+    ],
+    "accelerator_platform": "nvidia",
+    "accelerator_topology": "\tGPU0\tCPU Affinity\tNUMA Affinity\tGPU NUMA ID\nGPU0\t X \t0-51,104-155\t0\t\tN/A\n\nLegend:\n\n  X    = Self\n  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)\n  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node\n  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)\n  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)\n  PIX  = Connection traversing at most a single PCIe bridge\n  NV#  = Connection traversing a bonded set of # NVLinks\n",
+    "intra_node_interconnect": null,
+    "cpu": {
+      "model": "Intel(R) Xeon(R) Platinum 8470Q",
+      "physical_cores": 104,
+      "logical_cores": 208,
+      "numa_nodes": 2
+    },
+    "system_memory_gb": 1007.5,
+    "pcie_generation": "PCIe Gen 5",
+    "cpu_accelerator_bandwidth_gbs": null,
+    "network_interfaces": null,
+    "os": "Ubuntu 22.04.5 LTS",
+    "python_version": "3.12.3",
+    "kernel_version": "5.15.0-78-generic",
+    "runtime_version": "CUDA 13.0",
+    "pytorch_version": "2.12.1+cu130"
+  },
+  "software": {
+    "framework": "llama.cpp-MXFP4-PRO6000",
+    "framework_version": "http-v1",
+    "driver_version": "580.95.05",
+    "runtime_version": "CUDA 13.0",
+    "os": "Ubuntu 22.04.5 LTS",
+    "python_version": "3.12.3"
+  },
+  "model": {
+    "model_id": "openai/gpt-oss-20b",
+    "model_revision": "main",
+    "model_name": "openai/gpt-oss-20b",
+    "model_note": null,
+    "model_source": "local",
+    "architecture": "dense",
+    "parameter_count_b": 20.0,
+    "precision": "BF16",
+    "effective_dtype": null,
+    "quantization_method": null,
+    "model_format": "HuggingFace original"
+  },
+  "task": {
+    "scenarios_run": [
+      "offline",
+      "online"
+    ],
+    "parallelism": {
+      "tensor_parallel_size": 1,
+      "pipeline_parallel_size": 1,
+      "expert_parallel_size": 1,
+      "data_parallel_size": 1
+    },
+    "num_runs": 3,
+    "extra_config": null,
+    "deployment_topology": "colocated",
+    "topology_detail": null
+  },
+  "metrics": {
+    "derived": {
+      "tokens_per_sec_per_watt": 3.9338,
+      "tokens_per_joule": 3.9338,
+      "energy_joules": 9514.86,
+      "interactivity_tps": 45.21,
+      "max_joint_sla_qps": 0.0,
+      "online_goodput_tokens_per_sec": 176.97
+    },
+    "offline": {
+      "results_by_concurrency": [
+        {
+          "client_concurrency": 8,
+          "throughput_tokens_per_sec": 1110.68,
+          "throughput_tokens_per_sec_per_chip": 1110.68,
+          "throughput_tokens_per_sec_total": 1840.1,
+          "elapsed_seconds_median": 33.7,
+          "peak_memory_gb": null,
+          "power_watts_avg": 282.34,
+          "power_watts_peak": 328.6,
+          "oom": false,
+          "throughput_tokens_per_sec_reliability": {
+            "n": 3,
+            "mean": 1093.23,
+            "std": 31.51,
+            "cv_pct": 2.88,
+            "stability": "stable",
+            "runs": [
+              1112.15,
+              1056.85,
+              1110.68
+            ]
+          },
+          "_throughput_note": "output_only",
+          "_concurrency_note": "client_concurrency is the number of requests sent simultaneously. The inference engine batches internally; this does not directly set engine parameters like max_num_seqs."
+        },
+        {
+          "client_concurrency": 32,
+          "throughput_tokens_per_sec": 1032.58,
+          "throughput_tokens_per_sec_per_chip": 1032.58,
+          "throughput_tokens_per_sec_total": 1700.64,
+          "elapsed_seconds_median": 36.6,
+          "peak_memory_gb": null,
+          "power_watts_avg": 279.71,
+          "power_watts_peak": 332.8,
+          "oom": false,
+          "throughput_tokens_per_sec_reliability": {
+            "n": 3,
+            "mean": 1034.67,
+            "std": 7.79,
+            "cv_pct": 0.75,
+            "stability": "stable",
+            "runs": [
+              1028.14,
+              1032.58,
+              1043.3
+            ]
+          },
+          "_throughput_note": "output_only",
+          "_concurrency_note": "client_concurrency is the number of requests sent simultaneously. The inference engine batches internally; this does not directly set engine parameters like max_num_seqs."
+        },
+        {
+          "client_concurrency": 128,
+          "throughput_tokens_per_sec": 1052.86,
+          "throughput_tokens_per_sec_per_chip": 1052.86,
+          "throughput_tokens_per_sec_total": 1734.37,
+          "elapsed_seconds_median": 36.0,
+          "peak_memory_gb": null,
+          "power_watts_avg": 285.4,
+          "power_watts_peak": 337.0,
+          "oom": false,
+          "throughput_tokens_per_sec_reliability": {
+            "n": 3,
+            "mean": 1054.5,
+            "std": 9.21,
+            "cv_pct": 0.87,
+            "stability": "stable",
+            "runs": [
+              1046.21,
+              1052.86,
+              1064.41
+            ]
+          },
+          "_throughput_note": "output_only",
+          "_concurrency_note": "client_concurrency is the number of requests sent simultaneously. The inference engine batches internally; this does not directly set engine parameters like max_num_seqs."
+        }
+      ]
+    },
+    "online": {
+      "sla_ttft_ms": 500,
+      "sla_tpot_ms": 50.0,
+      "max_valid_qps": 0.0,
+      "max_joint_sla_qps": 0.0,
+      "results_by_qps": [
+        {
+          "target_qps": 5,
+          "achieved_qps": 5.0,
+          "ttft_ms_p50": 8053.52,
+          "ttft_ms_p90": 17406.6,
+          "ttft_ms_p99": 21713.24,
+          "tpot_ms_p50": 22.12,
+          "tpot_ms_p90": 24.71,
+          "tpot_ms_p99": 35.36,
+          "elapsed_seconds_median": 97.3,
+          "sla_met": false,
+          "joint_sla_met": false,
+          "goodput_tokens_per_sec": 176.97,
+          "power_watts_avg": 267.35,
+          "power_watts_peak": 352.0,
+          "ttft_ms_p99_reliability": {
+            "n": 3,
+            "mean": 17514.34,
+            "std": 4429.81,
+            "cv_pct": 25.29,
+            "stability": "high-variance",
+            "runs": [
+              17587.06,
+              21907.34,
+              13048.62
+            ]
+          }
+        },
+        {
+          "target_qps": 25,
+          "achieved_qps": 25.0,
+          "ttft_ms_p50": 31447.58,
+          "ttft_ms_p90": 61072.29,
+          "ttft_ms_p99": 67033.25,
+          "tpot_ms_p50": 22.8,
+          "tpot_ms_p90": 24.27,
+          "tpot_ms_p99": 35.16,
+          "elapsed_seconds_median": 95.1,
+          "sla_met": false,
+          "joint_sla_met": false,
+          "goodput_tokens_per_sec": 133.37,
+          "power_watts_avg": 256.91,
+          "power_watts_peak": 340.8,
+          "ttft_ms_p99_reliability": {
+            "n": 3,
+            "mean": 65929.32,
+            "std": 1525.52,
+            "cv_pct": 2.31,
+            "stability": "stable",
+            "runs": [
+              67680.79,
+              65216.26,
+              64890.91
+            ]
+          }
+        },
+        {
+          "target_qps": 100,
+          "achieved_qps": 100.0,
+          "ttft_ms_p50": 34392.71,
+          "ttft_ms_p90": 68449.72,
+          "ttft_ms_p99": 74026.87,
+          "tpot_ms_p50": 22.3,
+          "tpot_ms_p90": 25.4,
+          "tpot_ms_p99": 37.41,
+          "elapsed_seconds_median": 95.0,
+          "sla_met": false,
+          "joint_sla_met": false,
+          "goodput_tokens_per_sec": 53.09,
+          "power_watts_avg": 258.4,
+          "power_watts_peak": 352.8,
+          "ttft_ms_p99_reliability": {
+            "n": 3,
+            "mean": 73868.13,
+            "std": 687.22,
+            "cv_pct": 0.93,
+            "stability": "stable",
+            "runs": [
+              74256.44,
+              74273.29,
+              73074.65
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "accuracy": {
+    "subset_score": 0.73,
+    "baseline_delta": null,
+    "valid": true,
+    "framework": "llama.cpp-MXFP4-PRO6000",
+    "precision": "BF16",
+    "notes": "Integrated accuracy check \u2014 used same llama.cpp-MXFP4-PRO6000 instance as benchmark."
+  },
+  "meta": {
+    "submitted_by": "JuhaoLiang1997",
+    "submission_type": "individual",
+    "date": "2026-12-30",
+    "time": "03:16:11",
+    "run_id": "eff9a48f",
+    "run_name": "nvidia_rtx_pro_6000_blackwell_server_editionx1_suite_A_gpt_oss_20b_other_openai_endpoint_1ca16e26_eff9a48f",
+    "flagged": null,
+    "reproduce_script": "runners/other_openai_endpoint_1ca16e26/runner.py",
+    "env_info_file": "../env_info.json",
+    "log_file": "run.log",
+    "samples_file": "samples.jsonl",
+    "notes": null,
+    "benchmark_start_time": "2026-12-29T19:08:58.951562+00:00",
+    "benchmark_end_time": "2026-12-29T19:16:11.642897+00:00",
+    "benchmark_elapsed_minutes": 21.8,
+    "model_load_seconds": 0.0,
+    "benchmark_elapsed_minutes_note": "Total across ['offline', 'online'] scenarios.",
+    "scenario_dirs": {
+      "offline": "results/community/nvidia_rtx_pro_6000_blackwell_server_editionx1_suite_A_gpt_oss_20b_llamacpp/offline",
+      "online": "results/community/nvidia_rtx_pro_6000_blackwell_server_editionx1_suite_A_gpt_oss_20b_llamacpp/online"
+    }
+  }
+}

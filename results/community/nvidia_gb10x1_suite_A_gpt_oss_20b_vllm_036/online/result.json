@@ -1,0 +1,203 @@
+{
+  "schema_version": "1.0",
+  "suite_id": "suite_A_gpt_oss_20b",
+  "implementation_id": "other_openai_endpoint_1ca16e26",
+  "chip": {
+    "name": "NVIDIA GB10",
+    "vendor": "NVIDIA",
+    "count": 1,
+    "card_count": 1,
+    "dies_per_card": 1,
+    "memory_gb": 121.6,
+    "interconnect_intra_node": null,
+    "interconnect_inter_node": null
+  },
+  "environment": {
+    "collected_at": "2026-12-28T18:21:43.225868+00:00",
+    "accelerators": [
+      {
+        "index": 0,
+        "name": "NVIDIA GB10",
+        "vendor": "NVIDIA",
+        "memory_gb": 121.6,
+        "driver_version": "580.178.04",
+        "firmware_version": null,
+        "compute_capability": "12.1",
+        "supports_bf16": true
+      }
+    ],
+    "accelerator_platform": "nvidia",
+    "accelerator_topology": "\tGPU0\tCPU Affinity\tNUMA Affinity\tGPU NUMA ID\nGPU0\t X \t0-19\t0\t\tN/A\n\nLegend:\n\n  X    = Self\n  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)\n  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node\n  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)\n  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)\n  PIX  = Connection traversing at most a single PCIe bridge\n  NV#  = Connection traversing a bonded set of # NVLinks\n",
+    "intra_node_interconnect": null,
+    "cpu": {
+      "model": "Cortex-X925",
+      "physical_cores": 20,
+      "logical_cores": 20,
+      "numa_nodes": 1
+    },
+    "system_memory_gb": 121.6,
+    "pcie_generation": "PCIe Gen 1",
+    "cpu_accelerator_bandwidth_gbs": null,
+    "network_interfaces": null,
+    "os": "Ubuntu 24.04.4 LTS",
+    "python_version": "3.12.16",
+    "kernel_version": "7.0.0-1019-nvidia",
+    "runtime_version": "CUDA 13.0",
+    "pytorch_version": "2.14.1+cu130"
+  },
+  "software": {
+    "framework": "vLLM-0.36-MXFP4",
+    "framework_version": "http-v1",
+    "driver_version": "580.178.04",
+    "runtime_version": "CUDA 13.0",
+    "os": "Ubuntu 24.04.4 LTS",
+    "python_version": "3.12.16"
+  },
+  "model": {
+    "model_id": "openai/gpt-oss-20b",
+    "model_revision": "main",
+    "model_name": "openai/gpt-oss-20b",
+    "model_note": null,
+    "model_source": "local",
+    "architecture": "dense",
+    "parameter_count_b": 20.0,
+    "precision": "BF16",
+    "effective_dtype": null,
+    "quantization_method": null,
+    "model_format": "HuggingFace original"
+  },
+  "task": {
+    "scenario": "online",
+    "num_runs": 3,
+    "warmup_runs": 1,
+    "parallelism": {
+      "tensor_parallel_size": 1,
+      "pipeline_parallel_size": 1,
+      "expert_parallel_size": 1,
+      "data_parallel_size": 1
+    },
+    "extra_config": null,
+    "modality": null,
+    "deployment_topology": "colocated",
+    "topology_detail": null,
+    "runtime_metrics": null
+  },
+  "metrics": {
+    "online": {
+      "sla_ttft_ms": 500,
+      "sla_tpot_ms": 50.0,
+      "max_valid_qps": 0.0,
+      "max_joint_sla_qps": 0.0,
+      "results_by_qps": [
+        {
+          "target_qps": 5,
+          "achieved_qps": 5.0,
+          "ttft_ms_p50": 36595.05,
+          "ttft_ms_p90": 57408.68,
+          "ttft_ms_p99": 63875.71,
+          "tpot_ms_p50": 5.26,
+          "tpot_ms_p90": 56.75,
+          "tpot_ms_p99": 66.61,
+          "elapsed_seconds_median": 124.6,
+          "sla_met": false,
+          "joint_sla_met": false,
+          "goodput_tokens_per_sec": 0.0,
+          "power_watts_avg": 37.73,
+          "power_watts_peak": 47.6,
+          "ttft_ms_p99_reliability": {
+            "n": 3,
+            "mean": 61627.54,
+            "std": 3709.73,
+            "cv_pct": 6.02,
+            "stability": "noisy",
+            "runs": [
+              63301.36,
+              64205.43,
+              57375.83
+            ]
+          }
+        },
+        {
+          "target_qps": 25,
+          "achieved_qps": 25.0,
+          "ttft_ms_p50": 50978.71,
+          "ttft_ms_p90": 91494.4,
+          "ttft_ms_p99": 101549.85,
+          "tpot_ms_p50": 6.2,
+          "tpot_ms_p90": 57.17,
+          "tpot_ms_p99": 66.47,
+          "elapsed_seconds_median": 113.0,
+          "sla_met": false,
+          "joint_sla_met": false,
+          "goodput_tokens_per_sec": 0.0,
+          "power_watts_avg": 38.09,
+          "power_watts_peak": 42.7,
+          "ttft_ms_p99_reliability": {
+            "n": 3,
+            "mean": 101164.1,
+            "std": 795.8,
+            "cv_pct": 0.79,
+            "stability": "stable",
+            "runs": [
+              101299.52,
+              100309.29,
+              101883.5
+            ]
+          }
+        },
+        {
+          "target_qps": 100,
+          "achieved_qps": 100.0,
+          "ttft_ms_p50": 53607.39,
+          "ttft_ms_p90": 97902.51,
+          "ttft_ms_p99": 107817.3,
+          "tpot_ms_p50": 5.61,
+          "tpot_ms_p90": 56.55,
+          "tpot_ms_p99": 65.72,
+          "elapsed_seconds_median": 110.8,
+          "sla_met": false,
+          "joint_sla_met": false,
+          "goodput_tokens_per_sec": 0.0,
+          "power_watts_avg": 38.41,
+          "power_watts_peak": 46.8,
+          "ttft_ms_p99_reliability": {
+            "n": 3,
+            "mean": 107793.08,
+            "std": 52.32,
+            "cv_pct": 0.05,
+            "stability": "stable",
+            "runs": [
+              107733.03,
+              107817.34,
+              107828.87
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "accuracy": {
+    "subset_score": null,
+    "baseline_delta": null,
+    "valid": false,
+    "notes": "Run --scenario accuracy to check model accuracy."
+  },
+  "meta": {
+    "submitted_by": "JuhaoLiang1997",
+    "submission_type": "individual",
+    "date": "2026-12-28",
+    "time": "18:48:44",
+    "run_id": "5ec4c01c",
+    "run_name": "nvidia_gb10x1_suite_A_gpt_oss_20b_other_openai_endpoint_1ca16e26_5ec4c01c",
+    "flagged": null,
+    "reproduce_script": "runners/other_openai_endpoint_1ca16e26/runner.py",
+    "env_info_file": "../env_info.json",
+    "log_file": "run.log",
+    "samples_file": "samples.jsonl",
+    "notes": null,
+    "benchmark_start_time": "2026-12-28T18:29:40.313353+00:00",
+    "benchmark_end_time": "2026-12-28T18:48:44.199002+00:00",
+    "benchmark_elapsed_minutes": 19.1,
+    "model_load_seconds": 0.0
+  }
+}
