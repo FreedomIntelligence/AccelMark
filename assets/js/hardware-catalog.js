@@ -47,7 +47,7 @@ export const CHIPS_BY_VENDOR = {
     { name: "L4", memoryGb: 24, tier: "datacenter", badge: "Edge inference", suites: ["suite_F"] },
     { name: "A10", memoryGb: 24, tier: "datacenter", suites: ["suite_F"] },
     { name: "T4", memoryGb: 16, tier: "datacenter", suites: ["suite_F"] },
-    { name: "RTX PRO 6000 Blackwell", memoryGb: 96, tier: "workstation", badge: "Pro workstation", suites: ["suite_A", "suite_F"] },
+    { name: "RTX PRO 6000 Blackwell", memoryGb: 96, tier: "workstation", badge: "Pro workstation", suites: ["suite_A", "suite_F", "suite_G", "suite_I"] },
     { name: "RTX 6000 Ada", memoryGb: 48, tier: "workstation", suites: ["suite_A", "suite_F"] },
     { name: "RTX 5090", memoryGb: 32, tier: "consumer", badge: "Blackwell consumer", suites: ["suite_F", "suite_A"] },
     { name: "RTX 5080", memoryGb: 16, tier: "consumer", badge: "New consumer GPU", suites: ["suite_F"] },
@@ -55,7 +55,7 @@ export const CHIPS_BY_VENDOR = {
     { name: "RTX 4090", memoryGb: 24, tier: "consumer", suites: ["suite_F"] },
     { name: "RTX 4080 Super", memoryGb: 16, tier: "consumer", suites: ["suite_F"] },
     { name: "RTX 3090", memoryGb: 24, tier: "consumer", suites: ["suite_F"] },
-    { name: "DGX Spark", memoryGb: 128, tier: "edge", badge: "Desk-side dev kit", suites: ["suite_F"] },
+    { name: "GB10 (DGX Spark)", memoryGb: 128, tier: "edge", badge: "Grace Blackwell unified", suites: ["suite_F", "suite_A", "suite_G", "suite_I"] },
   ],
   AMD: [
     { name: "MI355X", memoryGb: 288, tier: "datacenter", badge: "CDNA 4 flagship", suites: ["suite_B", "suite_G"] },
