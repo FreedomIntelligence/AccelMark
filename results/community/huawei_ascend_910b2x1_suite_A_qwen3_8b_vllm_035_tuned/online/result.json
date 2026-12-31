@@ -1,0 +1,246 @@
+{
+  "schema_version": "1.0",
+  "suite_id": "suite_A_qwen3_8b",
+  "implementation_id": "other_openai_endpoint_1ca16e26",
+  "chip": {
+    "name": "Huawei Ascend 910B2",
+    "vendor": "Huawei",
+    "count": 1,
+    "card_count": 1,
+    "dies_per_card": 1,
+    "memory_gb": 64.0,
+    "interconnect_intra_node": null,
+    "interconnect_inter_node": null
+  },
+  "environment": {
+    "collected_at": "2026-12-29T10:36:46.848923+00:00",
+    "accelerators": [
+      {
+        "index": 4,
+        "name": "Huawei Ascend 910B2",
+        "vendor": "Huawei",
+        "memory_gb": 64.0,
+        "driver_version": "26.1.1",
+        "firmware_version": "9.0.0.9.220",
+        "supports_bf16": true,
+        "bus_id": "0000:01:00.0",
+        "product_name": "IT21HMDC_Bin5",
+        "pci_vendor_id": "0x19E5",
+        "pci_device_id": "0xD802",
+        "subsystem_vendor_id": "0x19E5",
+        "subsystem_device_id": "0x3003",
+        "board_id": "0x60",
+        "chip_count": 1,
+        "cube_core_num": 24,
+        "vector_core_num": 48,
+        "L2_cache_size": 201326592
+      },
+      {
+        "index": 4,
+        "name": "Huawei Ascend 0",
+        "vendor": "Huawei",
+        "memory_gb": null,
+        "driver_version": "26.1.1",
+        "firmware_version": "9.0.0.9.220",
+        "supports_bf16": true,
+        "bus_id": null,
+        "product_name": "IT21HMDC_Bin5",
+        "pci_vendor_id": "0x19E5",
+        "pci_device_id": "0xD802",
+        "subsystem_vendor_id": "0x19E5",
+        "subsystem_device_id": "0x3003",
+        "board_id": "0x60",
+        "chip_count": 1
+      }
+    ],
+    "accelerator_platform": "ascend",
+    "accelerator_topology": null,
+    "intra_node_interconnect": null,
+    "cpu": {
+      "model": "Kunpeng-920",
+      "physical_cores": 192,
+      "logical_cores": 192,
+      "numa_nodes": 8
+    },
+    "system_memory_gb": 2011.6,
+    "pcie_generation": "unknown",
+    "cpu_accelerator_bandwidth_gbs": null,
+    "network_interfaces": [
+      {
+        "name": "mlx5_2",
+        "type": "InfiniBand/RoCE",
+        "bandwidth_gbps": null
+      },
+      {
+        "name": "mlx5_3",
+        "type": "InfiniBand/RoCE",
+        "bandwidth_gbps": null
+      },
+      {
+        "name": "mlx5_bond_0",
+        "type": "InfiniBand/RoCE",
+        "bandwidth_gbps": null
+      }
+    ],
+    "os": "Ubuntu 22.04.5 LTS",
+    "python_version": "3.12.13",
+    "kernel_version": "5.15.0-25-generic",
+    "runtime_version": "CANN 9.3.0.P253",
+    "pytorch_version": "2.13.0+cpu"
+  },
+  "software": {
+    "framework": "vLLM-Ascend-0.35-BF16-Tuned",
+    "framework_version": "http-v1",
+    "driver_version": "26.1.1",
+    "runtime_version": "CANN 9.3.0.P253",
+    "os": "Ubuntu 22.04.5 LTS",
+    "python_version": "3.12.13"
+  },
+  "model": {
+    "model_id": "Qwen/Qwen3-8B",
+    "model_revision": "main",
+    "model_name": "Qwen/Qwen3-8B",
+    "model_note": null,
+    "model_source": "local",
+    "architecture": "dense",
+    "parameter_count_b": 8.0,
+    "precision": "BF16",
+    "effective_dtype": null,
+    "quantization_method": null,
+    "model_format": "HuggingFace original"
+  },
+  "task": {
+    "scenario": "online",
+    "num_runs": 3,
+    "warmup_runs": 1,
+    "parallelism": {
+      "tensor_parallel_size": 1,
+      "pipeline_parallel_size": 1,
+      "expert_parallel_size": 1,
+      "data_parallel_size": 1
+    },
+    "extra_config": null,
+    "modality": null,
+    "deployment_topology": "colocated",
+    "topology_detail": null,
+    "runtime_metrics": null
+  },
+  "metrics": {
+    "online": {
+      "sla_ttft_ms": 500,
+      "sla_tpot_ms": 50.0,
+      "max_valid_qps": 5,
+      "max_joint_sla_qps": 5,
+      "results_by_qps": [
+        {
+          "target_qps": 5,
+          "achieved_qps": 5.0,
+          "ttft_ms_p50": 96.89,
+          "ttft_ms_p90": 298.48,
+          "ttft_ms_p99": 494.68,
+          "tpot_ms_p50": 23.68,
+          "tpot_ms_p90": 36.77,
+          "tpot_ms_p99": 44.67,
+          "elapsed_seconds_median": 73.0,
+          "sla_met": true,
+          "joint_sla_met": true,
+          "goodput_tokens_per_sec": 1581.96,
+          "power_watts_avg": 237.09,
+          "power_watts_peak": 274.1,
+          "ttft_ms_p99_reliability": {
+            "n": 3,
+            "mean": 367.9,
+            "std": 121.79,
+            "cv_pct": 33.1,
+            "stability": "high-variance",
+            "runs": [
+              507.91,
+              309.36,
+              286.44
+            ]
+          }
+        },
+        {
+          "target_qps": 25,
+          "achieved_qps": 25.0,
+          "ttft_ms_p50": 11428.24,
+          "ttft_ms_p90": 20054.95,
+          "ttft_ms_p99": 24449.49,
+          "tpot_ms_p50": 33.5,
+          "tpot_ms_p90": 36.22,
+          "tpot_ms_p99": 54.57,
+          "elapsed_seconds_median": 47.2,
+          "sla_met": false,
+          "joint_sla_met": false,
+          "goodput_tokens_per_sec": 749.17,
+          "power_watts_avg": 247.42,
+          "power_watts_peak": 284.7,
+          "ttft_ms_p99_reliability": {
+            "n": 3,
+            "mean": 24269.7,
+            "std": 758.57,
+            "cv_pct": 3.13,
+            "stability": "noisy",
+            "runs": [
+              25145.46,
+              23817.46,
+              23846.18
+            ]
+          }
+        },
+        {
+          "target_qps": 100,
+          "achieved_qps": 100.0,
+          "ttft_ms_p50": 15948.7,
+          "ttft_ms_p90": 25146.36,
+          "ttft_ms_p99": 31327.41,
+          "tpot_ms_p50": 32.67,
+          "tpot_ms_p90": 34.69,
+          "tpot_ms_p99": 104.68,
+          "elapsed_seconds_median": 45.8,
+          "sla_met": false,
+          "joint_sla_met": false,
+          "goodput_tokens_per_sec": 789.26,
+          "power_watts_avg": 249.58,
+          "power_watts_peak": 400.9,
+          "ttft_ms_p99_reliability": {
+            "n": 3,
+            "mean": 31025.82,
+            "std": 833.79,
+            "cv_pct": 2.69,
+            "stability": "stable",
+            "runs": [
+              30924.62,
+              30247.24,
+              31905.59
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "accuracy": {
+    "subset_score": null,
+    "baseline_delta": null,
+    "valid": false,
+    "notes": "Run --scenario accuracy to check model accuracy."
+  },
+  "meta": {
+    "submitted_by": "JuhaoLiang1997",
+    "submission_type": "individual",
+    "date": "2026-12-29",
+    "time": "10:50:03",
+    "run_id": "bc851ce3",
+    "run_name": "huawei_ascend_910b2x1_suite_A_qwen3_8b_other_openai_endpoint_1ca16e26_bc851ce3",
+    "flagged": null,
+    "reproduce_script": "runners/other_openai_endpoint_1ca16e26/runner.py",
+    "env_info_file": "../env_info.json",
+    "log_file": "run.log",
+    "samples_file": "samples.jsonl",
+    "notes": null,
+    "benchmark_start_time": "2026-12-29T10:40:33.585372+00:00",
+    "benchmark_end_time": "2026-12-29T10:50:03.505655+00:00",
+    "benchmark_elapsed_minutes": 9.5,
+    "model_load_seconds": 0.0
+  }
+}

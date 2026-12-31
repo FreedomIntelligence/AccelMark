@@ -1,0 +1,24 @@
+{
+  "id": "ascend_llamacpp_6b8a1a86",
+  "platform": "ascend",
+  "name": "llama.cpp (GGML_CANN, Ascend 910B)",
+  "framework": "llama.cpp",
+  "submitted_by": "JuhaoLiang1997",
+  "runner_tier": "custom",
+  "description": "Pure C++ llama.cpp inference runner compiled with -DGGML_CANN=ON for Huawei Ascend 910B NPUs. Spawns llama-server with continuous batching and flash attention, and drives offline/online/interactive scenarios over localhost HTTP/SSE with unrestricted httpx connection pooling (max_connections >= 512).",
+  "supersedes_chain": [],
+  "notes": "Requires GGUF checkpoint (--gguf-path or gguf_path in runner config YAML). Built against CANN 9.3.0.",
+  "created": "2026-12-30",
+  "hardware_label": "Huawei Ascend 910B",
+  "suite_support": {
+    "A": "validated",
+    "B": "pending",
+    "C": "pending",
+    "D": "pending",
+    "E": "pending",
+    "F": "validated",
+    "G": "pending",
+    "H": "pending",
+    "I": "pending"
+  }
+}

@@ -1,0 +1,4 @@
+torch>=2.5
+torch-npu
+safetensors>=0.4
+transformers>=4.45

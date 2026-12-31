@@ -1,0 +1,24 @@
+{
+  "id": "ascend_nano_df7c5074",
+  "platform": "ascend",
+  "name": "Ascend-NanoEngine (from-scratch PyTorch/AscendC + NPUGraph)",
+  "framework": "ascend-nano-engine",
+  "submitted_by": "JuhaoLiang1997",
+  "runner_tier": "custom",
+  "description": "From-scratch single-process Huawei Ascend inference engine for Qwen3ForCausalLM (zero vLLM, zero Transformers forward, zero HTTP/SSE/IPC). Directly loads safetensors weights into NPU BF16, fuses QKV and GateUp projections, dispatches native AscendC operators (npu_add_rms_norm, npu_rms_norm, npu_rotary_mul, npu_swiglu, npu_prompt_flash_attention, npu_fused_infer_attention_score), and replays full-model torch.npu.NPUGraph decode graphs with on-device KV updates, greedy argmax, and multi-step async replay.",
+  "supersedes_chain": [],
+  "notes": "Supports dense Qwen3ForCausalLM (e.g. Qwen3-0.6B, Qwen3-8B) in BF16 on single Ascend 910B NPU. Uses native torch_npu.scatter_update_ for in-place KV updates (~28x faster than index_copy_), exact-batch NPUGraph slots with tight kv_cap, and asyncio.Lock serialization on B=1 streaming. Validates exact greedy parity vs HuggingFace reference before benchmarking.",
+  "created": "2026-12-30",
+  "hardware_label": "Huawei Ascend 910B",
+  "suite_support": {
+    "A": "validated",
+    "B": "pending",
+    "C": "pending",
+    "D": "pending",
+    "E": "pending",
+    "F": "validated",
+    "G": "pending",
+    "H": "pending",
+    "I": "pending"
+  }
+}

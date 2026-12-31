@@ -1,0 +1,216 @@
+{
+  "schema_version": "1.0",
+  "suite_id": "suite_F_qwen3_06b",
+  "implementation_id": "ascend_llamacpp_6b8a1a86",
+  "chip": {
+    "name": "Huawei Ascend 910B2",
+    "vendor": "Huawei",
+    "count": 1,
+    "card_count": 1,
+    "dies_per_card": 1,
+    "memory_gb": 64.0,
+    "interconnect_intra_node": null,
+    "interconnect_inter_node": null
+  },
+  "environment": {
+    "collected_at": "2026-12-30T19:53:05.474056+00:00",
+    "accelerators": [
+      {
+        "index": 4,
+        "name": "Huawei Ascend 910B2",
+        "vendor": "Huawei",
+        "memory_gb": 64.0,
+        "driver_version": "26.1.1",
+        "firmware_version": "9.0.0.9.220",
+        "supports_bf16": true,
+        "bus_id": "0000:01:00.0",
+        "product_name": "IT21HMDC_Bin5",
+        "pci_vendor_id": "0x19E5",
+        "pci_device_id": "0xD802",
+        "subsystem_vendor_id": "0x19E5",
+        "subsystem_device_id": "0x3003",
+        "board_id": "0x60",
+        "chip_count": 1,
+        "cube_core_num": 24,
+        "vector_core_num": 48,
+        "L2_cache_size": 201326592
+      }
+    ],
+    "accelerator_platform": "ascend",
+    "accelerator_topology": null,
+    "intra_node_interconnect": null,
+    "cpu": {
+      "model": "Kunpeng-920",
+      "physical_cores": 192,
+      "logical_cores": 192,
+      "numa_nodes": 8
+    },
+    "system_memory_gb": 2011.6,
+    "pcie_generation": "unknown",
+    "cpu_accelerator_bandwidth_gbs": null,
+    "network_interfaces": [
+      {
+        "name": "mlx5_2",
+        "type": "InfiniBand/RoCE",
+        "bandwidth_gbps": null
+      },
+      {
+        "name": "mlx5_3",
+        "type": "InfiniBand/RoCE",
+        "bandwidth_gbps": null
+      },
+      {
+        "name": "mlx5_bond_0",
+        "type": "InfiniBand/RoCE",
+        "bandwidth_gbps": null
+      }
+    ],
+    "os": "Ubuntu 22.04.5 LTS",
+    "python_version": "3.12.13",
+    "kernel_version": "5.15.0-25-generic",
+    "runtime_version": "CANN 9.3.0.P253",
+    "pytorch_version": "2.13.0+cpu"
+  },
+  "software": {
+    "framework": "llama.cpp-CANN-BF16",
+    "framework_version": "1.2.0-dev",
+    "driver_version": "26.1.1",
+    "runtime_version": "CANN 9.3.0.P253",
+    "os": "Ubuntu 22.04.5 LTS",
+    "python_version": "3.12.13"
+  },
+  "model": {
+    "model_id": "Qwen/Qwen3-0.6B",
+    "model_revision": "master",
+    "model_name": null,
+    "model_note": null,
+    "model_source": "local",
+    "architecture": "dense",
+    "parameter_count_b": 0.6,
+    "precision": "BF16",
+    "effective_dtype": null,
+    "quantization_method": null,
+    "model_format": "HuggingFace original"
+  },
+  "task": {
+    "scenario": "online",
+    "num_runs": 3,
+    "warmup_runs": 1,
+    "parallelism": {
+      "tensor_parallel_size": 1,
+      "pipeline_parallel_size": 1,
+      "expert_parallel_size": 1,
+      "data_parallel_size": 1
+    },
+    "extra_config": {
+      "framework_label": "llama.cpp-CANN-BF16",
+      "server_bin": "llama-server",
+      "gguf_path": "Qwen3-0.6B-bf16.gguf",
+      "tokenizer_path": "Qwen3-0.6B",
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "parallel": 32,
+      "concurrency": 32,
+      "ctx_size": 32768,
+      "batch_size": 2048,
+      "ubatch_size": 512,
+      "n_gpu_layers": 99,
+      "flash_attn": "on"
+    },
+    "modality": null,
+    "deployment_topology": null,
+    "topology_detail": null,
+    "runtime_metrics": null
+  },
+  "metrics": {
+    "online": {
+      "sla_ttft_ms": 500,
+      "sla_tpot_ms": 50.0,
+      "max_valid_qps": 0.0,
+      "max_joint_sla_qps": 0.0,
+      "results_by_qps": [
+        {
+          "target_qps": 10,
+          "achieved_qps": 10.0,
+          "ttft_ms_p50": 54121.76,
+          "ttft_ms_p90": 103786.94,
+          "ttft_ms_p99": 117842.19,
+          "tpot_ms_p50": 31.32,
+          "tpot_ms_p90": 33.21,
+          "tpot_ms_p99": 33.72,
+          "elapsed_seconds_median": 157.6,
+          "sla_met": false,
+          "joint_sla_met": false,
+          "goodput_tokens_per_sec": 81.24,
+          "power_watts_avg": 135.98,
+          "power_watts_peak": 156.8,
+          "ttft_ms_p99_reliability": {
+            "n": 3,
+            "mean": 116709.94,
+            "std": 1745.47,
+            "cv_pct": 1.5,
+            "stability": "stable",
+            "runs": [
+              114941.94,
+              118431.98,
+              116755.89
+            ]
+          }
+        },
+        {
+          "target_qps": 40,
+          "achieved_qps": 40.0,
+          "ttft_ms_p50": 66430.59,
+          "ttft_ms_p90": 126610.53,
+          "ttft_ms_p99": 141381.63,
+          "tpot_ms_p50": 29.91,
+          "tpot_ms_p90": 31.37,
+          "tpot_ms_p99": 33.4,
+          "elapsed_seconds_median": 156.4,
+          "sla_met": false,
+          "joint_sla_met": false,
+          "goodput_tokens_per_sec": 0.0,
+          "power_watts_avg": 135.11,
+          "power_watts_peak": 154.8,
+          "ttft_ms_p99_reliability": {
+            "n": 3,
+            "mean": 140437.78,
+            "std": 1045.0,
+            "cv_pct": 0.74,
+            "stability": "stable",
+            "runs": [
+              141502.34,
+              140397.52,
+              139413.5
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "accuracy": {
+    "subset_score": null,
+    "baseline_delta": null,
+    "valid": false,
+    "notes": "Run --scenario accuracy to check model accuracy."
+  },
+  "meta": {
+    "submitted_by": "JuhaoLiang1997",
+    "submission_type": "individual",
+    "date": "2026-12-30",
+    "time": "21:29:33",
+    "run_id": "ee80b60a",
+    "run_name": "huawei_ascend_910b2x1_suite_F_qwen3_06b_ascend_llamacpp_6b8a1a86_ee28a7af",
+    "flagged": null,
+    "reproduce_script": "runners/ascend_llamacpp_6b8a1a86/runner.py",
+    "env_info_file": "../env_info.json",
+    "log_file": "run.log",
+    "samples_file": "samples.jsonl",
+    "notes": null,
+    "benchmark_start_time": "2026-12-30T21:12:25.050346+00:00",
+    "benchmark_end_time": "2026-12-30T21:29:32.694410+00:00",
+    "benchmark_elapsed_minutes": 17.1,
+    "model_load_seconds": 6.1
+  }
+}

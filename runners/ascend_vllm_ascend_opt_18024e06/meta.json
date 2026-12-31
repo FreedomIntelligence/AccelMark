@@ -1,0 +1,24 @@
+{
+  "id": "ascend_vllm_ascend_opt_18024e06",
+  "platform": "ascend",
+  "name": "vllm-ascend native optimized (Ascend 910B)",
+  "framework": "vllm-ascend",
+  "submitted_by": "JuhaoLiang1997",
+  "runner_tier": "optimized",
+  "description": "In-process optimized Huawei Ascend runner using vllm-ascend directly (LLM.generate for offline, AsyncLLMEngine for online/interactive). Supports multimodal VLM (Suite I), speculative decoding (EAGLE-3), chat_template_kwargs (e.g. enable_thinking=false), and compressed-tensors/gptq/ascend quantization without HTTP/SSE overhead.",
+  "supersedes_chain": [],
+  "notes": "Uses VLLM_WORKER_MULTIPROC_METHOD=spawn to avoid torch_npu fork errors. Validates engine_kwargs against installed EngineArgs/AsyncEngineArgs.",
+  "created": "2026-12-30",
+  "hardware_label": "Huawei Ascend 910B",
+  "suite_support": {
+    "A": "validated",
+    "B": "pending",
+    "C": "pending",
+    "D": "pending",
+    "E": "pending",
+    "F": "validated",
+    "G": "validated",
+    "H": "pending",
+    "I": "validated"
+  }
+}

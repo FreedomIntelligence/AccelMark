@@ -1,0 +1,8 @@
+{
+  "subset_score": 0.58,
+  "baseline_delta": null,
+  "valid": true,
+  "framework": "vLLM-Ascend-0.35-ModelSlim-W8A8-NZ2",
+  "precision": "W8A8",
+  "notes": "Integrated accuracy check \u2014 used same vLLM-Ascend-0.35-ModelSlim-W8A8-NZ2 instance as benchmark."
+}

@@ -1,0 +1,8 @@
+{
+  "subset_score": 0.68,
+  "baseline_delta": null,
+  "valid": true,
+  "framework": "llama.cpp-CANN-Q4_0",
+  "precision": "W4A16",
+  "notes": "Integrated accuracy check \u2014 used same llama.cpp-CANN-Q4_0 instance as benchmark."
+}

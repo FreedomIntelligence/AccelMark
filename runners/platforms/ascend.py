@@ -143,10 +143,18 @@ def _parse_npu_smi_table(out: str, cann_version: str) -> list[dict]:
     i = 0
     while i < len(lines):
         line = lines[i]
-        row1 = re.match(r"\|\s*(\d+)\s+(\S+)\s*\|", line)
+        row1 = re.match(r"\|\s*(\d+)\s+([^|]+?)\s*\|", line)
         if row1:
             npu_id = int(row1.group(1))
             chip_name = row1.group(2).strip()
+            # Skip table header/data rows whose 2nd column is a PCIe Bus-Id.
+            if re.match(r"^[0-9a-fA-F]{4}:[0-9a-fA-F]{2}:", chip_name):
+                i += 1
+                continue
+            # Strip leading "Ascend " only when followed by whitespace so
+            # "Ascend 910B3" -> "Huawei Ascend 910B3", while generic "Ascend910"
+            # stays intact for downstream 910C variant detection.
+            chip_name = re.sub(r"^ascend\s+", "", chip_name, flags=re.IGNORECASE).strip()
             hbm_total_mb = None
             bus_id = None
             if i + 1 < len(lines):
@@ -154,9 +162,9 @@ def _parse_npu_smi_table(out: str, cann_version: str) -> list[dict]:
                 hbm_match = re.search(r"(\d+)\s*/\s*(\d+)\s*\|?\s*$", row2)
                 if hbm_match:
                     hbm_total_mb = int(hbm_match.group(2))
-                # Row 2 format: | <ChipID> | <Bus-Id> | ...
+                # Row 2 format: | <ChipID> [DeviceID] | <Bus-Id> | ...
                 # Bus-Id is the second pipe-delimited field (PCIe address).
-                bus_match = re.match(r"\|\s*\d+\s*\|\s*(\S+)\s*\|", row2)
+                bus_match = re.match(r"\|\s*\d+(?:\s+\S+)?\s*\|\s*(\S+)\s*\|", row2)
                 if bus_match:
                     bus_id = bus_match.group(1).strip()
                 i += 1
@@ -380,10 +388,11 @@ def detect_runtime_version() -> str | None:
     # Canonical CANN toolkit install paths (in priority order).
     _CANN_ROOTS = [
         "/usr/local/Ascend/ascend-toolkit/latest",
+        "/usr/local/Ascend/cann",
         "/usr/local/Ascend/nnae/latest",
     ]
     # Environment variables that may point to a CANN toolkit root.
-    _CANN_ENV_VARS = ["ASCEND_TOOLKIT_HOME", "ASCEND_HOME"]
+    _CANN_ENV_VARS = ["ASCEND_TOOLKIT_HOME", "ASCEND_HOME", "ASCEND_HOME_PATH"]
 
     for var in _CANN_ENV_VARS:
         val = _os.environ.get(var, "").strip()
@@ -401,11 +410,15 @@ def detect_runtime_version() -> str | None:
             except Exception:
                 continue
 
-    # Symlink-target fallback: ascend-toolkit/latest → 8.5.1
-    for root in _CANN_ROOTS[:2]:  # only the well-known paths
+    # Symlink-target fallback:
+    #   ascend-toolkit/latest -> /usr/local/Ascend/cann-9.3.0.P253 (or 8.5.1)
+    #   /usr/local/Ascend/cann -> /usr/local/Ascend/cann-9.3.0.P253
+    for root in _CANN_ROOTS:
         try:
             resolved = Path(root).resolve()
-            version_dir = resolved.name  # e.g. "8.5.1"
+            version_dir = resolved.name  # e.g. "8.5.1" or "cann-9.3.0.P253"
+            if version_dir.lower().startswith("cann-"):
+                version_dir = version_dir[5:]
             if re.match(r"\d+\.\d+", version_dir):
                 return f"CANN {version_dir}"
         except Exception:
@@ -449,33 +462,40 @@ def sample_power_watts() -> float | None:
         except ValueError:
             pass
 
-    total = 0.0
-    found = 0
-    # Parse npu-smi info tabular output: each device row has power as the
-    # 4th pipe-delimited field after NPU ID and ChipName and Health.
-    # Example: | 7     910B2               | OK            | 96.5  49  ... |
-    lines = out.splitlines()
-    i = 0
-    while i < len(lines):
-        line = lines[i]
-        row_match = re.match(r"\|\s*(\d+)\s+\S+\s*\|", line)
+    rows: list[tuple[int, float]] = []
+    # Parse npu-smi info tabular output: match only Row 1 (Health column is
+    # alphabetic like OK/Alarm/Warn, excluding Row 2 whose 2nd column is a PCIe
+    # Bus-Id like 0000:42:00.0 whose 3rd column starts with AICore% rather than W).
+    # Also handles space-containing chip names like "Ascend 910B3".
+    for line in out.splitlines():
+        row_match = re.match(
+            r"^\|\s*(\d+)\s+[^|]+?\s*\|\s*[A-Za-z][A-Za-z0-9_]*\s*\|\s*(\d+\.?\d*)\s",
+            line,
+        )
         if row_match:
             npu_id = int(row_match.group(1))
-            if visible_indices is not None and npu_id not in visible_indices:
-                i += 1
-                continue
-            # Power field is after Health field in the same row
-            # Format: | NPU ChipName | Health | Power(W) Temp(C) ... |
-            power_match = re.search(r"\|\s*\S+\s*\|\s*(\d+\.?\d*)\s", line)
-            if power_match:
-                try:
-                    total += float(power_match.group(1))
-                    found += 1
-                except ValueError:
-                    pass
-        i += 1
+            try:
+                rows.append((npu_id, float(row_match.group(2))))
+            except ValueError:
+                pass
 
-    return round(total, 1) if found > 0 else None
+    if not rows:
+        return None
+
+    if visible_indices is not None:
+        matched = [p for idx, p in rows if idx in visible_indices]
+        if matched:
+            selected = matched
+        elif len(rows) <= len(visible_indices):
+            # Common in single-card Docker/AutoDL containers where
+            # ASCEND_RT_VISIBLE_DEVICES=0 but npu-smi shows physical NPU ID (e.g. 3).
+            selected = [p for _, p in rows]
+        else:
+            selected = [p for _, p in rows[: len(visible_indices)]]
+    else:
+        selected = [p for _, p in rows]
+
+    return round(sum(selected), 1) if selected else None
 
 
 def diagnostics(env: dict, accelerators: list[dict]) -> list[str]:

@@ -1,0 +1,8 @@
+{
+  "subset_score": 0.67,
+  "baseline_delta": null,
+  "valid": true,
+  "framework": "vLLM-Ascend-0.35-FP16",
+  "precision": "BF16",
+  "notes": "Integrated accuracy check \u2014 used same vLLM-Ascend-0.35-FP16 instance as benchmark."
+}

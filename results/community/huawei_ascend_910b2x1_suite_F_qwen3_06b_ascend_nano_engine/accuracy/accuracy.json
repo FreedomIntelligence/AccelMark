@@ -1,0 +1,8 @@
+{
+  "subset_score": 0.44,
+  "baseline_delta": 0.15,
+  "valid": true,
+  "framework": "Ascend-NanoEngine-NPUGraph",
+  "precision": "BF16",
+  "notes": "Integrated accuracy check \u2014 used same Ascend-NanoEngine-NPUGraph instance as benchmark."
+}

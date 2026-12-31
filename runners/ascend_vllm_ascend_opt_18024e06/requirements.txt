@@ -1,0 +1,8 @@
+# AccelMark -- Optimized in-process Ascend NPU runner (vllm-ascend >= 0.18 / 0.35)
+# Run inside the official vllm-ascend container where torch, torch_npu, vllm,
+# vllm-ascend, and CANN are pre-installed. Do NOT reinstall them via pip.
+
+jsonschema==4.26.0
+psutil==7.2.2
+tqdm==4.67.3
+Pillow>=10.0.0

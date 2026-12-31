@@ -1,0 +1,366 @@
+{
+  "schema_version": "1.0",
+  "suite_id": "suite_A_qwen3_8b",
+  "implementation_id": "other_openai_endpoint_1ca16e26",
+  "chip": {
+    "name": "Huawei Ascend 910B2",
+    "vendor": "Huawei",
+    "count": 1,
+    "card_count": 1,
+    "dies_per_card": 1,
+    "memory_gb": 64.0,
+    "interconnect_intra_node": null,
+    "interconnect_inter_node": null
+  },
+  "environment": {
+    "collected_at": "2026-12-29T13:05:38.258384+00:00",
+    "accelerators": [
+      {
+        "index": 4,
+        "name": "Huawei Ascend 910B2",
+        "vendor": "Huawei",
+        "memory_gb": 64.0,
+        "driver_version": "26.1.1",
+        "firmware_version": "9.0.0.9.220",
+        "supports_bf16": true,
+        "bus_id": "0000:01:00.0",
+        "product_name": "IT21HMDC_Bin5",
+        "pci_vendor_id": "0x19E5",
+        "pci_device_id": "0xD802",
+        "subsystem_vendor_id": "0x19E5",
+        "subsystem_device_id": "0x3003",
+        "board_id": "0x60",
+        "chip_count": 1,
+        "cube_core_num": 24,
+        "vector_core_num": 48,
+        "L2_cache_size": 201326592
+      },
+      {
+        "index": 4,
+        "name": "Huawei Ascend 0",
+        "vendor": "Huawei",
+        "memory_gb": null,
+        "driver_version": "26.1.1",
+        "firmware_version": "9.0.0.9.220",
+        "supports_bf16": true,
+        "bus_id": null,
+        "product_name": "IT21HMDC_Bin5",
+        "pci_vendor_id": "0x19E5",
+        "pci_device_id": "0xD802",
+        "subsystem_vendor_id": "0x19E5",
+        "subsystem_device_id": "0x3003",
+        "board_id": "0x60",
+        "chip_count": 1
+      }
+    ],
+    "accelerator_platform": "ascend",
+    "accelerator_topology": null,
+    "intra_node_interconnect": null,
+    "cpu": {
+      "model": "Kunpeng-920",
+      "physical_cores": 192,
+      "logical_cores": 192,
+      "numa_nodes": 8
+    },
+    "system_memory_gb": 2011.6,
+    "pcie_generation": "unknown",
+    "cpu_accelerator_bandwidth_gbs": null,
+    "network_interfaces": [
+      {
+        "name": "mlx5_2",
+        "type": "InfiniBand/RoCE",
+        "bandwidth_gbps": null
+      },
+      {
+        "name": "mlx5_3",
+        "type": "InfiniBand/RoCE",
+        "bandwidth_gbps": null
+      },
+      {
+        "name": "mlx5_bond_0",
+        "type": "InfiniBand/RoCE",
+        "bandwidth_gbps": null
+      }
+    ],
+    "os": "Ubuntu 22.04.5 LTS",
+    "python_version": "3.12.13",
+    "kernel_version": "5.15.0-25-generic",
+    "runtime_version": "CANN 9.3.0.P253",
+    "pytorch_version": "2.13.0+cpu"
+  },
+  "software": {
+    "framework": "vLLM-Ascend-0.35-SpecNgram",
+    "framework_version": "http-v1",
+    "driver_version": "26.1.1",
+    "runtime_version": "CANN 9.3.0.P253",
+    "os": "Ubuntu 22.04.5 LTS",
+    "python_version": "3.12.13"
+  },
+  "model": {
+    "model_id": "Qwen/Qwen3-8B",
+    "model_revision": "main",
+    "model_name": "Qwen/Qwen3-8B",
+    "model_note": null,
+    "model_source": "local",
+    "architecture": "dense",
+    "parameter_count_b": 8.0,
+    "precision": "BF16",
+    "effective_dtype": null,
+    "quantization_method": null,
+    "model_format": "HuggingFace original"
+  },
+  "task": {
+    "scenarios_run": [
+      "offline",
+      "online",
+      "interactive"
+    ],
+    "parallelism": {
+      "tensor_parallel_size": 1,
+      "pipeline_parallel_size": 1,
+      "expert_parallel_size": 1,
+      "data_parallel_size": 1
+    },
+    "num_runs": 3,
+    "extra_config": null,
+    "deployment_topology": "colocated",
+    "topology_detail": null
+  },
+  "metrics": {
+    "derived": {
+      "tokens_per_sec_per_watt": 4.0696,
+      "tokens_per_joule": 4.0696,
+      "energy_joules": 9415.68,
+      "interactivity_tps": 55.62,
+      "max_joint_sla_qps": 0.0,
+      "online_goodput_tokens_per_sec": 5.09
+    },
+    "offline": {
+      "results_by_concurrency": [
+        {
+          "client_concurrency": 8,
+          "throughput_tokens_per_sec": 1172.04,
+          "throughput_tokens_per_sec_per_chip": 1172.04,
+          "throughput_tokens_per_sec_total": 1922.99,
+          "elapsed_seconds_median": 32.6,
+          "peak_memory_gb": null,
+          "power_watts_avg": 287.79,
+          "power_watts_peak": 361.2,
+          "oom": false,
+          "throughput_tokens_per_sec_reliability": {
+            "n": 3,
+            "mean": 1170.36,
+            "std": 4.28,
+            "cv_pct": 0.37,
+            "stability": "stable",
+            "runs": [
+              1165.49,
+              1172.04,
+              1173.55
+            ]
+          },
+          "_throughput_note": "output_only",
+          "_concurrency_note": "client_concurrency is the number of requests sent simultaneously. The inference engine batches internally; this does not directly set engine parameters like max_num_seqs."
+        },
+        {
+          "client_concurrency": 32,
+          "throughput_tokens_per_sec": 1194.5,
+          "throughput_tokens_per_sec_per_chip": 1194.5,
+          "throughput_tokens_per_sec_total": 1964.96,
+          "elapsed_seconds_median": 31.9,
+          "peak_memory_gb": null,
+          "power_watts_avg": 292.82,
+          "power_watts_peak": 356.4,
+          "oom": false,
+          "throughput_tokens_per_sec_reliability": {
+            "n": 3,
+            "mean": 1192.96,
+            "std": 12.51,
+            "cv_pct": 1.05,
+            "stability": "stable",
+            "runs": [
+              1204.63,
+              1179.75,
+              1194.5
+            ]
+          },
+          "_throughput_note": "output_only",
+          "_concurrency_note": "client_concurrency is the number of requests sent simultaneously. The inference engine batches internally; this does not directly set engine parameters like max_num_seqs."
+        },
+        {
+          "client_concurrency": 128,
+          "throughput_tokens_per_sec": 1197.45,
+          "throughput_tokens_per_sec_per_chip": 1197.45,
+          "throughput_tokens_per_sec_total": 1963.7,
+          "elapsed_seconds_median": 32.0,
+          "peak_memory_gb": null,
+          "power_watts_avg": 294.24,
+          "power_watts_peak": 374.7,
+          "oom": false,
+          "throughput_tokens_per_sec_reliability": {
+            "n": 3,
+            "mean": 1195.95,
+            "std": 3.22,
+            "cv_pct": 0.27,
+            "stability": "stable",
+            "runs": [
+              1198.15,
+              1197.45,
+              1192.25
+            ]
+          },
+          "_throughput_note": "output_only",
+          "_concurrency_note": "client_concurrency is the number of requests sent simultaneously. The inference engine batches internally; this does not directly set engine parameters like max_num_seqs."
+        }
+      ]
+    },
+    "online": {
+      "sla_ttft_ms": 500,
+      "sla_tpot_ms": 50.0,
+      "max_valid_qps": 0.0,
+      "max_joint_sla_qps": 0.0,
+      "results_by_qps": [
+        {
+          "target_qps": 5,
+          "achieved_qps": 5.0,
+          "ttft_ms_p50": 15740.82,
+          "ttft_ms_p90": 36816.88,
+          "ttft_ms_p99": 48265.07,
+          "tpot_ms_p50": 99.18,
+          "tpot_ms_p90": 114.91,
+          "tpot_ms_p99": 136.59,
+          "elapsed_seconds_median": 132.3,
+          "sla_met": false,
+          "joint_sla_met": false,
+          "goodput_tokens_per_sec": 5.09,
+          "power_watts_avg": 237.37,
+          "power_watts_peak": 339.0,
+          "ttft_ms_p99_reliability": {
+            "n": 3,
+            "mean": 43123.72,
+            "std": 9072.61,
+            "cv_pct": 21.04,
+            "stability": "high-variance",
+            "runs": [
+              32959.04,
+              50401.92,
+              46010.2
+            ]
+          }
+        },
+        {
+          "target_qps": 25,
+          "achieved_qps": 25.0,
+          "ttft_ms_p50": 42133.66,
+          "ttft_ms_p90": 75074.91,
+          "ttft_ms_p99": 89869.99,
+          "tpot_ms_p50": 103.69,
+          "tpot_ms_p90": 113.85,
+          "tpot_ms_p99": 154.42,
+          "elapsed_seconds_median": 122.4,
+          "sla_met": false,
+          "joint_sla_met": false,
+          "goodput_tokens_per_sec": 1.29,
+          "power_watts_avg": 241.85,
+          "power_watts_peak": 334.1,
+          "ttft_ms_p99_reliability": {
+            "n": 3,
+            "mean": 89326.29,
+            "std": 2434.03,
+            "cv_pct": 2.72,
+            "stability": "stable",
+            "runs": [
+              92094.02,
+              88365.75,
+              87519.08
+            ]
+          }
+        },
+        {
+          "target_qps": 100,
+          "achieved_qps": 100.0,
+          "ttft_ms_p50": 43652.7,
+          "ttft_ms_p90": 79694.3,
+          "ttft_ms_p99": 95434.61,
+          "tpot_ms_p50": 102.43,
+          "tpot_ms_p90": 111.98,
+          "tpot_ms_p99": 154.41,
+          "elapsed_seconds_median": 119.2,
+          "sla_met": false,
+          "joint_sla_met": false,
+          "goodput_tokens_per_sec": 0.0,
+          "power_watts_avg": 245.33,
+          "power_watts_peak": 340.9,
+          "ttft_ms_p99_reliability": {
+            "n": 3,
+            "mean": 95284.21,
+            "std": 619.63,
+            "cv_pct": 0.65,
+            "stability": "stable",
+            "runs": [
+              94901.27,
+              94952.26,
+              95999.09
+            ]
+          }
+        }
+      ]
+    },
+    "interactive": {
+      "ttft_ms_p50": 79.04,
+      "ttft_ms_p90": 82.56,
+      "ttft_ms_p99": 329.78,
+      "tpot_ms_p50": 17.98,
+      "tpot_ms_p90": 19.16,
+      "tpot_ms_p99": 19.95,
+      "peak_memory_gb": null,
+      "elapsed_seconds_median": 1041.8,
+      "ttft_ms_p99_reliability": {
+        "n": 3,
+        "mean": 173.76,
+        "std": 158.14,
+        "cv_pct": 91.02,
+        "stability": "high-variance",
+        "runs": [
+          356.36,
+          83.93,
+          80.98
+        ]
+      },
+      "power_watts_avg": 201.73,
+      "power_watts_peak": 217.1
+    }
+  },
+  "accuracy": {
+    "subset_score": 0.65,
+    "baseline_delta": null,
+    "valid": true,
+    "framework": "vLLM-Ascend-0.35-SpecNgram",
+    "precision": "BF16",
+    "notes": "Integrated accuracy check \u2014 used same vLLM-Ascend-0.35-SpecNgram instance as benchmark."
+  },
+  "meta": {
+    "submitted_by": "JuhaoLiang1997",
+    "submission_type": "individual",
+    "date": "2026-12-29",
+    "time": "13:13:00",
+    "run_id": "bc851ce3",
+    "run_name": "huawei_ascend_910b2x1_suite_A_qwen3_8b_other_openai_endpoint_1ca16e26_bc851ce3",
+    "flagged": null,
+    "reproduce_script": "runners/other_openai_endpoint_1ca16e26/runner.py",
+    "env_info_file": "../env_info.json",
+    "log_file": "run.log",
+    "samples_file": "samples.jsonl",
+    "notes": null,
+    "benchmark_start_time": "2026-12-29T13:06:20.934160+00:00",
+    "benchmark_end_time": "2026-12-29T13:13:00.331771+00:00",
+    "benchmark_elapsed_minutes": 79.3,
+    "model_load_seconds": 0.0,
+    "benchmark_elapsed_minutes_note": "Total across ['offline', 'online', 'interactive'] scenarios.",
+    "scenario_dirs": {
+      "offline": "results/community/huawei_ascend_910b2x1_suite_A_qwen3_8b_vllm_035_spec_ngram/offline",
+      "online": "results/community/huawei_ascend_910b2x1_suite_A_qwen3_8b_vllm_035_spec_ngram/online",
+      "interactive": "results/community/huawei_ascend_910b2x1_suite_A_qwen3_8b_vllm_035_spec_ngram/interactive"
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "collected_at": "2026-12-30T16:14:06.063522+00:00",
+  "accelerators": [
+    {
+      "index": 2,
+      "name": "Huawei Ascend 910B3",
+      "vendor": "Huawei",
+      "memory_gb": 64.0,
+      "driver_version": "26.2.rc1",
+      "firmware_version": "9.2.0.2.200",
+      "supports_bf16": true,
+      "bus_id": "0000:81:00.0",
+      "product_name": "IT21HMDC_Bin6",
+      "pci_vendor_id": "0x19E5",
+      "pci_device_id": "0xD802",
+      "subsystem_vendor_id": "0x19E5",
+      "subsystem_device_id": "0x3000",
+      "board_id": "0x62",
+      "chip_count": 1,
+      "cube_core_num": 20,
+      "vector_core_num": 40,
+      "L2_cache_size": 201326592
+    }
+  ],
+  "accelerator_platform": "ascend",
+  "accelerator_topology": null,
+  "intra_node_interconnect": null,
+  "cpu": {
+    "model": "Kunpeng-920",
+    "physical_cores": 192,
+    "logical_cores": 192,
+    "numa_nodes": 4
+  },
+  "system_memory_gb": 2011.6,
+  "pcie_generation": "unknown",
+  "cpu_accelerator_bandwidth_gbs": null,
+  "network_interfaces": [
+    {
+      "name": "hns_0",
+      "type": "InfiniBand/RoCE",
+      "bandwidth_gbps": null
+    },
+    {
+      "name": "hns_1",
+      "type": "InfiniBand/RoCE",
+      "bandwidth_gbps": null
+    },
+    {
+      "name": "mlx5_0",
+      "type": "InfiniBand/RoCE",
+      "bandwidth_gbps": null
+    },
+    {
+      "name": "mlx5_1",
+      "type": "InfiniBand/RoCE",
+      "bandwidth_gbps": null
+    },
+    {
+      "name": "mlx5_bond_0",
+      "type": "InfiniBand/RoCE",
+      "bandwidth_gbps": null
+    }
+  ],
+  "os": "Ubuntu 22.04.5 LTS",
+  "python_version": "3.12.13",
+  "kernel_version": "5.15.0-204-generic",
+  "runtime_version": "CANN 9.3.0.P253",
+  "pytorch_version": "2.13.0+cpu"
+}
