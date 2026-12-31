@@ -166,7 +166,6 @@ Every row is backed by a **content-hashed runner** (`{platform}_{name}_{hash8}`)
 | NVIDIA GPU | `nvidia_vllm_vlm_75a7e4e5` | vLLM | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ |
 | AMD GPU | `amd_vllm_rocm_6c18cd8f` | vLLM-ROCm | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ? | ? |
 | Huawei Ascend 910B | `ascend_llamacpp_6b8a1a86` | llama.cpp | ✓ | ⋯ | ⋯ | ⋯ | ⋯ | ✓ | ⋯ | ⋯ | ⋯ |
-| Huawei Ascend 910B | `ascend_nano_df7c5074` | ascend-nano-engine | ✓ | ⋯ | ⋯ | ⋯ | ⋯ | ✓ | ⋯ | ⋯ | ⋯ |
 | Huawei Ascend 910C (Dual-Die DP) | `ascend_vllm_ascend_b1957851` | vllm-ascend | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | ? | ? |
 | Huawei Ascend NPU | `ascend_vllm_ascend_d4aa9fda` | vllm-ascend | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ? | ? |
 | Apple Silicon | `apple_mlx_lm_9546b8b5` | mlx-lm | ⋯ | — | — | ⋯ | — | ✓ | — | ? | ? |
@@ -176,7 +175,7 @@ Every row is backed by a **content-hashed runner** (`{platform}_{name}_{hash8}`)
 | Hygon DCU | `hygon_vllm_dcu_8fd8047e` | vLLM-DCU (ROCm) | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ✓ | ⋯ | ⋯ | ⋯ |
 | External Cluster / Endpoint | `other_openai_endpoint_1ca16e26` | OpenAI Endpoint | ✓ | ⋯ | ⋯ | ⋯ | ⋯ | ✓ | ✓ | ⋯ | ✓ |
 
-<details><summary>Optimized &amp; experimental runners (5)</summary>
+<details><summary>Optimized &amp; experimental runners (6)</summary>
 
 | Hardware | Runner folder | Framework | A | B | C | D | E | F | G | H | I |
 |---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -184,6 +183,7 @@ Every row is backed by a **content-hashed runner** (`{platform}_{name}_{hash8}`)
 | NVIDIA A100-SXM4-80GB | `nvidia_sglang_inference_opt_5fe06410` | SGLang | ⋯ | ⋯ | ⋯ | ⋯ | ⋯ | ✓ | ⋯ | ? | ? |
 | NVIDIA GPU | `nvidia_vllm020_0f6c56e4` | vLLM | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ? |
 | NVIDIA V100 (SM70) | `nvidia_onecat_vllm_12a253c2` | 1Cat-vLLM | ✓ | ⋯ | ⋯ | ⋯ | ⋯ | ✓ | ⋯ | ? | ? |
+| Huawei Ascend 910B | `ascend_nano_df7c5074` | ascend-nano-engine | ✓ | ⋯ | ⋯ | ⋯ | ⋯ | ✓ | ⋯ | ⋯ | ⋯ |
 | Huawei Ascend 910B | `ascend_vllm_ascend_opt_18024e06` | vllm-ascend | ✓ | ⋯ | ⋯ | ⋯ | ⋯ | ✓ | ✓ | ⋯ | ✓ |
 
 </details>
