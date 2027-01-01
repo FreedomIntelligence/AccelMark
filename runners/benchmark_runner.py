@@ -1576,7 +1576,7 @@ class BenchmarkRunner(ABC):
                         f"  Score:       {acc_result['subset_score']}\n"
                         f"  Delta:       {acc_result.get('baseline_delta', '?')} "
                         f"(score − baseline; negative means below)\n"
-                        f"  Min allowed: -{suite.get('accuracy_threshold_delta', 0.03)}\n"
+                        f"  Min allowed: -{self._accuracy_gate_threshold(suite, acc_result.get('precision') or getattr(self, '_effective_precision', 'BF16'))}\n"
                         f"\n"
                         f"  Fix model weights before submitting.\n"
                         f"  To run anyway: --skip-accuracy-gate\n"
@@ -1956,6 +1956,13 @@ class BenchmarkRunner(ABC):
             for row in scored_outputs:
                 f.write(json.dumps(row) + "\n")
 
+    @staticmethod
+    def _accuracy_gate_threshold(suite: dict, precision: str) -> float:
+        """Prefer the configured per-format tolerance when one exists."""
+        return suite.get("accuracy_thresholds", {}).get(
+            str(precision).upper(), suite.get("accuracy_threshold_delta", 0.03)
+        )
+
     def _run_accuracy_scenario(
         self,
         suite: dict,
@@ -1996,7 +2003,7 @@ class BenchmarkRunner(ABC):
         )
         baseline_score = self._load_accuracy_baseline_for_format(model_id, precision)
         delta = round(score - baseline_score, 4) if baseline_score is not None else None
-        threshold = suite.get("accuracy_threshold_delta", 0.03)
+        threshold = self._accuracy_gate_threshold(suite, precision)
         valid = (delta >= -threshold) if delta is not None else True
 
         # Print results
