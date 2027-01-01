@@ -1,0 +1,43 @@
+{
+  "collected_at": "2026-12-12T18:59:24.323336+00:00",
+  "accelerators": [
+    {
+      "index": 0,
+      "name": "Enflame S60",
+      "vendor": "Enflame",
+      "memory_gb": 41.97,
+      "driver_version": "1.9.29",
+      "firmware_version": "33.6.5",
+      "supports_bf16": true
+    }
+  ],
+  "accelerator_platform": "enflame",
+  "accelerator_topology": null,
+  "intra_node_interconnect": null,
+  "cpu": {
+    "model": "Intel(R) Xeon(R) Platinum 8358P CPU @ 2.60GHz",
+    "physical_cores": 64,
+    "logical_cores": 128,
+    "numa_nodes": 2
+  },
+  "system_memory_gb": 48.0,
+  "pcie_generation": "unknown",
+  "cpu_accelerator_bandwidth_gbs": null,
+  "network_interfaces": [
+    {
+      "name": "irdma0",
+      "type": "InfiniBand",
+      "bandwidth_gbps": null
+    },
+    {
+      "name": "irdma1",
+      "type": "InfiniBand",
+      "bandwidth_gbps": null
+    }
+  ],
+  "os": "Ubuntu 24.04.3 LTS",
+  "python_version": "3.12.3",
+  "kernel_version": "5.15.0-190-generic",
+  "runtime_version": "torch-gcu 2.8.0+3.6.0.23; vllm-gcu 0.11.0+3.6.20251223; EFSMI 1.7.0.14",
+  "pytorch_version": "2.8.0+cpu"
+}
