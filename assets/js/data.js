@@ -312,10 +312,14 @@ export const SUITE_COLUMNS = {
     { key: "offline_throughput",   label: "Offline",        unit: "tok/s", direction: "desc", primary: true },
     { key: "online_max_qps",       label: "Online",         unit: "QPS",   direction: "desc" },
     { key: "interactive_ttft_p99", label: "TTFT p99",       unit: "ms",    direction: "asc", decimals: 0 },
+    { key: "mfu_total_pct",        label: "MFU",            unit: "%",     direction: "desc", decimals: 1 },
+    { key: "mbu_b1_pct",           label: "MBU",            unit: "%",     direction: "desc", decimals: 1 },
   ],
   suite_B: [
     { key: "offline_throughput",   label: "Offline",        unit: "tok/s", direction: "desc", primary: true },
     { key: "online_max_qps",       label: "Online",         unit: "QPS",   direction: "desc" },
+    { key: "mfu_total_pct",        label: "MFU",            unit: "%",     direction: "desc", decimals: 1 },
+    { key: "mbu_b1_pct",           label: "MBU",            unit: "%",     direction: "desc", decimals: 1 },
   ],
   suite_C: [
     { key: "quant_quality_eff",    label: "Quality eff.",   unit: "",      direction: "desc", primary: true, decimals: 2 },
@@ -325,6 +329,8 @@ export const SUITE_COLUMNS = {
   suite_D: [
     { key: "offline_throughput",   label: "Offline",        unit: "tok/s", direction: "desc", primary: true },
     { key: "interactive_ttft_p99", label: "TTFT p99",       unit: "ms",    direction: "asc", decimals: 0 },
+    { key: "mfu_total_pct",        label: "MFU",            unit: "%",     direction: "desc", decimals: 1 },
+    { key: "mbu_b1_pct",           label: "MBU",            unit: "%",     direction: "desc", decimals: 1 },
   ],
   suite_E: [
     { key: "scaling_efficiency_2x", label: "2× eff.",       unit: "%",     direction: "desc", primary: true, scale: 100, decimals: 1 },
@@ -334,20 +340,28 @@ export const SUITE_COLUMNS = {
     { key: "offline_throughput",   label: "Offline",        unit: "tok/s", direction: "desc", primary: true },
     { key: "online_max_qps",       label: "Online",         unit: "QPS",   direction: "desc" },
     { key: "interactive_ttft_p99", label: "TTFT p99",       unit: "ms",    direction: "asc", decimals: 0 },
+    { key: "mfu_total_pct",        label: "MFU",            unit: "%",     direction: "desc", decimals: 1 },
+    { key: "mbu_b1_pct",           label: "MBU",            unit: "%",     direction: "desc", decimals: 1 },
   ],
   suite_G: [
     { key: "sustained_throughput", label: "Sustained",      unit: "tok/s", direction: "desc", primary: true },
     { key: "offline_throughput",   label: "Offline",        unit: "tok/s", direction: "desc" },
+    { key: "mfu_total_pct",        label: "MFU",            unit: "%",     direction: "desc", decimals: 1 },
+    { key: "mbu_b1_pct",           label: "MBU",            unit: "%",     direction: "desc", decimals: 1 },
   ],
   suite_H: [
     { key: "offline_throughput",   label: "Offline",        unit: "tok/s", direction: "desc", primary: true },
     { key: "online_max_qps",       label: "Online",         unit: "QPS",   direction: "desc" },
     { key: "interactive_ttft_p99", label: "TTFT p99",       unit: "ms",    direction: "asc", decimals: 0 },
+    { key: "mfu_total_pct",        label: "MFU",            unit: "%",     direction: "desc", decimals: 1 },
+    { key: "mbu_b1_pct",           label: "MBU",            unit: "%",     direction: "desc", decimals: 1 },
   ],
   suite_I: [
     { key: "offline_throughput",   label: "Offline",        unit: "tok/s", direction: "desc", primary: true },
     { key: "online_max_qps",       label: "Online",         unit: "QPS",   direction: "desc" },
     { key: "interactive_ttft_p99", label: "TTFT p99",       unit: "ms",    direction: "asc", decimals: 0 },
+    { key: "mfu_total_pct",        label: "MFU",            unit: "%",     direction: "desc", decimals: 1 },
+    { key: "mbu_b1_pct",           label: "MBU",            unit: "%",     direction: "desc", decimals: 1 },
   ],
 };
 

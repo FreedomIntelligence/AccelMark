@@ -1,28 +1,28 @@
 {
   "schema_version": "1.0",
-  "dataset_version": "2026.12.31",
-  "generated_at": "2026-12-31T08:39:39Z",
+  "dataset_version": "2027.01.02",
+  "generated_at": "2027-01-02T16:21:24Z",
   "license": "CC-BY-4.0",
   "repository": "https://github.com/FreedomIntelligence/AccelMark",
   "leaderboard_url": "https://freedomintelligence.github.io/AccelMark/",
   "counts": {
-    "submissions": 344,
-    "chips": 31,
+    "submissions": 361,
+    "chips": 32,
     "suites": 9,
     "verified": 97
   },
   "files": {
     "chips.json": {
-      "bytes": 5106,
-      "sha256": "f0cdb72fcbbac3f3ed8c1d3a43a28a033fbf89737f5db85fb911c65ae5837886"
+      "bytes": 5270,
+      "sha256": "899b56101a2edb226673ab1f8dc6b86828272145bb9c99f014e031bd0e21cd77"
     },
     "index.json": {
-      "bytes": 34299,
-      "sha256": "f326920cda1a0d14ad72bf8ec6768ac3059dfc268400924b70117eb8e3402a76"
+      "bytes": 35357,
+      "sha256": "8347f1d11f6e67b9843349b67e088deb3ba004d801039d2068c859167f3d069a"
     },
     "rank.json": {
-      "bytes": 218756,
-      "sha256": "55af76e1407d354285f3cbe83e76a04b019eac88302bedaec18dbbd74faed755"
+      "bytes": 229387,
+      "sha256": "65ce319cda0e5c22765657a7b23015a3d3eca6cbdf3441677b7e9ca4e751a5d5"
     },
     "suites.json": {
       "bytes": 5280,
@@ -47,6 +47,7 @@
     "suites/suite_F_qwen3_06b.json",
     "suites/suite_G.json",
     "suites/suite_G_qwen3_30b_a3b.json",
+    "suites/suite_G_qwen4_35b_a3b.json",
     "suites/suite_H.json",
     "suites/suite_I.json"
   ]

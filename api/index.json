@@ -995,6 +995,40 @@
       }
     }
   },
+  "NVIDIA H800 PCIe": {
+    "best_throughput_tokens_per_sec": 34361.82,
+    "suites": {
+      "suite_A_qwen38_27b": {
+        "best_throughput_tokens_per_sec": 1434.0,
+        "best_online_max_qps": 0.0
+      },
+      "suite_A_qwen3_8b": {
+        "best_throughput_tokens_per_sec": 6254.9,
+        "best_online_max_qps": 100,
+        "best_interactive_ttft_p99_ms": 34.1
+      },
+      "suite_F_qwen35_08b": {
+        "best_throughput_tokens_per_sec": 23942.8,
+        "best_online_max_qps": 40,
+        "best_interactive_ttft_p99_ms": 16.4
+      },
+      "suite_F_qwen3_06b": {
+        "best_throughput_tokens_per_sec": 34361.8,
+        "best_online_max_qps": 40,
+        "best_interactive_ttft_p99_ms": 14.7
+      },
+      "suite_G_qwen4_35b_a3b": {
+        "best_throughput_tokens_per_sec": 3080.3,
+        "best_online_max_qps": 2,
+        "best_interactive_ttft_p99_ms": 83.7
+      },
+      "suite_I": {
+        "best_throughput_tokens_per_sec": 2832.4,
+        "best_online_max_qps": 20,
+        "best_interactive_ttft_p99_ms": 41.4
+      }
+    }
+  },
   "NVIDIA RTX 6000D": {
     "best_throughput_tokens_per_sec": 46278.61,
     "suites": {

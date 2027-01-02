@@ -844,6 +844,9 @@ function renderBasketChip(c) {
 }
 
 const EXTRA_CMP_COLS = [
+  { key: "mfu_total_pct",           label: "MFU (total)",           unit: "%",          direction: "desc", decimals: 2 },
+  { key: "mfu_decode_pct",          label: "MFU (decode)",          unit: "%",          direction: "desc", decimals: 2 },
+  { key: "mbu_b1_pct",              label: "MBU (batch=1)",         unit: "%",          direction: "desc", decimals: 1 },
   { key: "interactivity_tps",       label: "Interactivity",         unit: "tok/s/user", direction: "desc", decimals: 1 },
   { key: "joint_sla_max_qps",       label: "Joint SLA Max QPS",     unit: "QPS",        direction: "desc", decimals: 0 },
   { key: "online_goodput_tps",      label: "Online Goodput",        unit: "tok/s",      direction: "desc", decimals: 0 },
