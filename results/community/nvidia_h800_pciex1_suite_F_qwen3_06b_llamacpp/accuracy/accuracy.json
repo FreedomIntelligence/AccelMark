@@ -1,0 +1,8 @@
+{
+  "subset_score": 0.43,
+  "baseline_delta": 0.14,
+  "valid": true,
+  "framework": "OpenAI Endpoint",
+  "precision": "BF16",
+  "notes": "Integrated accuracy check \u2014 used same OpenAI Endpoint instance as benchmark."
+}

@@ -969,6 +969,15 @@ function _renderDetails(row, panel) {
       row.interactivity_tps != null
         ? _detailRow("Interactivity", `${row.interactivity_tps} tok/s/user`, { mono: true })
         : null,
+      row.mfu_total_pct != null
+        ? _detailRow("MFU (total)", `${Number(row.mfu_total_pct).toFixed(2)}%`, { mono: true })
+        : null,
+      row.mfu_decode_pct != null
+        ? _detailRow("MFU (decode)", `${Number(row.mfu_decode_pct).toFixed(2)}%`, { mono: true })
+        : null,
+      row.mbu_b1_pct != null
+        ? _detailRow("MBU (batch=1)", `${Number(row.mbu_b1_pct).toFixed(1)}%`, { mono: true })
+        : null,
       row.joint_sla_max_qps != null
         ? _detailRow("Joint SLA max QPS", `${row.joint_sla_max_qps} QPS`, { mono: true })
         : null,

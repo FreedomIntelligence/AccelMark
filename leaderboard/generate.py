@@ -27,6 +27,55 @@ if _pricing_path.exists():
     with open(_pricing_path, encoding='utf-8') as _f:
         _pricing_cache = json.load(_f)
 
+try:
+    from tools.compute_mfu import (
+        bytes_per_param as _mfu_bytes_per_param,
+        infer_effective_precision as _mfu_infer_precision,
+        peak_tflops_for_precision as _mfu_peak_tflops,
+        resolve_active_params_b as _mfu_active_params_b,
+        resolve_hw_spec as _mfu_resolve_hw_spec,
+    )
+except Exception:
+    _mfu_resolve_hw_spec = None  # type: ignore
+
+
+def _compute_mfu_mbu(
+    submission_name: str,
+    result: dict,
+    offline_throughput: float | None,
+    offline_total_throughput: float | None,
+    interactive_tpot_p50: float | None,
+) -> tuple[float | None, float | None, float | None]:
+    """Compute (mfu_total_pct, mfu_decode_pct, mbu_b1_pct) via tools/compute_mfu.py."""
+    if _mfu_resolve_hw_spec is None:
+        return None, None, None
+    try:
+        spec = _mfu_resolve_hw_spec(submission_name or "", result)
+        n_act_b = _mfu_active_params_b(result)
+        if spec is None or not n_act_b:
+            return None, None, None
+        _, bf16_tflops, int8_tops, hbm_bw_gbs = spec
+        chip_count = int((result.get("chip") or {}).get("count") or 1)
+        prec, qmethod = _mfu_infer_precision(result, submission_name or "")
+        peak_t = _mfu_peak_tflops(bf16_tflops, int8_tops, prec, qmethod) * max(1, chip_count)
+        bw = hbm_bw_gbs * max(1, chip_count)
+        bpp = _mfu_bytes_per_param(prec, qmethod)
+        mfu_tot = (
+            round((2.0 * n_act_b * 1e9 * float(offline_total_throughput)) / (peak_t * 1e12) * 100.0, 2)
+            if offline_total_throughput and offline_total_throughput > 0 else None
+        )
+        mfu_dec = (
+            round((2.0 * n_act_b * 1e9 * float(offline_throughput)) / (peak_t * 1e12) * 100.0, 2)
+            if offline_throughput and offline_throughput > 0 else None
+        )
+        mbu_b1 = (
+            round(((n_act_b * bpp) * (1000.0 / float(interactive_tpot_p50))) / bw * 100.0, 1)
+            if interactive_tpot_p50 and float(interactive_tpot_p50) > 0 else None
+        )
+        return mfu_tot, mfu_dec, mbu_b1
+    except Exception:
+        return None, None, None
+
 RESULTS_DIR = _REPO_ROOT / "results"
 SITE_DIR    = _REPO_ROOT / "leaderboard/site"
 RUNNERS_DIR = _REPO_ROOT / "runners"
@@ -976,6 +1025,21 @@ def extract_row(result: dict) -> dict:
         "tokens_per_watt":                    derived.get("tokens_per_sec_per_watt"),
         "tokens_per_joule":                  derived.get("tokens_per_joule"),
         "energy_joules":                     derived.get("energy_joules"),
+        **dict(
+            zip(
+                ("mfu_total_pct", "mfu_decode_pct", "mbu_b1_pct"),
+                _compute_mfu_mbu(
+                    result.get("_submission_name") or "",
+                    result,
+                    offline_throughput,
+                    max(
+                        (r.get("throughput_tokens_per_sec_total") or 0.0 for r in ((metrics.get("offline") or {}).get("results_by_concurrency") or [])),
+                        default=0.0,
+                    ) or None,
+                    interactive_tpot_p50,
+                ),
+            )
+        ),
         # Metadata
         "accuracy_valid":   accuracy.get("valid"),
         "accuracy_score":   accuracy.get("subset_score"),

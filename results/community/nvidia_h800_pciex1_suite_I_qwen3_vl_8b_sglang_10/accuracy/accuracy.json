@@ -1,0 +1,8 @@
+{
+  "subset_score": 0.4333,
+  "baseline_delta": null,
+  "valid": true,
+  "framework": "SGLang-1.0-BF16",
+  "precision": "BF16",
+  "notes": "Integrated accuracy check \u2014 used same OpenAI Endpoint instance as benchmark."
+}

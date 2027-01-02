@@ -1,0 +1,8 @@
+{
+  "subset_score": 0.65,
+  "baseline_delta": null,
+  "valid": true,
+  "framework": "llama.cpp-SM90-Q4_K_M",
+  "precision": "BF16",
+  "notes": "Integrated accuracy check \u2014 used same OpenAI Endpoint instance as benchmark."
+}

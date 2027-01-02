@@ -32,14 +32,19 @@ HW_SPECS: list[tuple[str, str, float, float, float]] = [
     ("910b3", "Ascend 910B3 (64GB)", 313.0, 626.0, 1600.0),
     ("910b1", "Ascend 910B1 (64GB)", 400.0, 800.0, 1600.0),
     ("910b4", "Ascend 910B4 (32GB)", 280.0, 560.0, 1200.0),
+    ("h800 pcie", "NVIDIA H800 PCIe (80GB)", 756.0, 1513.0, 2039.0),
+    ("h800", "NVIDIA H800 SXM (80GB)", 989.0, 1979.0, 3350.0),
     ("h200", "NVIDIA H200 SXM", 989.0, 1979.0, 4800.0),
     ("h100", "NVIDIA H100 SXM", 989.0, 1979.0, 3350.0),
     ("h20", "NVIDIA H20", 148.0, 296.0, 4000.0),
     ("a800", "NVIDIA A800 SXM4", 312.0, 624.0, 2039.0),
     ("a100", "NVIDIA A100", 312.0, 624.0, 1935.0),
     ("l40s", "NVIDIA L40S", 362.05, 733.0, 864.0),
+    ("pro 6000", "NVIDIA RTX PRO 6000 Blackwell", 419.0, 838.0, 1792.0),
+    ("6000d", "NVIDIA RTX 6000D", 350.0, 700.0, 1792.0),
     ("5090", "NVIDIA RTX 5090", 209.5, 419.0, 1792.0),
     ("4090", "NVIDIA RTX 4090", 165.2, 330.3, 1008.0),
+    ("3090", "NVIDIA RTX 3090", 71.0, 142.0, 936.0),
     ("gb10", "NVIDIA GB10", 90.0, 180.0, 273.0),
     ("s4000", "MTT S4000", 200.0, 400.0, 768.0),
 ]
@@ -50,8 +55,11 @@ ACTIVE_PARAMS_B: dict[str, float] = {
     "Qwen/Qwen3.5-0.8B": 0.80,
     "Qwen/Qwen3-8B": 8.19,
     "Qwen/Qwen3-VL-8B-Instruct": 8.19,
+    "Qwen/Qwen4-35B-A3B": 3.00,
+    "Qwen/Qwen4-35B-A3B-FP8": 3.00,
     "Qwen/Qwen3-30B-A3B": 3.30,
     "Qwen/Qwen3-32B": 32.80,
+    "Qwen/Qwen3.8-27B": 27.00,
     "openai/gpt-oss-20b": 3.60,
     "meta-llama/Meta-Llama-3-8B-Instruct": 8.03,
     "meta-llama/Llama-3.1-8B-Instruct": 8.03,
@@ -63,10 +71,17 @@ ACTIVE_PARAMS_B: dict[str, float] = {
 
 def resolve_hw_spec(submission_name: str, result: dict[str, Any]) -> tuple[str, float, float, float] | None:
     hw = result.get("hardware") or {}
-    chip = hw.get("chip") or {}
+    chip_v1 = result.get("chip") or {}
+    chip_legacy = hw.get("chip") or {}
     haystack = " ".join(
         str(x or "")
-        for x in (submission_name, hw.get("chip_name"), hw.get("gpu_name"), chip.get("model"))
+        for x in (
+            submission_name,
+            chip_v1.get("name"),
+            hw.get("chip_name"),
+            hw.get("gpu_name"),
+            chip_legacy.get("model"),
+        )
     ).lower()
     for key, label, bf16, int8, bw in HW_SPECS:
         if key in haystack:
@@ -83,6 +98,44 @@ def resolve_active_params_b(result: dict[str, Any]) -> float | None:
     if isinstance(p, (int, float)) and p > 0:
         return float(p)
     return None
+
+
+def infer_effective_precision(result: dict[str, Any], submission_name: str = "") -> tuple[str, str | None]:
+    """Infer effective weight precision and quantization hint for MFU/MBU calculation.
+
+    Some HTTP endpoint submissions (e.g. `other_openai_endpoint_1ca16e26`) record
+    `model.precision="BF16"` even when the served checkpoint is FP8, Q4_K_M, or MXFP4,
+    putting the actual quantization in `software.framework`, `model.model_id`, or the
+    submission folder name. Ignore `fp8kv` / `fp8_kv` / `fp8-kv` because that refers
+    to KV-cache quantization with BF16 weights.
+    """
+    model = result.get("model") or {}
+    sw = result.get("software") or {}
+    prec = str(model.get("precision") or "BF16").upper()
+    qmethod = model.get("quantization_method")
+    if qmethod or prec != "BF16":
+        return prec, qmethod
+
+    haystack = " ".join(
+        str(x or "")
+        for x in (
+            sw.get("framework"),
+            model.get("model_id"),
+            submission_name,
+        )
+    ).lower()
+    for kv_tag in ("fp8kv", "fp8_kv", "fp8-kv", "kv_fp8", "kv-fp8"):
+        haystack = haystack.replace(kv_tag, "")
+
+    if "w4a8" in haystack:
+        return "W4A8", "w4a8"
+    for w4_tag in ("mxfp4", "q4_k_m", "q4_k_s", "ud-q4", "q4_0", "int4", "w4a16", "awq", "gptq"):
+        if w4_tag in haystack:
+            return "W4A16", "q4"
+    for w8_tag in ("fp8", "w8a8", "q8_0", "int8"):
+        if w8_tag in haystack:
+            return "FP8", "fp8"
+    return prec, qmethod
 
 
 def bytes_per_param(precision: str, quant_method: str | None = None) -> float:
@@ -103,7 +156,7 @@ def peak_tflops_for_precision(bf16_tflops: float, int8_tops: float, precision: s
     p = (precision or "BF16").upper()
     qm = (quant_method or "").lower()
     # W8A8 / FP8 / INT8 (and W4A8 activation-INT8 Cube matmul) use the 8-bit peak.
-    if p in ("W8A8", "FP8", "INT8") or (p == "MIXED" and "w4a8" in qm):
+    if p in ("W8A8", "W4A8", "FP8", "INT8") or (p == "MIXED" and "w4a8" in qm):
         return int8_tops
     return bf16_tflops
 
@@ -124,8 +177,7 @@ def compute_row(result_path: str) -> dict[str, Any] | None:
 
     model = d.get("model") or {}
     sw = d.get("software") or {}
-    prec = model.get("precision") or "BF16"
-    qmethod = model.get("quantization_method")
+    prec, qmethod = infer_effective_precision(d, sub_name)
     peak_t = peak_tflops_for_precision(bf16_tflops, int8_tops, prec, qmethod)
     bpp = bytes_per_param(prec, qmethod)
 

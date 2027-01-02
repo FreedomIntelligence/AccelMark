@@ -42,6 +42,13 @@
   "duration_minutes": 30,
   "sample_interval_seconds": 60,
   "model_tracks": {
+    "qwen4_35b_a3b": {
+      "label": "Qwen4-35B-A3B",
+      "model_id": "Qwen/Qwen4-35B-A3B",
+      "model_revision": "main",
+      "status": "current",
+      "notes": "2027 hybrid linear/full-attention fine-grained MoE track (35B total / 3B active, Qwen4MoeForConditionalGeneration). Shares Suite G MoE workload."
+    },
     "qwen3_30b_a3b": {
       "label": "Qwen3-30B-A3B",
       "model_id": "Qwen/Qwen3-30B-A3B",
